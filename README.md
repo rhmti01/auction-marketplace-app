@@ -19,3 +19,12 @@ In Git Bash, activate the same environment with:
 ```bash
 source venv/Scripts/activate
 ```
+
+## Project documentation
+
+- [Project scope and requirements](docs/project-scope.md)
+- [Application architecture and business rules](docs/architecture.md)
+- [Data model specification and ERD](docs/data-model.md)
+- [Direct purchase process](docs/processes/direct-purchase.md)
+- [Auction bidding process](docs/processes/place-bid.md)
+- [Auction finalization and winner selection](docs/processes/finalize-auction.md)

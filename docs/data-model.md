@@ -46,7 +46,7 @@
   * `price` (DecimalField, max_digits=12, decimal_places=2) — قیمت ثابت در خرید مستقیم یا قیمت پایه در مزایده
   * `image` (ImageField, upload_to='products/%Y/%m/')
   * `sale_type` (CharField, choices=[('DIRECT', 'Direct Sale'), ('AUCTION', 'Auction')], default='DIRECT')
-  * `is_available` (BooleanField, default=True) — وضعیت در دسترس بودن کالا
+  * `is_available` (BooleanField, default=True) — آیا آگهی هنوز برای خرید یا مزایده در دسترس است؛ پس از ثبت خرید یا پایان مزایده `False` می‌شود.
   * `created_at` (DateTimeField, auto_now_add=True)
   * `updated_at` (DateTimeField, auto_now=True)
 * **محدودیت‌ها (Constraints):**
@@ -58,13 +58,13 @@
 
 #### مدل `Auction`
 * **جدول دیتابیس:** `auctions_auction`
-* **توضیحات:** نگهداری زمان‌بندی و وضعیت تسویه برای کالاهای دارای نوع فروش مزایده.
+* **توضیحات:** نگهداری زمان‌بندی مزایده و زمان نهایی‌شدن نتیجه آن، برای کالاهای دارای نوع فروش مزایده.
 * **فیلدها:**
   * `id` (BigAutoField, PK)
   * `product` (OneToOneField -> catalog.Product, on_delete=CASCADE, related_name='auction')
   * `start_at` (DateTimeField) — زمان آغاز مزایده
   * `end_at` (DateTimeField) — زمان پایان مهلت مزایده
-  * `finalized_at` (DateTimeField, null=True, blank=True) — زمان تسویه نهایی مزایده
+  * `finalized_at` (DateTimeField, null=True, blank=True) — زمان نهایی‌شدن نتیجه مزایده، چه با برنده و چه بدون برنده
 * **محدودیت‌ها (Constraints):**
   * `check_auction_dates`: `start_at < end_at`
 
@@ -86,15 +86,17 @@
 
 #### مدل `Order`
 * **جدول دیتابیس:** `orders_order`
-* **توضیحات:** رکورد قطعی خرید که هم برای خرید مستقیم و هم برنده مزایده صادر می‌شود.
+* **توضیحات:** رکورد نتیجه ثبت‌شده فروش که برای خرید مستقیم یا برنده مزایده ایجاد می‌شود. ثبت این رکورد پرداخت یا تحویل کالا را نشان نمی‌دهد.
 * **فیلدها:**
   * `id` (BigAutoField, PK)
   * `product` (OneToOneField -> catalog.Product, on_delete=PROTECT, related_name='order')
   * `buyer` (ForeignKey -> accounts.User, on_delete=PROTECT, related_name='orders')
-  * `amount` (DecimalField, max_digits=12, decimal_places=2) — مبلغ نهایی تراکنش
+  * `amount` (DecimalField, max_digits=12, decimal_places=2) — مبلغ نهایی ثبت‌شده برای سفارش؛ مبلغ پرداخت‌شده نیست.
   * `winning_bid` (ForeignKey -> auctions.Bid, on_delete=SET_NULL, null=True, blank=True)
   * `order_type` (CharField, choices=[('DIRECT', 'Direct Sale'), ('AUCTION', 'Auction Win')])
   * `created_at` (DateTimeField, auto_now_add=True)
+
+**محدوده مالی:** در مدل فعلی فیلد وضعیت پرداخت یا تحویل وجود ندارد. اتصال به درگاه، دریافت وجه، تسویه و پیگیری تحویل خارج از محدوده پروژه است.
 
 ---
 
