@@ -1,0 +1,167 @@
+# مستند طراحی پایگاه داده و دیاگرام ERD (Data Model Specification)
+
+## ۱. معرفی معماری داده
+این پایگاه داده بر اساس نیازهای سامانه فروش مستقیم و مزایده آنلاین کالا در قالب ۴ وب‌اپلیکیشن تفکیک‌شده طراحی شده است. روابط به‌گونه‌ای در نظر گرفته شده‌اند که ضمن حفظ یکپارچگی ارجاعی (Referential Integrity)، نیازمندی‌های فازهای آتی (مانند Managerها و بهینه‌سازی کوئری‌ها) را پوشش دهند.
+
+---
+
+## ۲. مشخصات تفصیلی مدل‌ها
+
+### ۲.۱. اپلیکیشن `accounts`
+
+#### مدل `User`
+* **جدول دیتابیس:** `accounts_user`
+* **توضیحات:** مبتنی بر `AbstractUser` جنگو به عنوان مدل اختصاصی کاربر. هر کاربر می‌تواند هم در نقش فروشنده و هم خریدار/پیشنهاددهنده فعالیت کند.
+* **فیلدهای کلیدی:**
+  * `id` (BigAutoField, PK)
+  * `username` (CharField, Unique)
+  * `email` (EmailField, Unique)
+  * `password` (CharField)
+  * `first_name` (CharField)
+  * `last_name` (CharField)
+  * `is_active` (BooleanField, Default=True)
+  * `date_joined` (DateTimeField, auto_now_add=True)
+
+---
+
+### ۲.۲. اپلیکیشن `catalog`
+
+#### مدل `Category`
+* **جدول دیتابیس:** `catalog_category`
+* **توضیحات:** دسته‌بندی موضوعی کالاها برای تسهیل در جستجو و فیلتر کالا.
+* **فیلدها:**
+  * `id` (BigAutoField, PK)
+  * `name` (CharField, max_length=100)
+  * `slug` (SlugField, unique=True, max_length=120)
+
+#### مدل `Product`
+* **جدول دیتابیس:** `catalog_product`
+* **توضیحات:** موجودیت کالا که می‌تواند فروش مستقیم یا مزایده‌ای باشد.
+* **فیلدها:**
+  * `id` (BigAutoField, PK)
+  * `seller` (ForeignKey -> accounts.User, on_delete=CASCADE, related_name='products')
+  * `category` (ForeignKey -> Category, on_delete=SET_NULL, null=True, related_name='products')
+  * `title` (CharField, max_length=200)
+  * `description` (TextField)
+  * `price` (DecimalField, max_digits=12, decimal_places=2) — قیمت ثابت در خرید مستقیم یا قیمت پایه در مزایده
+  * `image` (ImageField, upload_to='products/%Y/%m/')
+  * `sale_type` (CharField, choices=[('DIRECT', 'Direct Sale'), ('AUCTION', 'Auction')], default='DIRECT')
+  * `is_available` (BooleanField, default=True) — وضعیت در دسترس بودن کالا
+  * `created_at` (DateTimeField, auto_now_add=True)
+  * `updated_at` (DateTimeField, auto_now=True)
+* **محدودیت‌ها (Constraints):**
+  * `check_positive_price`: `price > 0`
+
+---
+
+### ۲.۳. اپلیکیشن `auctions`
+
+#### مدل `Auction`
+* **جدول دیتابیس:** `auctions_auction`
+* **توضیحات:** نگهداری زمان‌بندی و وضعیت تسویه برای کالاهای دارای نوع فروش مزایده.
+* **فیلدها:**
+  * `id` (BigAutoField, PK)
+  * `product` (OneToOneField -> catalog.Product, on_delete=CASCADE, related_name='auction')
+  * `start_at` (DateTimeField) — زمان آغاز مزایده
+  * `end_at` (DateTimeField) — زمان پایان مهلت مزایده
+  * `finalized_at` (DateTimeField, null=True, blank=True) — زمان تسویه نهایی مزایده
+* **محدودیت‌ها (Constraints):**
+  * `check_auction_dates`: `start_at < end_at`
+
+#### مدل `Bid`
+* **جدول دیتابیس:** `auctions_bid`
+* **توضیحات:** تاریخچه پیشنهادهای قیمت ثبت‌شده توسط کاربران.
+* **فیلدها:**
+  * `id` (BigAutoField, PK)
+  * `auction` (ForeignKey -> Auction, on_delete=CASCADE, related_name='bids')
+  * `bidder` (ForeignKey -> accounts.User, on_delete=CASCADE, related_name='bids')
+  * `amount` (DecimalField, max_digits=12, decimal_places=2) — مبلغ پیشنهادی
+  * `created_at` (DateTimeField, auto_now_add=True)
+* **محدودیت‌ها (Constraints):**
+  * `check_positive_bid_amount`: `amount > 0`
+
+---
+
+### ۲.۴. اپلیکیشن `orders`
+
+#### مدل `Order`
+* **جدول دیتابیس:** `orders_order`
+* **توضیحات:** رکورد قطعی خرید که هم برای خرید مستقیم و هم برنده مزایده صادر می‌شود.
+* **فیلدها:**
+  * `id` (BigAutoField, PK)
+  * `product` (OneToOneField -> catalog.Product, on_delete=PROTECT, related_name='order')
+  * `buyer` (ForeignKey -> accounts.User, on_delete=PROTECT, related_name='orders')
+  * `amount` (DecimalField, max_digits=12, decimal_places=2) — مبلغ نهایی تراکنش
+  * `winning_bid` (ForeignKey -> auctions.Bid, on_delete=SET_NULL, null=True, blank=True)
+  * `order_type` (CharField, choices=[('DIRECT', 'Direct Sale'), ('AUCTION', 'Auction Win')])
+  * `created_at` (DateTimeField, auto_now_add=True)
+
+---
+
+## ۳. نمودار رابطه موجودیت‌ها (Entity Relationship Diagram - ERD)
+
+```mermaid
+erDiagram
+    User ||--o{ Product : "sells"
+    User ||--o{ Bid : "places"
+    User ||--o{ Order : "buys"
+    Category ||--o{ Product : "classifies"
+    Product ||--o| Auction : "scheduled_in"
+    Product ||--o| Order : "results_in"
+    Auction ||--o{ Bid : "receives"
+    Bid ||--o| Order : "wins"
+
+    User {
+        bigint id PK
+        string username UK
+        string email UK
+        string password
+        boolean is_active
+        datetime date_joined
+    }
+
+    Category {
+        bigint id PK
+        string name
+        string slug UK
+    }
+
+    Product {
+        bigint id PK
+        bigint seller_id FK
+        bigint category_id FK
+        string title
+        text description
+        decimal price
+        string image
+        string sale_type
+        boolean is_available
+        datetime created_at
+        datetime updated_at
+    }
+
+    Auction {
+        bigint id PK
+        bigint product_id FK,UK
+        datetime start_at
+        datetime end_at
+        datetime finalized_at
+    }
+
+    Bid {
+        bigint id PK
+        bigint auction_id FK
+        bigint bidder_id FK
+        decimal amount
+        datetime created_at
+    }
+
+    Order {
+        bigint id PK
+        bigint product_id FK,UK
+        bigint buyer_id FK
+        bigint winning_bid_id FK
+        decimal amount
+        string order_type
+        datetime created_at
+    }
