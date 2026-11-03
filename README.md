@@ -28,3 +28,17 @@ source venv/Scripts/activate
 - [Direct purchase process](docs/processes/direct-purchase.md)
 - [Auction bidding process](docs/processes/place-bid.md)
 - [Auction finalization and winner selection](docs/processes/finalize-auction.md)
+
+## App layout
+
+All local Django apps live inside the `Apps` Python package.
+Project configuration remains in `config`.
+
+Python imports use package paths such as `Apps.catalog`.
+Django app labels remain unchanged, such as `catalog`.
+
+## Shared timestamp model
+
+Import the abstract base with:
+```python
+from Apps.core.models import TimeStampedModel

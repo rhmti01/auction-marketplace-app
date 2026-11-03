@@ -37,10 +37,12 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'accounts.apps.AccountsConfig',
-    'catalog.apps.CatalogConfig',
-    'auctions.apps.AuctionsConfig',
-    'orders.apps.OrdersConfig',
+
+    'Apps.core.apps.CoreConfig',
+    'Apps.accounts.apps.AccountsConfig',
+    'Apps.catalog.apps.CatalogConfig',
+    'Apps.auctions.apps.AuctionsConfig',
+    'Apps.orders.apps.OrdersConfig',
 ]
 
 MIDDLEWARE = [
