@@ -1,3 +1,5 @@
+from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 
 
@@ -20,3 +22,76 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Product(models.Model):
+    class SaleType(models.TextChoices):
+        DIRECT = 'DIRECT', 'فروش مستقیم'
+        AUCTION = 'AUCTION', 'مزایده'
+
+    class Status(models.TextChoices):
+        ACTIVE = 'ACTIVE', 'فعال'
+        SOLD = 'SOLD', 'فروخته‌شده'
+        CANCELLED = 'CANCELLED', 'لغوشده'
+
+    seller = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='products',
+        verbose_name="فروشنده"
+    )
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='products',
+        verbose_name="دسته‌بندی"
+    )
+    title = models.CharField(
+        max_length=200,
+        verbose_name="عنوان کالا"
+    )
+    description = models.TextField(
+        verbose_name="توضیحات"
+    )
+    base_price = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        validators=[MinValueValidator(0.01)],
+        verbose_name="قیمت پایه / فروش مستقیم"
+    )
+    image = models.ImageField(
+        upload_to='products/%Y/%m/',
+        blank=True,
+        null=True,
+        verbose_name="تصویر کالا"
+    )
+    sale_type = models.CharField(
+        max_length=10,
+        choices=SaleType.choices,
+        default=SaleType.DIRECT,
+        verbose_name="نوع عرضه"
+    )
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.ACTIVE,
+        verbose_name="وضعیت کالا"
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name="زمان ثبت"
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        verbose_name="آخرین به‌روزرسانی"
+    )
+
+    class Meta:
+        verbose_name = "کالا"
+        verbose_name_plural = "کالاها"
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.title} ({self.get_sale_type_display()})"
