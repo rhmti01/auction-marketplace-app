@@ -20,6 +20,30 @@ In Git Bash, activate the same environment with:
 source venv/Scripts/activate
 ```
 
+## Django administration
+
+With the virtual environment active, apply the migrations before creating an
+administrator account:
+
+```powershell
+python manage.py migrate
+python manage.py createsuperuser
+```
+
+Enter a username, a unique email address, and a password when prompted. The
+password is not displayed while typing. The account is stored in your local
+database; each developer creates their own account.
+
+Start the development server:
+
+```powershell
+python manage.py runserver
+```
+
+Open `http://127.0.0.1:8000/admin/` and sign in with the account you created.
+Stop the server with `Ctrl+C`. The local `db.sqlite3` file is ignored by Git;
+do not add administrator credentials to the repository.
+
 ## Project documentation
 
 - [Project scope and requirements](docs/project-scope.md)
