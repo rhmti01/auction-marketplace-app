@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
 
 
@@ -36,3 +38,36 @@ class Auction(models.Model):
 
     def __str__(self):
         return f"مزایده برای: {self.product.title}"
+
+
+class Bid(models.Model):
+    auction = models.ForeignKey(
+        Auction,
+        on_delete=models.CASCADE,
+        related_name='bids',
+        verbose_name="مزایده"
+    )
+    bidder = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='bids',
+        verbose_name="پیشنهاددهنده"
+    )
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        validators=[MinValueValidator(0.01)],
+        verbose_name="مبلغ پیشنهادی"
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name="زمان ثبت پیشنهاد"
+    )
+
+    class Meta:
+        verbose_name = "پیشنهاد قیمت"
+        verbose_name_plural = "پیشنهادهای قیمت"
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.bidder.username} - {self.amount} ({self.auction.product.title})"
