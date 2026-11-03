@@ -20,7 +20,8 @@
   * `first_name` (CharField)
   * `last_name` (CharField)
   * `is_active` (BooleanField, Default=True)
-  * `date_joined` (DateTimeField, auto_now_add=True)
+  * `date_joined` (DateTimeField, default=timezone.now)
+  * `phone_number` (CharField, unique=True, null=True, blank=True)
 
 ---
 
@@ -44,13 +45,14 @@
   * `title` (CharField, max_length=200)
   * `description` (TextField)
   * `price` (DecimalField, max_digits=12, decimal_places=2) — قیمت ثابت در خرید مستقیم یا قیمت پایه در مزایده
-  * `image` (ImageField, upload_to='products/%Y/%m/')
+  * `image` (ImageField, upload_to='products/%Y/%m/', null=True, blank=True)
   * `sale_type` (CharField, choices=[('DIRECT', 'Direct Sale'), ('AUCTION', 'Auction')], default='DIRECT')
   * `is_available` (BooleanField, default=True) — آیا آگهی هنوز برای خرید یا مزایده در دسترس است؛ پس از ثبت خرید یا پایان مزایده `False` می‌شود.
   * `created_at` (DateTimeField, auto_now_add=True)
   * `updated_at` (DateTimeField, auto_now=True)
 * **محدودیت‌ها (Constraints):**
   * `check_positive_price`: `price > 0`
+  * `check_product_sale_type`: نوع فروش یکی از `DIRECT` یا `AUCTION` است.
 
 ---
 
@@ -92,9 +94,12 @@
   * `product` (OneToOneField -> catalog.Product, on_delete=PROTECT, related_name='order')
   * `buyer` (ForeignKey -> accounts.User, on_delete=PROTECT, related_name='orders')
   * `amount` (DecimalField, max_digits=12, decimal_places=2) — مبلغ نهایی ثبت‌شده برای سفارش؛ مبلغ پرداخت‌شده نیست.
-  * `winning_bid` (ForeignKey -> auctions.Bid, on_delete=SET_NULL, null=True, blank=True)
+  * `winning_bid` (OneToOneField -> auctions.Bid, on_delete=SET_NULL, null=True, blank=True)
   * `order_type` (CharField, choices=[('DIRECT', 'Direct Sale'), ('AUCTION', 'Auction Win')])
+  * `status` (CharField, default='REGISTERED') — وضعیت ثبت سفارش؛ وضعیت پرداخت یا تحویل نیست.
   * `created_at` (DateTimeField, auto_now_add=True)
+
+* **محدودیت‌ها (Constraints):** `amount > 0`، نوع سفارش یکی از `DIRECT` یا `AUCTION`، وضعیت `REGISTERED`، نبود پیشنهاد برنده در سفارش مستقیم، و یکتایی سفارش برای هر کالا و پیشنهاد برنده.
 
 **محدوده مالی:** در مدل فعلی فیلد وضعیت پرداخت یا تحویل وجود ندارد. اتصال به درگاه، دریافت وجه، تسویه و پیگیری تحویل خارج از محدوده پروژه است.
 
@@ -107,16 +112,17 @@ erDiagram
     User ||--o{ Product : "sells"
     User ||--o{ Bid : "places"
     User ||--o{ Order : "buys"
-    Category ||--o{ Product : "classifies"
+    Category o|--o{ Product : "classifies"
     Product ||--o| Auction : "scheduled_in"
     Product ||--o| Order : "results_in"
     Auction ||--o{ Bid : "receives"
-    Bid ||--o| Order : "wins"
+    Bid o|--o| Order : "wins"
 
     User {
         bigint id PK
         string username UK
         string email UK
+        string phone_number UK
         string password
         boolean is_active
         datetime date_joined
@@ -162,8 +168,10 @@ erDiagram
         bigint id PK
         bigint product_id FK,UK
         bigint buyer_id FK
-        bigint winning_bid_id FK
+        bigint winning_bid_id FK,UK
         decimal amount
         string order_type
+        string status
         datetime created_at
     }
+```

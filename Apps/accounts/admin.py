@@ -9,6 +9,6 @@ class CustomUserAdmin(UserAdmin):
         ('اطلاعات تکمیلی', {'fields': ('phone_number',)}),
     )
     add_fieldsets = UserAdmin.add_fieldsets + (
-        ('اطلاعات تکمیلی', {'fields': ('phone_number',)}),
+        ('اطلاعات تکمیلی', {'fields': ('email', 'phone_number')}),
     )
     list_display = ['username', 'email', 'phone_number', 'is_staff']

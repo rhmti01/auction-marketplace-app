@@ -22,11 +22,12 @@
 8. سیستم تأیید ثبت سفارش و مبلغ ثبت‌شده را به خریدار نمایش می‌دهد. پرداخت یا صدور رسید پرداخت در این فرآیند انجام نمی‌شود.
 
 ## ۵. مسیرهای خطا و جایگزین (Alternative & Error Flows)
-* **خطای عدم ورود (Not Authenticated):** کاربر به صفحه ورود هدایت شده و پس از ورود موفق به این مرحله برمی‌گردد.
+* **عدم ورود:** کاربر به صفحه ورود هدایت می‌شود؛ پس از ورود موفق، درخواست دوباره اعتبارسنجی می‌شود. در صورت ورود ناموفق می‌تواند دوباره تلاش کند یا انصراف دهد؛ با انصراف سفارشی ثبت نمی‌شود.
 * **خطای نبود کالا (Product Not Found):** اگر کالا با شناسه درخواست پیدا نشود، سیستم پیام مناسب نشان می‌دهد و سفارشی ثبت نمی‌کند.
 * **خطای خرید کالای خود (Self-Purchase):** سیستم پیام خطا با عنوان «امکان خرید کالای متعلق به خودتان وجود ندارد» نمایش داده و عملیات لغو می‌شود.
 * **خطای روش فروش نامعتبر (Invalid Sale Type):** اگر کالا برای مزایده عرضه شده باشد، سیستم پیام مناسب نشان می‌دهد و سفارشی ثبت نمی‌کند.
 * **خطای نبود کالا یا خرید هم‌زمان (Unavailable / Concurrent Purchase):** اگر کالا دیگر در دسترس نباشد یا خریدار دیگری هم‌زمان خرید را ثبت کرده باشد، تراکنش بدون ایجاد سفارش جدید پایان می‌یابد.
+* **خطای عمومی ثبت:** در صورت خطای دیگر هنگام ثبت، تراکنش بازگردانده می‌شود و پیام خطای عمومی نمایش داده می‌شود؛ این خطا به اشتباه خرید هم‌زمان اعلام نمی‌شود.
 
 ## ۶. پس‌شرط‌ها (Postconditions)
 * دقیقاً یک رکورد `Order` از نوع `DIRECT` با خریدار، کالا و مبلغ قیمت ثابت ثبت می‌شود.
@@ -41,27 +42,34 @@
 flowchart TD
     subgraph Buyer["خریدار"]
         Start(["شروع: درخواست خرید مستقیم کالا"])
-        RedirectLogin["هدایت به ورود؛ پس از ورود موفق بازگشت به فرآیند"]
+        Login["ورود به حساب یا انصراف"]
         ViewErrorNotFound["مشاهده خطا: کالا پیدا نشد"]
         ViewErrorSelf["مشاهده خطا: خرید کالای خود مجاز نیست"]
         ViewErrorType["مشاهده خطا: کالا برای فروش مستقیم نیست"]
         ViewErrorUnavailable["مشاهده خطا: کالا دیگر در دسترس نیست"]
+        ViewErrorGeneral["مشاهده خطا: ثبت سفارش ناموفق بود"]
+        EndCancelled(["پایان: انصراف؛ بدون سفارش"])
+        EndError(["پایان: درخواست ناموفق؛ بدون سفارش جدید"])
         SuccessOrder(["پایان: مشاهده تأیید ثبت سفارش و مبلغ؛ بدون پرداخت آنلاین"])
     end
 
     subgraph System["سیستم"]
-        CheckAuth{"کاربر لاگین است؟"}
+        CheckAuth{"کاربر وارد حساب شده است؟"}
+        LoginResult{"نتیجه ورود؟"}
         CheckProduct{"کالا با شناسه درخواست وجود دارد؟"}
-        CheckSeller{"خریدار مالک کالا است؟\n(buyer == seller)"}
-        CheckSaleType{"نوع فروش مستقیم است؟\n(sale_type == DIRECT)"}
-        CheckAvailability{"کالا در دسترس است؟\n(Product.is_available == True)"}
-        AtomicPurchase["در تراکنش اتمیک، با قفل Product یا سازوکار هم‌ارز: کنترل موجودبودن، ثبت Order از نوع DIRECT و تغییر is_available به False"]
+        CheckSeller{"خریدار فروشنده کالا است؟"}
+        CheckSaleType{"روش فروش کالا مستقیم است؟"}
+        CheckAvailability{"کالا برای خرید در دسترس است؟"}
+        AtomicPurchase["بررسی دوباره موجودی، ثبت سفارش و خارج کردن کالا از دسترس در یک عملیات یکپارچه"]
         CheckCommit{"ثبت اتمیک سفارش موفق بود؟"}
     end
 
     Start --> CheckAuth
-    CheckAuth -- "خیر" --> RedirectLogin
-    RedirectLogin --> CheckAuth
+    CheckAuth -- "خیر" --> Login
+    Login --> LoginResult
+    LoginResult -- "موفق" --> CheckAuth
+    LoginResult -- "ناموفق؛ تلاش دوباره" --> Login
+    LoginResult -- "انصراف" --> EndCancelled
     CheckAuth -- "بله" --> CheckProduct
     CheckProduct -- "خیر" --> ViewErrorNotFound
     CheckProduct -- "بله" --> CheckSeller
@@ -78,4 +86,10 @@ flowchart TD
     AtomicPurchase --> CheckCommit
     CheckCommit -- "بله" --> SuccessOrder
     CheckCommit -- "خیر؛ خرید هم‌زمان ثبت شده" --> ViewErrorUnavailable
+    CheckCommit -- "خیر؛ خطای دیگر" --> ViewErrorGeneral
+    ViewErrorNotFound --> EndError
+    ViewErrorSelf --> EndError
+    ViewErrorType --> EndError
+    ViewErrorUnavailable --> EndError
+    ViewErrorGeneral --> EndError
 ```

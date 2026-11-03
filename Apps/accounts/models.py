@@ -4,6 +4,7 @@ from django.db import models
 
 class User(AbstractUser):
     # فیلدهای پایه مانند username, email, first_name, last_name, password در AbstractUser وجود دارند.
+    email = models.EmailField("email address", unique=True)
     phone_number = models.CharField(
         max_length=15,
         blank=True,

@@ -1,16 +1,16 @@
 from django.contrib import admin
-from .models import Auction, Bid
+from .models import Category, Product
 
 
-@admin.register(Auction)
-class AuctionAdmin(admin.ModelAdmin):
-    list_display = ['product', 'start_time', 'end_time', 'finalized_at']
-    list_filter = ['start_time', 'end_time', 'finalized_at']
-    search_fields = ['product__title']
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    list_display = ["name", "slug"]
+    search_fields = ["name"]
+    prepopulated_fields = {"slug": ("name",)}
 
 
-@admin.register(Bid)
-class BidAdmin(admin.ModelAdmin):
-    list_display = ['auction', 'bidder', 'amount', 'created_at']
-    list_filter = ['created_at']
-    search_fields = ['bidder__username', 'auction__product__title']
+@admin.register(Product)
+class ProductAdmin(admin.ModelAdmin):
+    list_display = ["title", "seller", "sale_type", "price", "is_available", "created_at"]
+    list_filter = ["sale_type", "is_available", "category", "created_at"]
+    search_fields = ["title", "description", "seller__username"]

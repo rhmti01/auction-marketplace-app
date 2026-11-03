@@ -137,3 +137,6 @@ MAILERS = {
 
 # Custom User Model
 AUTH_USER_MODEL = 'accounts.User'
+
+# Use the ID type documented for all domain models.
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

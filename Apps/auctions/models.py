@@ -1,97 +1,84 @@
+from decimal import Decimal
+
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import F, Q
 
 
-class Category(models.Model):
-    name = models.CharField(
-        max_length=100,
-        verbose_name="نام دسته‌بندی"
+class Auction(models.Model):
+    product = models.OneToOneField(
+        "catalog.Product",
+        on_delete=models.CASCADE,
+        related_name="auction",
+        limit_choices_to={"sale_type": "AUCTION"},
+        verbose_name="کالای مزایده",
     )
-    slug = models.SlugField(
-        max_length=120,
-        unique=True,
-        allow_unicode=True,
-        verbose_name="اسلاگ (شناسه در URL)"
+    start_at = models.DateTimeField(verbose_name="زمان شروع مزایده")
+    end_at = models.DateTimeField(verbose_name="زمان پایان مزایده")
+    finalized_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name="زمان نهایی‌سازی",
     )
 
     class Meta:
-        verbose_name = "دسته‌بندی"
-        verbose_name_plural = "دسته‌بندی‌ها"
-        ordering = ['name']
+        verbose_name = "مزایده"
+        verbose_name_plural = "مزایده‌ها"
+        ordering = ["-end_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(start_at__lt=F("end_at")),
+                name="check_auction_dates",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.start_at and self.end_at and self.start_at >= self.end_at:
+            raise ValidationError({
+                "end_at": "زمان پایان مزایده باید بعد از زمان شروع باشد."
+            })
 
     def __str__(self):
-        return self.name
+        return f"مزایده برای: {self.product.title}"
 
 
-class Product(models.Model):
-    class SaleType(models.TextChoices):
-        DIRECT = 'DIRECT', 'فروش مستقیم'
-        AUCTION = 'AUCTION', 'مزایده'
-
-    class Status(models.TextChoices):
-        ACTIVE = 'ACTIVE', 'فعال'
-        SOLD = 'SOLD', 'فروخته‌شده'
-        CANCELLED = 'CANCELLED', 'لغوشده'
-
-    seller = models.ForeignKey(
+class Bid(models.Model):
+    auction = models.ForeignKey(
+        Auction,
+        on_delete=models.CASCADE,
+        related_name="bids",
+        verbose_name="مزایده",
+    )
+    bidder = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name='products',
-        verbose_name="فروشنده"
+        related_name="bids",
+        verbose_name="پیشنهاددهنده",
     )
-    category = models.ForeignKey(
-        Category,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name='products',
-        verbose_name="دسته‌بندی"
-    )
-    title = models.CharField(
-        max_length=200,
-        verbose_name="عنوان کالا"
-    )
-    description = models.TextField(
-        verbose_name="توضیحات"
-    )
-    base_price = models.DecimalField(
+    amount = models.DecimalField(
         max_digits=12,
         decimal_places=2,
-        validators=[MinValueValidator(0.01)],
-        verbose_name="قیمت پایه / فروش مستقیم"
-    )
-    image = models.ImageField(
-        upload_to='products/%Y/%m/',
-        blank=True,
-        null=True,
-        verbose_name="تصویر کالا"
-    )
-    sale_type = models.CharField(
-        max_length=10,
-        choices=SaleType.choices,
-        default=SaleType.DIRECT,
-        verbose_name="نوع عرضه"
-    )
-    status = models.CharField(
-        max_length=10,
-        choices=Status.choices,
-        default=Status.ACTIVE,
-        verbose_name="وضعیت کالا"
+        validators=[MinValueValidator(Decimal("0.01"))],
+        verbose_name="مبلغ پیشنهادی",
     )
     created_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name="زمان ثبت"
-    )
-    updated_at = models.DateTimeField(
-        auto_now=True,
-        verbose_name="آخرین به‌روزرسانی"
+        verbose_name="زمان ثبت پیشنهاد",
     )
 
     class Meta:
-        verbose_name = "کالا"
-        verbose_name_plural = "کالاها"
-        ordering = ['-created_at']
+        verbose_name = "پیشنهاد قیمت"
+        verbose_name_plural = "پیشنهادهای قیمت"
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(amount__gt=0),
+                name="check_positive_bid_amount",
+            ),
+        ]
 
     def __str__(self):
-        return f"{self.title} ({self.get_sale_type_display()})"
+        return f"{self.bidder.username} - {self.amount} ({self.auction.product.title})"

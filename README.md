@@ -42,3 +42,4 @@ Django app labels remain unchanged, such as `catalog`.
 Import the abstract base with:
 ```python
 from Apps.core.models import TimeStampedModel
+```
