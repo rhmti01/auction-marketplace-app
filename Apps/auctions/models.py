@@ -36,10 +36,19 @@ class Auction(models.Model):
 
     def clean(self):
         super().clean()
+        errors = {}
         if self.start_at and self.end_at and self.start_at >= self.end_at:
-            raise ValidationError({
-                "end_at": "زمان پایان مزایده باید بعد از زمان شروع باشد."
-            })
+            errors["end_at"] = "زمان پایان مزایده باید بعد از زمان شروع باشد."
+        if self.product_id and self.product.sale_type != "AUCTION":
+            errors["product"] = "تنها کالای مزایده‌ای می‌تواند مزایده داشته باشد."
+        if self.pk:
+            previous = type(self).objects.filter(pk=self.pk).first()
+            if previous and (previous.finalized_at or self.bids.exists()):
+                for field in ("product_id", "start_at", "end_at"):
+                    if getattr(previous, field) != getattr(self, field):
+                        errors[field.removesuffix("_id")] = "پس از ثبت پیشنهاد یا نهایی‌سازی، این مقدار قابل تغییر نیست."
+        if errors:
+            raise ValidationError(errors)
 
     def __str__(self):
         return f"مزایده برای: {self.product.title}"
@@ -48,13 +57,13 @@ class Auction(models.Model):
 class Bid(models.Model):
     auction = models.ForeignKey(
         Auction,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="bids",
         verbose_name="مزایده",
     )
     bidder = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="bids",
         verbose_name="پیشنهاددهنده",
     )

@@ -14,9 +14,9 @@ class LegacyMigrationTests(TransactionTestCase):
     ]
     migrate_to = [
         ("accounts", "0002_alter_user_email"),
-        ("catalog", "0004_alter_product_created_at_alter_product_price_and_more"),
-        ("auctions", "0004_alter_auction_options_alter_bid_amount_and_more"),
-        ("orders", "0003_remove_order_updated_at_alter_order_amount_and_more"),
+        ("catalog", "0005_alter_product_seller"),
+        ("auctions", "0005_alter_bid_auction_alter_bid_bidder"),
+        ("orders", "0004_remove_order_check_direct_order_without_bid_and_more"),
     ]
 
     def setUp(self):
@@ -81,3 +81,33 @@ class LegacyMigrationTests(TransactionTestCase):
             self.migrate_forward()
         self.old_apps.get_model("accounts", "User").objects.filter(pk=duplicate.pk).update(email="second@example.com")
         self.migrate_forward()
+
+
+class OrderIntegrityMigrationTests(TransactionTestCase):
+    migrate_from = [("orders", "0003_remove_order_updated_at_alter_order_amount_and_more")]
+    migrate_to = [("orders", "0004_remove_order_check_direct_order_without_bid_and_more")]
+
+    def setUp(self):
+        super().setUp()
+        executor = MigrationExecutor(connection)
+        executor.migrate(self.migrate_from)
+        self.old_apps = executor.loader.project_state(self.migrate_from).apps
+
+    def tearDown(self):
+        Order = self.old_apps.get_model("orders", "Order")
+        Order.objects.filter(order_type="AUCTION", winning_bid__isnull=True).delete()
+        MigrationExecutor(connection).migrate(self.migrate_to)
+        super().tearDown()
+
+    def test_missing_winning_bid_requires_review(self):
+        User = self.old_apps.get_model("accounts", "User")
+        seller = User.objects.create(username="migration_seller", email="seller@migration.example")
+        buyer = User.objects.create(username="migration_buyer", email="buyer@migration.example")
+        Product = self.old_apps.get_model("catalog", "Product")
+        product = Product.objects.create(seller=seller, title="Auction", description="x", price=10, sale_type="AUCTION")
+        Order = self.old_apps.get_model("orders", "Order")
+        order = Order.objects.create(product=product, buyer=buyer, order_type="AUCTION", amount=10)
+        with self.assertRaisesRegex(RuntimeError, "Existing orders are inconsistent"):
+            MigrationExecutor(connection).migrate(self.migrate_to)
+        Order.objects.filter(pk=order.pk).delete()
+        MigrationExecutor(connection).migrate(self.migrate_to)

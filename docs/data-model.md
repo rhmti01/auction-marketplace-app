@@ -40,7 +40,7 @@
 * **توضیحات:** موجودیت کالا که می‌تواند فروش مستقیم یا مزایده‌ای باشد.
 * **فیلدها:**
   * `id` (BigAutoField, PK)
-  * `seller` (ForeignKey -> accounts.User, on_delete=CASCADE, related_name='products')
+  * `seller` (ForeignKey -> accounts.User, on_delete=PROTECT, related_name='products')
   * `category` (ForeignKey -> Category, on_delete=SET_NULL, null=True, related_name='products')
   * `title` (CharField, max_length=200)
   * `description` (TextField)
@@ -75,8 +75,8 @@
 * **توضیحات:** تاریخچه پیشنهادهای قیمت ثبت‌شده توسط کاربران.
 * **فیلدها:**
   * `id` (BigAutoField, PK)
-  * `auction` (ForeignKey -> Auction, on_delete=CASCADE, related_name='bids')
-  * `bidder` (ForeignKey -> accounts.User, on_delete=CASCADE, related_name='bids')
+  * `auction` (ForeignKey -> Auction, on_delete=PROTECT, related_name='bids')
+  * `bidder` (ForeignKey -> accounts.User, on_delete=PROTECT, related_name='bids')
   * `amount` (DecimalField, max_digits=12, decimal_places=2) — مبلغ پیشنهادی
   * `created_at` (DateTimeField, auto_now_add=True)
 * **محدودیت‌ها (Constraints):**
@@ -94,12 +94,14 @@
   * `product` (OneToOneField -> catalog.Product, on_delete=PROTECT, related_name='order')
   * `buyer` (ForeignKey -> accounts.User, on_delete=PROTECT, related_name='orders')
   * `amount` (DecimalField, max_digits=12, decimal_places=2) — مبلغ نهایی ثبت‌شده برای سفارش؛ مبلغ پرداخت‌شده نیست.
-  * `winning_bid` (OneToOneField -> auctions.Bid, on_delete=SET_NULL, null=True, blank=True)
+  * `winning_bid` (OneToOneField -> auctions.Bid, on_delete=PROTECT, null=True, blank=True)
   * `order_type` (CharField, choices=[('DIRECT', 'Direct Sale'), ('AUCTION', 'Auction Win')])
   * `status` (CharField, default='REGISTERED') — وضعیت ثبت سفارش؛ وضعیت پرداخت یا تحویل نیست.
   * `created_at` (DateTimeField, auto_now_add=True)
 
-* **محدودیت‌ها (Constraints):** `amount > 0`، نوع سفارش یکی از `DIRECT` یا `AUCTION`، وضعیت `REGISTERED`، نبود پیشنهاد برنده در سفارش مستقیم، و یکتایی سفارش برای هر کالا و پیشنهاد برنده.
+* **محدودیت‌ها (Constraints):** `amount > 0`، نوع سفارش یکی از `DIRECT` یا `AUCTION`، وضعیت `REGISTERED`، نبود پیشنهاد برنده در سفارش مستقیم، الزام آن برای سفارش مزایده‌ای، و یکتایی سفارش برای هر کالا و پیشنهاد برنده.
+
+اعتبارسنجی مدل سفارش تطابق خریدار، کالا و مبلغ را نیز بررسی می‌کند. این بررسی فقط هنگام اجرای اعتبارسنجی مدل انجام می‌شود؛ ذخیره مستقیم ORM جایگزین سرویس تراکنشی فاز دوم نیست.
 
 **محدوده مالی:** در مدل فعلی فیلد وضعیت پرداخت یا تحویل وجود ندارد. اتصال به درگاه، دریافت وجه، تسویه و پیگیری تحویل خارج از محدوده پروژه است.
 

@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
@@ -33,7 +34,7 @@ class Product(TimeStampedModel):
 
     seller = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="products",
         verbose_name="فروشنده",
     )
@@ -87,3 +88,24 @@ class Product(TimeStampedModel):
 
     def __str__(self):
         return f"{self.title} ({self.get_sale_type_display()})"
+
+    def clean(self):
+        super().clean()
+        if not self.pk:
+            return
+        previous = type(self).objects.filter(pk=self.pk).first()
+        if previous is None:
+            return
+        has_order = hasattr(previous, "order")
+        has_auction = hasattr(previous, "auction")
+        has_bids = has_auction and previous.auction.bids.exists()
+        errors = {}
+        if previous.sale_type != self.sale_type and (has_order or has_auction):
+            errors["sale_type"] = "تا زمانی که مزایده یا سفارش وجود دارد، نوع فروش قابل تغییر نیست."
+        if has_order or has_bids:
+            for field in ("seller", "price"):
+                attribute = "seller_id" if field == "seller" else field
+                if getattr(previous, attribute) != getattr(self, attribute):
+                    errors[field] = "پس از ثبت پیشنهاد یا سفارش، این مقدار قابل تغییر نیست."
+        if errors:
+            raise ValidationError(errors)
