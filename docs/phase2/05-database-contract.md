@@ -1,0 +1,89 @@
+# 05 — قرارداد پایگاه داده، مدل‌های موجود و گیت PostgreSQL
+
+**وضعیت:** DRAFT | **نوع:** قرارداد طراحی و بازبینی Baseline | **اجازه تغییر DB از طریق این سند:** ندارد.
+
+## ۱. وضعیت مبنای بررسی‌شده
+
+تنظیمات فعلی `config/settings.py` از SQLite استفاده می‌کند. `requirements.txt` شامل `Django==6.1.2` و `Pillow==13.0.0` است؛ driver اتصال PostgreSQL هنوز در آن نیست. `AUTH_USER_MODEL='accounts.User'`, `TIME_ZONE='Asia/Tehran'`, `USE_TZ=True`؛ رابط `DjangoTemplates` است. نبود فایل دیتابیس در ZIP اولیه بیانگر وضعیت فضای کاری فعلی نیست.
+
+**نتیجه بررسی فقط‌خواندنی SQLite فضای کاری:** فایل `db.sqlite3` وجود دارد. شمارش شش مدل اصلی: `User=1`، `Category=0`، `Product=0`، `Auction=0`، `Bid=0`، `Order=0`. کاربر موجود یک حساب فعال مدیر و superuser است؛ همچنین یک نشست و دو رکورد گزارش Admin مشاهده شده‌اند. محتوای حساب و ارزش نگهداری آن تعیین نشده است.
+
+در جدول `django_migrations` همه فایل‌های موجود دامنه ثبت‌شده‌اند: `accounts` از 0001 تا 0002، `catalog` از 0001 تا 0005، `auctions` از 0001 تا 0005 و `orders` از 0001 تا 0004. `core` فایل migration ندارد. فایل‌های موجود `admin`، `auth`، `contenttypes` و `sessions` نیز در SQLite اعمال‌شده ثبت شده‌اند. این مشاهده تأیید اجرای migrationها روی PostgreSQL یا گواه سلامت کامل داده نیست.
+
+بنابراین داده کالا، دسته، مزایده، پیشنهاد و سفارش برای انتقال وجود ندارد. حساب مدیر و سایر داده‌های SQLite را نباید خودکار حذف یا منتقل‌شده فرض کرد. برنامه فعلی ساخت پایگاه PostgreSQL تازه با migrationهای موجود است، نه انتقال رکوردهای SQLite؛ ساخت superuser جدید **پیشنهاد است و تأیید مالک را لازم دارد**. SQLite موجود تا تأیید موفقیت راه‌اندازی و بررسی PostgreSQL حفظ می‌شود.
+
+## ۲. جدول مدل‌ها
+
+| مدل/جدول | اپ | فیلدهای دامنه | رابطه‌ها و قیدهای مهم |
+|---|---|---|---|
+| `User`/`accounts_user` | accounts | فیلدهای AbstractUser + `email` + `phone_number` | email یکتا، phone اختیاری/یکتا، `AbstractUser` |
+| `Category`/`catalog_category` | catalog | `name≤100`, `slug≤120` | slug یکتا/Unicode |
+| `Product`/`catalog_product` | catalog | seller,category,title≤200,description,price,image,sale_type,is_available,created_at,updated_at | seller PROTECT, category SET_NULL, price>0, sale_type DIRECT/AUCTION |
+| `Auction`/`auctions_auction` | auctions | product,start_at,end_at,finalized_at? | Product OneToOne/CASCADE, `start_at<end_at` |
+| `Bid`/`auctions_bid` | auctions | auction,bidder,amount,created_at | هر دو FK PROTECT، amount>0 |
+| `Order`/`orders_order` | orders | buyer,product,order_type,status,amount,winning_bid?,created_at | Product OneToOne/PROTECT، Bid OneToOne/PROTECT، buyer PROTECT، amount>0، DIRECT بدون Bid / AUCTION با Bid، status REGISTERED |
+
+`TimeStampedModel` در core انتزاعی است، جدول جداگانه ندارد؛ صرفاً `Product` از آن ارث می‌برد. مدل‌های دیگر ممکن است فقط `created_at` یا زمان‌های اختصاصی داشته باشند.
+
+## ۳. فیلدهای دقیق و دامنه‌ها
+
+### accounts.User
+
+`username`، `email: EmailField(unique=True)`، `password` هش‌شده، `first_name`, `last_name`, `is_active`, `is_staff`, `is_superuser`, `date_joined` و سایر فیلدهای AbstractUser. `phone_number: CharField(max_length=15,blank=True,null=True,unique=True)`. سیاست نرمال‌سازی و خالی بودن `DEC-21/22` است.
+
+### catalog.Category
+
+`name: CharField(max_length=100)`, `slug: SlugField(max_length=120,unique=True,allow_unicode=True)`, `ordering=['name']`. ارتباط Product.category به `SET_NULL`, null/blank=True.
+
+### catalog.Product
+
+`seller: ForeignKey(User,PROTECT,related_name='products')`; `category: ForeignKey(Category,SET_NULL,nullable,related_name='products')`; `title: CharField(200)`؛ `description: TextField`؛ `price: DecimalField(12,2,MinValueValidator(0.01))`؛ `image: ImageField(upload_to='products/%Y/%m/',null=True,blank=True)`؛ `sale_type: TextChoices(DIRECT,AUCTION), default=DIRECT`؛ `is_available: BooleanField(default=True)`؛ timestamps از TimeStampedModel. CheckConstraintهای `check_positive_price` و `check_product_sale_type`.
+
+`Product.clean()` برای رکورد قبلی: با Auction یا Order تغییر sale_type رد؛ با Bid یا Order تغییر seller یا price رد. این کنترل **خودکار در save ساده نیست**.
+
+### auctions.Auction/Bid
+
+`Auction.product: OneToOneField(Product,CASCADE,related_name='auction',limit_choices_to={'sale_type':'AUCTION'})`; زمان‌های `start_at`,`end_at`,`finalized_at?`; constraint `check_auction_dates`. `clean()` sale_type صحیح و قفل تغییر product/start/end پس از Bid یا finalized را بررسی می‌کند. `limit_choices_to` ضمانت سطح دیتابیس برای نوع کالای مربوط نیست؛ در عملیات دامنه نیز بررسی شود.
+
+`Bid.auction: ForeignKey(Auction,PROTECT,related_name='bids')`, `bidder: ForeignKey(User,PROTECT,related_name='bids')`, `amount: DecimalField(12,2)` و `created_at(auto_now_add)`. فقط `check_positive_bid_amount` در DB؛ مبلغ > highest، زمان و مالکیت باید در سرویس کنترل شوند.
+
+### orders.Order
+
+`buyer: ForeignKey(User,PROTECT,related_name='orders')`, `product: OneToOneField(Product,PROTECT,related_name='order')`, `winning_bid: OneToOneField(Bid,PROTECT,null=True,blank=True,related_name='resulting_order')`, `order_type=DIRECT|AUCTION`, `status=REGISTERED`, `amount: DecimalField(12,2)`, `created_at`. CheckConstraintها: `check_positive_order_amount`, `check_order_type`, `check_order_status`, `check_order_type_and_winning_bid`.
+
+`Order.clean()` تطابق sale_type، عدم خرید خود، عدم winning_bid برای DIRECT و تطابق قیمت؛ برای AUCTION الزام Bid و تطابق Product/Buyer/Amount را بررسی می‌کند. **این قواعد به‌طور کامل در DB enforce نشده‌اند**.
+
+## ۴. وضعیت‌های داده و قیود سراسری
+
+- فقط یک Order برای Product؛ با رابطه OneToOne در DB.
+- فقط یک Auction برای Product؛ با رابطه OneToOne در DB.
+- یک Bid فقط می‌تواند به یک Order به‌عنوان winning_bid ارجاع شود.
+- هیچ مدل Payment، Delivery، InventoryQuantity، Complaint وجود ندارد؛ Agent حق ساخت خودسرانه آن‌ها را ندارد.
+- `Product.is_available=False` می‌تواند سفارش موفق مستقیم، مزایده با برنده یا پایان مزایده بدون برنده را نشان دهد؛ برای تشخیص نتیجه از Order و finalized_at استفاده شود.
+
+## ۵. پیش‌شرط نهایی فاز اول: PostgreSQL
+
+استفاده از PostgreSQL الزام استاد و آماده‌سازی آن پیش از بسته‌شدن فاز اول تصمیم مالک است. ساخت ساختار پایگاه تازه با اجرای migrationهای موجود با انتقال داده از SQLite تفاوت دارد؛ در وضعیت بررسی‌شده انتقال داده کسب‌وکار لازم نیست. هیچ migration حذف، بازنویسی یا squash نمی‌شود.
+
+| گیت | شرط قابل تأیید |
+|---|---|
+| DB-G01 | SQLite موجود تا تأیید موفقیت PostgreSQL حفظ شود؛ وضعیت حساب مدیر و نیاز احتمالی به نسخه پشتیبان با مالک بررسی شود. |
+| DB-G02 | نسخه PostgreSQL/Driver سازگار با Django پروژه انتخاب، نصب و مستند شود. |
+| DB-G03 | مقادیر اتصال از محیط امن خوانده شوند؛ کلید/گذرواژه در Git نباشند. |
+| DB-G04 | پایگاه PostgreSQL تازه ایجاد و همه Migrationهای موجود به ترتیب وابستگی روی آن اجرا شوند؛ migrationها حذف، بازنویسی یا squash نشوند. |
+| DB-G05 | انتقال داده کسب‌وکار در وضعیت بررسی‌شده لازم نیست؛ حفظ حساب مدیر SQLite یا پیشنهاد ساخت superuser جدید در PostgreSQL نیازمند تصمیم مالک است. |
+| DB-G06 | خطای مهاجرت ناشی از داده ناسازگار جدا گزارش شود، نه با حذف خودکار ردیف. |
+| DB-G07 | `check`, `makemigrations --check --dry-run`, `showmigrations` و آزمون‌های مدل بررسی شوند. |
+| DB-G08 | آزمون‌های هم‌زمانی خرید/پیشنهاد/نهایی‌سازی روی PostgreSQL برنامه‌ریزی شوند. |
+| DB-G09 | `README.md`, `architecture.md`, `project-scope.md`, `phase1-checklist.md` با تاریخ واقعی انتقال هماهنگ شوند. |
+| DB-G10 | نسخه Git و برنامه بازیابی به‌عنوان خط مبنای پایان فاز۱ مشخص شوند. |
+
+**هشدار:** هیچ migration روی PostgreSQL اجرا نشده و تنظیمات اتصال آن هنوز اعمال نشده است. موفقیت راه‌اندازی فقط با اجرای واقعی migrationها و بررسی نتیجه، روابط و constraintها تأیید می‌شود. این سند برنامه است، نه گواهی موفقیت.
+
+## ۶. قوانین تغییر مدل در فاز دوم
+
+هر تغییر درخواست‌شده باید `Model Change Request` داشته باشد: علت مبتنی بر FR/PB یا رفع نقص، سازگاری عقب‌رو، Migration لازم، داده قدیمی، اثر بر admin، test، `data-model.md` و approval. Agent نمی‌تواند به دلیل نیاز UI یک فیلد تکراری `Auction.highest_bid` یا جدول UserRole جدید اضافه کند.
+
+## ۷. مرجع
+
+کد: `Apps/{accounts,catalog,auctions,orders,core}/models.py` و `config/settings.py` در ZIP مبنا؛ `../data-model.md` و `../architecture.md`. هنگام اختلاف در مشخصات واقعیت کنونی، کد همان نسخه مرجع است؛ درباره **طراحی هدف** باید تصمیم رسمی گرفته شود.
