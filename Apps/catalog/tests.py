@@ -1,3 +1,232 @@
+from decimal import Decimal
+
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, connection, transaction
+from django.db.models.deletion import ProtectedError
 from django.test import TestCase
 
-# Create your tests here.
+from Apps.catalog.models import Category, Product
+
+User = get_user_model()
+
+
+class CatalogModelConstraintTests(TestCase):
+    """Database constraint and relationship tests for ``Category`` and ``Product``."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.seller = User.objects.create_user(
+            username="catalog_seller",
+            email="catalog_seller@example.com",
+            password="StrongPassword123!",
+        )
+        cls.other_seller = User.objects.create_user(
+            username="catalog_other_seller",
+            email="catalog_other_seller@example.com",
+            password="StrongPassword123!",
+        )
+        cls.category = Category.objects.create(
+            name="Electronics",
+            slug="electronics",
+        )
+
+    def _create_product(self, **overrides):
+        defaults = {
+            "seller": self.seller,
+            "category": self.category,
+            "title": "Vintage Camera",
+            "description": "Well-preserved film camera.",
+            "price": Decimal("250.00"),
+            "sale_type": Product.SaleType.DIRECT,
+        }
+        defaults.update(overrides)
+        return Product.objects.create(**defaults)
+
+    def _build_unsaved_product(self, **overrides):
+        defaults = {
+            "seller": self.seller,
+            "category": self.category,
+            "title": "Candidate Product",
+            "description": "Candidate description.",
+            "price": Decimal("100.00"),
+            "sale_type": Product.SaleType.DIRECT,
+        }
+        defaults.update(overrides)
+        return Product(**defaults)
+
+    def test_valid_category_and_product_creation(self):
+        unicode_category = Category.objects.create(
+            name="کتاب‌های نایاب",
+            slug="کتاب-های-نایاب",
+        )
+        unicode_category.full_clean()
+        self.assertEqual(str(unicode_category), "کتاب‌های نایاب")
+
+        direct_product = self._create_product(
+            category=unicode_category,
+            price=Decimal("0.01"),
+        )
+        direct_product.full_clean()
+        self.assertEqual(direct_product.sale_type, Product.SaleType.DIRECT)
+        self.assertTrue(direct_product.is_available)
+        self.assertIsNotNone(direct_product.created_at)
+        self.assertIsNotNone(direct_product.updated_at)
+        self.assertEqual(
+            str(direct_product),
+            f"{direct_product.title} ({direct_product.get_sale_type_display()})",
+        )
+
+        auction_product = self._create_product(
+            title="Antique Watch",
+            category=None,
+            price=Decimal("1250000.50"),
+            sale_type=Product.SaleType.AUCTION,
+        )
+        auction_product.full_clean()
+        self.assertIsNone(auction_product.category)
+        self.assertEqual(auction_product.sale_type, Product.SaleType.AUCTION)
+
+    def test_category_slug_uniqueness_and_required_fields(self):
+        same_name_distinct_slug = Category.objects.create(
+            name=self.category.name,
+            slug="electronics-secondary",
+        )
+        same_name_distinct_slug.full_clean()
+
+        duplicate_category = Category(
+            name="Other Electronics",
+            slug=self.category.slug,
+        )
+        with self.assertRaises(ValidationError) as ctx:
+            duplicate_category.full_clean()
+        self.assertIn("slug", ctx.exception.message_dict)
+
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Category.objects.create(
+                name="Other Electronics",
+                slug=self.category.slug,
+            )
+
+        for field_name in ("name", "slug"):
+            with self.subTest(blank_field=field_name):
+                data = {"name": "Books", "slug": "books"}
+                data[field_name] = ""
+                with self.assertRaises(ValidationError) as ctx:
+                    Category(**data).full_clean()
+                self.assertIn(field_name, ctx.exception.message_dict)
+
+            with self.subTest(null_field=field_name):
+                data = {"name": "Books", "slug": "books-null"}
+                data[field_name] = None
+                with self.assertRaises(IntegrityError), transaction.atomic():
+                    Category.objects.create(**data)
+
+    def test_positive_product_price_enforced(self):
+        for invalid_price in (Decimal("0.00"), Decimal("-0.01"), Decimal("-150.00")):
+            with self.subTest(invalid_price=invalid_price):
+                candidate = self._build_unsaved_product(price=invalid_price)
+                with self.assertRaises(ValidationError) as ctx:
+                    candidate.full_clean()
+                self.assertIn("price", ctx.exception.message_dict)
+
+                with self.assertRaises(IntegrityError), transaction.atomic():
+                    self._create_product(price=invalid_price)
+
+        product = self._create_product(price=Decimal("50.00"))
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Product.objects.filter(pk=product.pk).update(price=Decimal("0.00"))
+
+    def test_valid_product_sale_type_enforced(self):
+        for invalid_sale_type in ("INVALID", "RENT", ""):
+            with self.subTest(invalid_sale_type=invalid_sale_type):
+                candidate = self._build_unsaved_product(sale_type=invalid_sale_type)
+                with self.assertRaises(ValidationError) as ctx:
+                    candidate.full_clean()
+                self.assertIn("sale_type", ctx.exception.message_dict)
+
+                with self.assertRaises(IntegrityError), transaction.atomic():
+                    self._create_product(sale_type=invalid_sale_type)
+
+    def test_product_required_fields_enforced(self):
+        for blank_field in ("title", "description"):
+            with self.subTest(blank_field=blank_field):
+                candidate = self._build_unsaved_product(**{blank_field: ""})
+                with self.assertRaises(ValidationError) as ctx:
+                    candidate.full_clean()
+                self.assertIn(blank_field, ctx.exception.message_dict)
+
+        null_cases = [
+            ("seller", None),
+            ("title", None),
+            ("description", None),
+            ("price", None),
+            ("sale_type", None),
+            ("is_available", None),
+        ]
+        for field_name, value in null_cases:
+            with self.subTest(null_field=field_name):
+                with self.assertRaises(IntegrityError), transaction.atomic():
+                    self._create_product(**{field_name: value})
+
+    def test_seller_and_category_relationships_and_deletion_rules(self):
+        category = Category.objects.create(name="Art", slug="art")
+        product = self._create_product(category=category, title="Oil Painting")
+        other_product = self._create_product(
+            seller=self.other_seller,
+            category=category,
+            title="Bronze Sculpture",
+        )
+
+        self.assertIn(product, self.seller.products.all())
+        self.assertNotIn(other_product, self.seller.products.all())
+        self.assertIn(other_product, self.other_seller.products.all())
+        self.assertCountEqual(category.products.all(), [product, other_product])
+
+        # Deleting a seller with products is blocked by PROTECT.
+        with self.assertRaises(ProtectedError), transaction.atomic():
+            self.seller.delete()
+        self.assertTrue(Product.objects.filter(pk=product.pk).exists())
+
+        # Deleting a category sets product.category to NULL via SET_NULL.
+        category.delete()
+        product.refresh_from_db()
+        self.assertIsNone(product.category)
+
+    def test_deferred_foreign_keys_reject_missing_seller_and_category(self):
+        temp_seller = User.objects.create_user(
+            username="temp_deleted_seller",
+            email="temp_deleted_seller@example.com",
+            password="StrongPassword123!",
+        )
+        missing_seller_id = temp_seller.pk
+        temp_seller.delete()
+
+        temp_category = Category.objects.create(
+            name="Temp Category",
+            slug="temp-category",
+        )
+        missing_category_id = temp_category.pk
+        temp_category.delete()
+
+        # PostgreSQL FKs are DEFERRABLE INITIALLY DEFERRED; check_constraints()
+        # triggers immediate validation inside the savepoint block.
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Product.objects.create(
+                seller_id=missing_seller_id,
+                category=self.category,
+                title="Orphan Seller Product",
+                description="Should fail deferred FK check.",
+                price=Decimal("25.00"),
+            )
+            connection.check_constraints()
+
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Product.objects.create(
+                seller=self.seller,
+                category_id=missing_category_id,
+                title="Orphan Category Product",
+                description="Should fail deferred FK check.",
+                price=Decimal("25.00"),
+            )
+            connection.check_constraints()
