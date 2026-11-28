@@ -27,7 +27,7 @@ source venv/Scripts/activate
 
 ## Environment & PostgreSQL configuration
 
-`config/settings.py` reads configuration from `.env` (via `python-dotenv`) and connects Django to PostgreSQL (`django.db.backends.postgresql`). The PostgreSQL transition was configured on `2026-11-24` (commit `648b864`) and verified on `2026-11-26` on the `8b1446a` code/test/dependency baseline (`main` synchronized with `origin/main`; current documentation edits remain uncommitted pending review).
+`config/settings.py` reads configuration from `.env` (via `python-dotenv`) and connects Django to PostgreSQL (`django.db.backends.postgresql`). The PostgreSQL transition was configured on `2026-11-24` (commit `648b864`), verified on `2026-11-26` on the `8b1446a` code/test/dependency baseline, and finalized in documentation commit `71f4d3f`.
 
 1. Copy `.env.example` to `.env` in the repository root and set local values (never commit `.env` or real credentials; `.env` is ignored by Git):
 
@@ -77,6 +77,7 @@ If `auction_marketplace_user` has `CREATEDB` permission in your local PostgreSQL
 
 ## Project documentation
 
+- [ADR-001: Monorepo React + Django Architecture](docs/adr/ADR-001-monorepo-react-django-architecture.md) *(approved target architecture for Phase 2; migration not yet executed)*
 - [Project scope and requirements](docs/project-scope.md)
 - [Application architecture and business rules](docs/architecture.md)
 - [Data model specification and ERD](docs/data-model.md)
@@ -86,13 +87,21 @@ If `auction_marketplace_user` has `CREATEDB` permission in your local PostgreSQL
 - [Auction finalization and winner selection](docs/processes/finalize-auction.md)
 - [Phase 2 specifications overview](docs/phase2/README.md)
 
-## App layout
+## Current layout vs. Phase 2 target architecture
 
-All local Django apps live inside the `Apps` Python package.
-Project configuration remains in `config`.
+### Current repository layout (verified baseline `71f4d3f`)
 
-Python imports use package paths such as `Apps.catalog`.
-Django app labels remain unchanged, such as `catalog`.
+All local Django apps currently live inside the root `Apps` Python package (`Apps.accounts`, `Apps.catalog`, `Apps.auctions`, `Apps.orders`, `Apps.core`), and project configuration remains in `config/` at the repository root. Django app labels remain unchanged (`accounts`, `catalog`, `auctions`, `orders`, `core`). No `frontend/` application exists yet, so all commands in the sections above remain valid from the repository root until the dedicated monorepo migration task runs.
+
+### Target Phase 2 monorepo architecture (planned, not yet implemented)
+
+Per [ADR-001](docs/adr/ADR-001-monorepo-react-django-architecture.md), the project owner has approved transitioning to a single-repository monorepo while preserving all Django models, app labels, 34 migrations, PostgreSQL integrity constraints, and 47 existing tests:
+
+- **Target layout:** `backend/` (existing Django project) + `frontend/` (new React app) + root documentation, GitHub workflows, and Antigravity Agent Kit (`AGENTS.md`, `GEMINI.md`, Rules, Workflows, Skills).
+- **Backend (`backend/`):** Django 6.1.2, PostgreSQL 17, Django Views, Django Forms/ModelForms (server-side validation), `JsonResponse`, Session Cookies, and CSRF protection (**no DRF**). Django Admin keeps its internal `DjangoTemplates` engine.
+- **Frontend (`frontend/`):** React, Vite, TypeScript, React Router, Tailwind CSS, shadcn/ui, React Hook Form, Native Fetch API, lightweight React state/hooks, Vitest, React Testing Library, and Playwright (**no Next.js, Redux, Zustand, or TanStack Query**), aligned with Figma and the existing Design System via Figwright MCP.
+- **Academic compliance tracking:** Replacing user-facing Django Templates with React is owner-approved (`ADR-001`) and explicitly tracked as an unresolved academic compliance item (`CON-05` in [docs/phase2/04-open-decisions.md](docs/phase2/04-open-decisions.md)) requiring explicit instructor/TA resolution.
+- **Workflow:** GitHub Issues and GitHub Projects serve as the task-management source of truth, using feature branches and PRs targeting `main` with human review (no stacked phase branches). Setup and run commands in this README will be updated to `backend/` and `frontend/` in the dedicated monorepo migration PR.
 
 ## Shared timestamp model
 
