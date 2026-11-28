@@ -70,7 +70,7 @@
 
 ## ۶. اعتبارسنجی خرید مستقیم
 
-`AUTH_REQUIRED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `OWN_PRODUCT`, `SALE_TYPE_MISMATCH`, `PRODUCT_UNAVAILABLE`, `CONCURRENT_CONFLICT`, `DATABASE_FAILURE`. فقط در موفقیت، `Order(DIRECT)` با `amount = Product.price` و `is_available=False` در یک commit. خطای DB نامرتبط نباید به‌طور خودکار `CONCURRENT_CONFLICT` تلقی شود.
+`AUTH_REQUIRED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `OWN_PRODUCT`, `SALE_TYPE_MISMATCH`, `PRODUCT_UNAVAILABLE`, `CONCURRENT_CONFLICT`, `DATABASE_FAILURE`. فقط در موفقیت، `Order(DIRECT)` با `amount = Product.price` و `is_available=False` در یک commit. خطای DB نامرتبط نباید به‌طور خودکار `CONCURRENT_CONFLICT` تلقی شود. در تکرار درخواست خرید مستقیم (`ORD-02`)، انتخاب میان رد درخواست (مانند `PRODUCT_UNAVAILABLE`/`CONCURRENT_CONFLICT`) یا بازگرداندن سفارش موجود صرفاً متعلق به همان خریدار احراز هویت‌شده تحت **`DEC-35`** (`OPEN`) باقی می‌ماند (بدون ایجاد سفارش دوم و بدون افشای سفارش خریدار دیگر)؛ نگاشت کد HTTP و پاکت JSON خطا تابع `DEC-14` و `DEC-31` (`OPEN`) است.
 
 ## ۷. اعتبارسنجی Bid
 

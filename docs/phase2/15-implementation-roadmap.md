@@ -26,7 +26,7 @@
 
 ## ۳. گام‌های ۱ تا ۶ — بستن قراردادها، Monorepo و آماده‌سازی تیم
 
-- **گام ۱ (لایه اول مستندات):** مرور و هم‌ترازی تمام اسناد فاز دوم با `ADR-001` (`P2-01A` تکمیل‌شده در `fcc85f5`؛ `P2-01B` در حال تکمیل).
+- **گام ۱ (لایه اول مستندات):** مرور و هم‌ترازی تمام اسناد فاز دوم با `ADR-001` در شاخه `docs/p2-01-architecture` انجام شده است (`P2-01A` در `fcc85f5`، `P2-01B.1` در `cc26446`، `P2-01B.2` در `4759fa4`، و ممیزی و اصلاحات نهایی `P2-01C`)؛ این بسته پیش از بازبینی و ادغام PR به `main` هنوز به‌معنای شروع پیاده‌سازی Monorepo یا بسته شدن قراردادهای لایه دوم نیست.
 - **گام‌های ۲ تا ۴ (ساختار، حاکمیت و زیرساخت):** انتقال Django به `backend/`، ایجاد Agent Kit و ساختار GitHub Issues/Projects + Branch Protection، ایجاد اسکلت `frontend/` و CI برای بک‌اند (PostgreSQL 17) و فرانت‌اند (`tsc`، `vitest`، `vite build`، `playwright`).
 - **گام ۵ (بستن تصمیم‌های `04` و طراحی فنی لایه دوم — هنوز تولید نشده):** برای هر بخش و مسیر به‌ترتیب: (الف) پیشوند API، URL pattern/namespace سمت سرور (`DEC-28`/`DEC-32`) و مسیرهای React Router؛ (ب) نقش View، متد HTTP، Session/CSRF و رفتار خطای JSON سفارشی (`DEC-33`)؛ (ج) Django Form + نگاشت React Hook Form و ساختار `multipart/form-data`؛ (د) **قرارداد کامل JSON request/response/error envelope (`DEC-14`/`DEC-31`) و مرجع کامپوننت Figma/shadcn** (به‌جای `template path/context` منسوخ‌شده؛ تنها `/admin/` قالب‌های داخلی Django را نگه می‌دارد)؛ (هـ) سرویس تراکنشی و قفل ردیفی؛ (و) کوئری، حریم خصوصی و مجوز؛ (ز) معیارهای پذیرش و تست‌ها. `11` و `12` فعلاً **منطقی** هستند؛ تا تصویب لایه دوم، endpoint یا ساختار JSON حدس زده نشود.
 - **گام ۶ (UI/UX و Figma):** هم‌راستاسازی کامپوننت‌های مشترک `frontend/` با Design System و Figwright MCP، سپس آماده‌سازی کامل برای onboarding توسعه‌دهنده دوم بک‌اند و تعریف تسک‌های GitHub Issues مطابق `16-agent-execution-rules.md`.
@@ -47,8 +47,8 @@
 | زیرگام | تحویل (`backend/` + `frontend/`) | پیش‌نیاز |
 |---|---|---|
 | CAT-S1 | فهرست/جستجو/جزئیات (`CAT-P01/02/07`: JSON API + صفحات React) | گیت ACC + `DEC-05/24/27` |
-| CAT-S2 | ثبت `DIRECT` (`CAT-P03` با `multipart/form-data` در صورت تصویر) و `CategoryAdmin` (`/admin/`) | فرم‌ها/مجوزها/`DEC-13` |
-| CAT-S3 | ثبت `AUCTION` با قرارداد اتمیک `Product+Auction` (`C1`) | `INT-03`, `DEC-09` |
+| CAT-S2 | ثبت `DIRECT` (`CAT-P03` با `multipart/form-data` در صورت تصویر) و `CategoryAdmin` (`/admin/`) | فرم‌ها/مجوزها/`DEC-13/20` (مبلغ `Product.price`) |
+| CAT-S3 | ثبت `AUCTION` با قرارداد اتمیک `Product+Auction` (`C1`) | `INT-03`, `DEC-09/16/20` |
 | CAT-S4 | کالاهای من/ویرایش مجاز (`CAT-P04/05`) | `DEC-06/07/08` |
 | CAT-S5 | تست‌های بک‌اند + React/RTL + E2E پایه و شواهد `AC-06..09` | همه فوق |
 
@@ -58,8 +58,8 @@
 
 | زیرگام | تحویل (`backend/` + `frontend/`) | پیش‌نیاز |
 |---|---|---|
-| ORD-S1 | قرارداد خرید مستقیم (`C2`)، قفل ردیف PostgreSQL و تست هم‌زمانی | PostgreSQL، `INT-02/05`, `DEC-20` |
-| ORD-S2 | صفحه تأیید و نتیجه خرید در React (`ORD-P01`) + Fetch POST + CSRF | `DEC-11/14/31` |
+| ORD-S1 | قرارداد خرید مستقیم (`C2`)، قفل ردیف PostgreSQL و تست هم‌زمانی | PostgreSQL، `INT-02/05`, `DEC-20/35` |
+| ORD-S2 | صفحه تأیید و نتیجه خرید در React (`ORD-P01`) + Fetch POST + CSRF | `DEC-11/14/31/35` |
 | ORD-S3 | خریدها/فروش‌ها/جزئیات (`ORD-P02/03/04`) | `DEC-26`، مجوزها |
 | ORD-S4 | قرارداد داخلی ساخت `Order(AUCTION)` (`ORD-07`)، بدون API عمومی یا UI خرید مزایده‌ای | `INT-06/07` |
 | ORD-S5 | تست‌های هم‌زمانی PostgreSQL، تست React/RTL/E2E و شواهد `AC-10..12,23` + آماده‌سازی `AC-25` | همه فوق |
@@ -71,7 +71,7 @@
 | زیرگام | تحویل (`backend/` + `frontend/`) | پیش‌نیاز |
 |---|---|---|
 | AUC-S1 | وضعیت/جزئیات و داده مزایده (`AUC-P01` در `CAT-P02`) | گیت Catalog + `DEC-16` |
-| AUC-S2 | ثبت `Bid` (`AUC-P02`)، قیمت جاری، تاریخچه (`AUC-P03`) | `DEC-10/25`, `INT-03/04` |
+| AUC-S2 | ثبت `Bid` (`AUC-P02`)، قیمت جاری، تاریخچه (`AUC-P03`) | `DEC-10/20/25`, `INT-03/04` |
 | AUC-S3 | کنترل هم‌زمانی `Bid` با `Finalize` روی PostgreSQL (`C3`) | PostgreSQL، `BR-30` |
 | AUC-S4 | نهایی‌سازی سرورمحور برنده/بی‌برنده، atomic+idempotent (`C4`؛ بدون ماشه عمومی کاربر در React) | `ORD-07`, `DEC-23/30`, `AUD-06` |
 | AUC-S5 | اجرای دوره‌ای مستقل سرور/مرورگر (`AUC-10`) و نمایش خواندنی نتیجه (`AUC-P05`) | `DEC-18/12` |
