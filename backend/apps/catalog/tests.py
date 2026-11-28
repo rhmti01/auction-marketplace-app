@@ -6,7 +6,7 @@ from django.db import IntegrityError, connection, transaction
 from django.db.models.deletion import ProtectedError
 from django.test import TestCase
 
-from Apps.catalog.models import Category, Product
+from apps.catalog.models import Category, Product
 
 User = get_user_model()
 

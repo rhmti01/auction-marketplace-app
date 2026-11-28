@@ -1,4 +1,8 @@
 {
-    "python.defaultInterpreterPath": "${workspaceFolder}/venv",
-    "python.terminal.useEnvFile": true
+    "python.defaultInterpreterPath": "${workspaceFolder}/backend/.venv",
+    "python.envFile": "${workspaceFolder}/backend/.env",
+    "python.terminal.useEnvFile": true,
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}/backend"
+    ]
 }

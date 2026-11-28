@@ -6,9 +6,9 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.utils import timezone
 
-from Apps.auctions.models import Auction, Bid
-from Apps.catalog.models import Category, Product
-from Apps.orders.models import Order
+from apps.auctions.models import Auction, Bid
+from apps.catalog.models import Category, Product
+from apps.orders.models import Order
 
 
 class DomainModelTests(TestCase):

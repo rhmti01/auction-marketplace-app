@@ -119,12 +119,12 @@
 
 ## 7. فناوری‌ها و ابزارهای پروژه
 
-* **بک‌اند (`backend/` در ساختار هدف Monorepo):**
+* **بک‌اند (`backend/`، پیاده‌سازی‌شده در شاخه `P2-02`):**
   * زبان برنامه‌نویسی: Python 3.14
   * فریم‌ورک: Django 6.1.2 (Django Views، Django Forms/ModelForms برای اعتبارسنجی قطعی سمت سرور، `JsonResponse`، احراز هویت نشست Django و حفاظت CSRF؛ **بدون Django REST Framework**)
   * پنل مدیریت: Django Admin با حفظ موتور داخلی `DjangoTemplates`
-  * پایگاه داده فعال پروژه: PostgreSQL (نسخه 17.12 تأییدشده؛ پیکربندی‌شده در `config/settings.py` با `psycopg[binary]==3.3.9` و `python-dotenv==1.2.4`، پایگاه توسعه `auction_marketplace_db` و پایگاه آزمون مجزا `test_auction_marketplace_db`).
-  * فایل `db.sqlite3` قدیمی فقط به‌صورت محلی و خارج از تنظیمات باقی مانده است و در معماری فعال استفاده نمی‌شود.
+  * پایگاه داده فعال پروژه: PostgreSQL (نسخه 17.12 تأییدشده؛ پیکربندی‌شده در `backend/config/settings.py` با `psycopg[binary]==3.3.9` و `python-dotenv==1.2.4`، پایگاه توسعه `auction_marketplace_db` و پایگاه آزمون مجزا `test_auction_marketplace_db`).
+  * SQLite کنار گذاشته شده است و در معماری فعال هیچ fallback برای SQLite وجود ندارد (فایل قدیمی و غیرردیابی‌شده `db.sqlite3` در جریان مهاجرت `P2-02` پاک‌سازی شده است).
 * **فرانت‌اند (`frontend/` در ساختار هدف Monorepo — هنوز ایجاد نشده است):**
   * رابط کاربری انحصاری فروشگاه: React، Vite، TypeScript، React Router، Tailwind CSS، shadcn/ui، React Hook Form، Native Fetch API و state/hookهای سبک React (بدون Next.js، Redux، Zustand و TanStack Query)
   * تست فرانت‌اند: Vitest، React Testing Library و Playwright
@@ -141,9 +141,13 @@
 
 واحد مبالغ برای پروژه تومان و دقت ذخیره‌سازی حداکثر دو رقم اعشار است. تصویر و دسته‌بندی در مدل فعلی اختیاری‌اند. انتقال به PostgreSQL در فاز اول (`2026-11-24`) انجام و در `2026-11-26` روی مبنای کد/تست `8b1446a` (و تکمیل مستندات در `71f4d3f`) تأیید شده است: ۳۴ مهاجرت روی `auction_marketplace_db` اعمال شده و مجموعه کامل ۴۷ آزمون پروژه (مدل‌ها، محدودیت‌ها و مهاجرت‌ها) روی پایگاه آزمون مجزای `test_auction_marketplace_db` با موفقیت اجرا شده‌اند؛ آزمون‌های هم‌زمانی مبتنی بر قفل ردیفی برای سرویس‌های خرید، پیشنهاد و نهایی‌سازی پس از پیاده‌سازی گردش‌های فاز دوم روی PostgreSQL انجام می‌شوند.
 
-### وضعیت فعلی مخزن (`71f4d3f`) در برابر ساختار هدف Monorepo (`ADR-001`)
+### خط مبنای تاریخی (`71f4d3f`)، وضعیت فعلی بک‌اند (`P2-02`) و ساختار آینده Monorepo (`ADR-001`)
 
-- **چیدمان فعلی روی دیسک (پیش از مهاجرت Monorepo):** تمام اپلیکیشن‌های محلی پروژه در پکیج `Apps/` در ریشه مخزن قرار دارند و پکیج `config/` و `manage.py` نیز در ریشه باقی مانده‌اند. پوشه `frontend/` هنوز ساخته نشده است.
-- **چیدمان هدف مصوب (پس از مهاجرت کنترل‌شده در فاز دوم):** پروژه Django موجود به `backend/` (`backend/Apps/`، `backend/config/`، `backend/manage.py`، `backend/requirements.txt`) منتقل می‌شود و برنامه React در `frontend/` ایجاد می‌گردد؛ مستندات ریشه، `.github/` و Agent Kit در ریشه مخزن قرار می‌گیرند.
-- **حفظ یکپارچگی اپ‌ها:** اپلیکیشن زیرساختی `Apps.core` محل کدهای مشترک مستقل از دامنه است و نباید به اپلیکیشن‌های دامنه وابسته باشد. مدل abstract به نام `TimeStampedModel` فیلدهای `created_at` و `updated_at` را در اختیار مدل‌های نیازمند هر دو فیلد قرار می‌دهد و جدول مستقلی ندارد.
-- مسیر پایتونی اپ‌ها نسبت به ریشه پروژه Django (`backend/` پس از مهاجرت) همچنان `Apps.<app>` (مانند `Apps.catalog`) باقی می‌ماند و `app_label` جنگو نیز همچنان `catalog`، `accounts`، `auctions`، `orders` و `core` می‌ماند؛ بنابراین رشته‌های رابطه مانند `catalog.Product`، ۳۴ فایل مهاجرت و نام جدول‌های طراحی‌شده تغییر نمی‌کنند.
+- **خط مبنای تاریخی (`71f4d3f` — پیش از مهاجرت Monorepo):** در پایان فاز اول، پروژه Django در ریشه مخزن قرار داشت (`Apps/`، `config/`، `manage.py`) و پوشه `frontend/` وجود نداشت.
+- **پیاده‌سازی فعلی `P2-02` (شاخه `chore/p2-02-backend-monorepo`، در انتظار بازبینی/ادغام Git):** پروژه Django به پوشه `backend/` منتقل شده و پکیج اپلیکیشن‌ها به حروف کوچک نرمال‌سازی شده است:
+  - `backend/apps/` (`accounts`، `auctions`، `catalog`، `core`، `orders`)
+  - `backend/config/`
+  - `backend/manage.py` (به همراه `backend/requirements.txt` و `backend/.env.example`)
+  - importهای پایتونی از داخل `backend/` به‌صورت `apps.*` (مانند `apps.catalog` و `apps.core`) هستند؛ برچسب اپلیکیشن‌های جنگو (`app_label`: `catalog`، `accounts`، `auctions`، `orders`، `core`)، رشته‌های رابطه مانند `catalog.Product`، تاریخچه ۳۴ مهاجرت و ۴۷ تست PostgreSQL بدون تغییر حفظ شده‌اند.
+- **ساختار آینده (هنوز پیاده‌سازی نشده):** برنامه React در `frontend/` و سایر زیرساخت‌های مشترک ریشه مخزن (`.github/` و Agent Kit) در گام‌های بعدی ایجاد می‌شوند؛ مستندات ریشه (`README.md`، `docs/`)، `.gitignore` و `.vscode/` در ریشه مخزن قرار دارند.
+- **حفظ یکپارچگی اپ‌ها:** اپلیکیشن زیرساختی `apps.core` محل کدهای مشترک مستقل از دامنه است و نباید به اپلیکیشن‌های دامنه وابسته باشد. مدل abstract به نام `TimeStampedModel` فیلدهای `created_at` و `updated_at` را در اختیار مدل‌های نیازمند هر دو فیلد قرار می‌دهد و جدول مستقلی ندارد.

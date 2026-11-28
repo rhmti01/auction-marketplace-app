@@ -3,11 +3,12 @@
 - **ADR ID:** `ADR-001`
 - **Status:**
   - **Owner-Approved Technical Architecture:** `APPROVED` (by project owner `rhmti01`)
-  - **Documentation Status:** `DRAFT` (pending PR review on `docs/p2-01-architecture`)
+  - **Documentation Status:** `DRAFT` (Layer 1 architecture docs merged at `9df6432`; Layer 2 API/UI contracts remain pending)
+  - **Backend Directory Migration (`P2-02`):** `IMPLEMENTED ON FEATURE BRANCH` (`chore/p2-02-backend-monorepo`, pending Git review/merge; `frontend/` and other monorepo infrastructure remain planned and not yet implemented)
   - **Academic Compliance Approval (Instructor/TA):** `PENDING / UNRESOLVED` (tracked as `CON-05`)
 - **Date:** `2026-11-28`
-- **Verified Baseline:** Git `71f4d3f` (`main`), Django `6.1.2`, PostgreSQL `17.12`, `34` applied migrations, `47` previously verified passing tests
-- **Scope Boundary:** Architecture specification only; does not move code, create `frontend/`, define final API routes/schemas, or close `OPEN` decisions.
+- **Historical Baseline:** Git `71f4d3f` (`main`), Django `6.1.2`, PostgreSQL `17.12`, `34` applied migrations, `47` previously verified passing tests
+- **Scope Boundary:** Originally authored as the Phase 2 architecture specification (which did not itself move code); the approved Backend directory migration into `backend/` (`backend/apps/`) has now been implemented on `chore/p2-02-backend-monorepo` (`P2-02`, pending Git review/merge), while `frontend/`, remaining shared monorepo infrastructure, final API routes/schemas, and `OPEN` decisions remain unimplemented.
 
 ---
 
@@ -21,12 +22,13 @@ To support a Figma-driven Design System UI, clean separation of concerns between
 
 ## 2. Owner-Approved Decisions and Selected Stack
 
-### 2.1. Monorepo Layout (Current vs. Target)
-- **Current Verified State (`71f4d3f`):** The Django project resides at the repository root (`Apps/`, `config/`, `manage.py`, `requirements.txt`). No `frontend/` directory exists yet.
-- **Target Monorepo Structure (not yet migrated):**
-  - `backend/` — Existing Django project (`backend/Apps/`, `backend/config/`, `backend/manage.py`, `backend/requirements.txt`).
-  - `frontend/` — New React application.
-  - Root `/` — Shared project documentation (`README.md`, `docs/`), `.github/` workflows/templates, and the planned Antigravity Agent Kit (`AGENTS.md`, `GEMINI.md`, Rules, Workflows, initial Skills).
+### 2.1. Monorepo Layout (Historical Baseline vs. Implementation Status)
+- **Historical Baseline (`71f4d3f`):** Prior to the monorepo migration, the Django project resided at the repository root (`Apps/`, `config/`, `manage.py`, `requirements.txt`) with no `frontend/` directory.
+- **Implemented Backend Layout (`P2-02` on `chore/p2-02-backend-monorepo`, pending Git review/merge):**
+  - `backend/` — Existing Django project migrated into `backend/` with normalized lowercase `apps` package (`backend/apps/`, `backend/config/`, `backend/manage.py`, `backend/requirements.txt`, `backend/.env.example`), preserving all domain models, app labels, 34 migrations, and 47 passing PostgreSQL tests.
+- **Planned Monorepo Structure (not yet implemented):**
+  - `frontend/` — New React application (not yet created).
+  - Root `/` remaining infrastructure — `.github/` workflows/templates and the planned Antigravity Agent Kit (`AGENTS.md`, `GEMINI.md`, Rules, Workflows, initial Skills) (not yet created; `README.md`, `.gitignore`, `.vscode/`, and `docs/` remain at the repository root).
 - **Non-Negotiable Preservation Invariant:** Moving Django into `backend/` must preserve all domain models, Django app labels (`core`, `accounts`, `catalog`, `auctions`, `orders`), the 16 local / 34 total migrations, PostgreSQL schema/constraints, and all 47 existing tests.
 
 ### 2.2. Frontend Stack (`frontend/`)
@@ -127,13 +129,13 @@ The professor's course instructions explicitly specify Django Templates in Phase
 1. **Academic Compliance Risk (`CON-05`):** Grading rubric references Django Templates. *Mitigation:* Retain Django Admin templates, keep `CON-05` open/visible, and obtain explicit instructor/TA sign-off before Phase 2 evaluation.
 2. **Local Dev Cookie/CSRF Friction:** Vite dev server and Django run on separate ports locally, which can break session cookies or CSRF if misconfigured. *Mitigation:* Resolve `DEC-33` explicitly before `frontend/` auth wiring without disabling `CsrfViewMiddleware`.
 3. **Ad-hoc JSON Payloads Without DRF:** Manually built `JsonResponse` payloads can drift across apps/developers. *Mitigation:* Close `DEC-14`, `DEC-28`, `DEC-31`, and `DEC-32` before Layer 2 technical specs and enforce contract tests.
-4. **Monorepo File Move Breakage (`backend/`):** Moving `Apps/`, `config/`, `.env`, `venv`, and `media/` can break `manage.py`, `BASE_DIR`, `.vscode/settings.json`, or `.gitignore`. *Mitigation:* Perform the move in a dedicated, gated PR (`P2-02`) verifying `check`, `makemigrations --check --dry-run`, `showmigrations`, `/admin/`, and all `47` tests post-move.
-5. **Layer 1 Aligned / Remaining Layer 2 Contract Risk:** Layer 1 alignment across the Phase 2 documentation suite has been completed through `P2-01A` (`fcc85f5`), `P2-01B.1` (`cc26446`), `P2-01B.2` (`4759fa4`), and the `P2-01C` audit/cleanup on `docs/p2-01-architecture` (PR not yet merged to `main`, and Monorepo migration/`backend/`/`frontend/` scaffolding remains future work). *Mitigation:* Keep all Phase 2 docs in `DRAFT`, treat `ADR-001` + `00-master-spec.md` + `04-open-decisions.md` (`DEC-01`–`DEC-35` and `CON-05`) as controlling, and do not begin feature implementation until PR merge, Monorepo migration (`P2-02`), and `APPROVED` Layer 2 technical specs.
+4. **Monorepo File Move Breakage (`backend/`):** Moving `Apps/`, `config/`, `.env`, `venv`, and `media/` can break `manage.py`, `BASE_DIR`, `.vscode/settings.json`, or `.gitignore`. *Mitigation:* Implemented and verified in `P2-02` (`chore/p2-02-backend-monorepo`, pending review/merge) by checking `check`, `makemigrations --check --dry-run`, `showmigrations`, `/admin/`, and all `47` tests post-move.
+5. **Layer 1 Aligned / Remaining Layer 2 Contract Risk:** Layer 1 alignment across the Phase 2 documentation suite (`P2-01A` `fcc85f5`, `P2-01B.1` `cc26446`, `P2-01B.2` `4759fa4`, `P2-01C` merged at `9df6432`) is complete and the `backend/` migration has now been implemented in `chore/p2-02-backend-monorepo` (pending Git review/merge), while `frontend/`, `.github/`, Agent Kit scaffolding, and Layer 2 contracts remain future work. *Mitigation:* Keep all Phase 2 docs in `DRAFT`, treat `ADR-001` + `00-master-spec.md` + `04-open-decisions.md` (`DEC-01`–`DEC-35` and `CON-05`) as controlling, and do not begin feature implementation until `P2-02` review/merge, remaining monorepo setup, and `APPROVED` Layer 2 technical specs.
 
 ---
 
 ## 7. Related References
 
 - **Conflicts:** `CON-01` (PostgreSQL baseline completed at `648b864`/`71f4d3f`), `CON-05` (React vs. Django Templates academic compliance).
-- **Architecture-Impacted Open Decisions (`OPEN`):** `DEC-04`, `DEC-11`, `DEC-14`, `DEC-15`, `DEC-16`, `DEC-24`, `DEC-27`, `DEC-28`, `DEC-29`, `DEC-30`, `AUD-06`, and newly identified integration/API-contract decisions `DEC-31`, `DEC-32`, `DEC-33`, `DEC-34`, `DEC-35` in [04-open-decisions.md](../phase2/04-open-decisions.md).
+- **Architecture-Impacted Decisions:** `DEC-34` (`APPROVED` for `P2-02` backend migration); remaining `OPEN` decisions: `DEC-04`, `DEC-11`, `DEC-14`, `DEC-15`, `DEC-16`, `DEC-24`, `DEC-27`, `DEC-28`, `DEC-29`, `DEC-30`, `AUD-06`, and integration/API-contract decisions `DEC-31`, `DEC-32`, `DEC-33`, `DEC-35` in [04-open-decisions.md](../phase2/04-open-decisions.md).
 - **Governance & Master Docs:** [00-master-spec.md](../phase2/00-master-spec.md), [16-agent-execution-rules.md](../phase2/16-agent-execution-rules.md), [architecture.md](../architecture.md), [project-scope.md](../project-scope.md).
