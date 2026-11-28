@@ -6,7 +6,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
 
-from Apps.core.models import TimeStampedModel
+from apps.core.models import TimeStampedModel
 
 
 class Category(models.Model):

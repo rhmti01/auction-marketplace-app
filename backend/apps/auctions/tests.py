@@ -8,8 +8,8 @@ from django.db.models.deletion import ProtectedError
 from django.test import TestCase
 from django.utils import timezone
 
-from Apps.auctions.models import Auction, Bid
-from Apps.catalog.models import Product
+from apps.auctions.models import Auction, Bid
+from apps.catalog.models import Product
 
 User = get_user_model()
 

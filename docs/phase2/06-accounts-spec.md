@@ -96,4 +96,4 @@ ACC-T01: ثبت حساب معتبر. ACC-T02: duplicate email. ACC-T03: duplicat
 - داده آزمایشی کاربر مدیر، فروشنده و خریدار آماده گیت بعد است؛
 - موارد باز مرتبط (`DEC-01..04,14,21,22,28,31..33`) بسته یا رسماً از محدوده این مرحله کنار گذاشته شده‌اند.
 
-**مرجع:** `Apps/accounts/models.py`, `admin.py`, `config/settings.py`؛ `ADR-001`, `01`, `03`, `04`, `10`, `11`, `12`, `14`.
+**مرجع:** `backend/apps/accounts/models.py`, `backend/apps/accounts/admin.py`, `backend/config/settings.py`؛ `ADR-001`, `01`, `03`, `04`, `10`, `11`, `12`, `14`.

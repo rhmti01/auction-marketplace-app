@@ -58,10 +58,17 @@ cover/
 
 # Django stuff:
 *.log
+logs/
+backend/logs/
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-shm
+*.sqlite3-wal
 media/
+backend/media/
 
 # Flask stuff:
 instance/
@@ -152,8 +159,13 @@ activemq-data/
 
 # Environments
 .env
+.env.local
+.env.*.local
+backend/.env
 .envrc
 .venv
+.venv/
+backend/.venv/
 env/
 venv/
 ENV/

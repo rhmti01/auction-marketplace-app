@@ -12,7 +12,7 @@ class AppLayoutTests(SimpleTestCase):
             with self.subTest(label=label):
                 self.assertEqual(
                     apps.get_app_config(label).name,
-                    f'Apps.{label}',
+                    f'apps.{label}',
                 )
 
 
@@ -24,7 +24,7 @@ class TimeStampedModelTests(SimpleTestCase):
             [],
         )
 
-    @isolate_apps('Apps.core')
+    @isolate_apps('apps.core')
     def test_concrete_subclass_inherits_timestamp_fields(self):
         class Example(TimeStampedModel):
             class Meta:

@@ -86,4 +86,4 @@
 
 ## ۷. مرجع
 
-کد: `Apps/{accounts,catalog,auctions,orders,core}/models.py` و `config/settings.py` در خط مبنای `71f4d3f` (در ساختار هدف پس از `P2-02` در `backend/`)؛ `../data-model.md` و `../architecture.md`. هنگام اختلاف در مشخصات واقعیت کنونی، کد همان نسخه مرجع است؛ درباره **طراحی هدف** باید تصمیم رسمی گرفته شود.
+کد: `Apps/{accounts,catalog,auctions,orders,core}/models.py` و `config/settings.py` در خط مبنای `71f4d3f` (در ساختار مهاجرت‌یافته پس از `P2-02`: `backend/apps/{accounts,catalog,auctions,orders,core}/models.py` و `backend/config/settings.py`)؛ `../data-model.md` و `../architecture.md`. هنگام اختلاف در مشخصات واقعیت کنونی، کد همان نسخه مرجع است؛ درباره **طراحی هدف** باید تصمیم رسمی گرفته شود.

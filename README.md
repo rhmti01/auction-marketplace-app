@@ -1,35 +1,39 @@
-# auction-marketplace-django
-Django-based marketplace for direct sales and online auctions
+# auction-marketplace-app
 
-## Development setup
+Monorepo for the auction marketplace platform (`rhmti01/auction-marketplace-app`), supporting direct sales and online auctions.
 
-Use CPython 3.14.10. Django 6.1.2 supports the Python 3.14 series. `requirements.txt` pins:
+## Development setup (Backend)
+
+All Django backend source files live in `backend/`. Run all backend setup, Django management, Admin, and test commands from inside `backend/`.
+
+Use Python 3.14 (CPython 3.14 series). Django 6.1.2 supports the Python 3.14 series. `backend/requirements.txt` pins:
 
 - `Django==6.1.2`
 - `Pillow==13.0.0` (product image handling)
 - `psycopg[binary]==3.3.9` (PostgreSQL 17 adapter)
-- `python-dotenv==1.2.4` (environment configuration loading from `.env`)
+- `python-dotenv==1.2.4` (environment configuration loading from `backend/.env`)
 
-On Windows, create and activate a virtual environment, then install the pinned dependencies:
+From the repository root in Windows PowerShell, enter `backend/`, create and activate `backend/.venv/`, and install the pinned dependencies:
 
 ```powershell
-py -3.14 -m venv venv
-.\venv\Scripts\Activate.ps1
+cd backend
+py -3.14 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-In Git Bash, activate the same environment with:
+If using Git Bash, ensure your terminal is inside `backend/` (run `cd backend` first if starting from the repository root), then activate the same environment with:
 
 ```bash
-source venv/Scripts/activate
+source .venv/Scripts/activate
 ```
 
 ## Environment & PostgreSQL configuration
 
-`config/settings.py` reads configuration from `.env` (via `python-dotenv`) and connects Django to PostgreSQL (`django.db.backends.postgresql`). The PostgreSQL transition was configured on `2026-11-24` (commit `648b864`), verified on `2026-11-26` on the `8b1446a` code/test/dependency baseline, and finalized in documentation commit `71f4d3f`.
+`backend/config/settings.py` reads configuration from `backend/.env` (via `python-dotenv`) and connects Django exclusively to PostgreSQL (`django.db.backends.postgresql`). SQLite is discontinued and no SQLite fallback is configured. Historically, the PostgreSQL transition was configured on `2026-11-24` (commit `648b864`), verified on `2026-11-26` on the `8b1446a` code/test/dependency baseline, and finalized in documentation commit `71f4d3f`.
 
-1. Copy `.env.example` to `.env` in the repository root and set local values (never commit `.env` or real credentials; `.env` is ignored by Git):
+1. Copy `backend/.env.example` to `backend/.env` (i.e., `.env.example` to `.env` when inside `backend/`) and set local values (never commit `backend/.env` or real credentials; `backend/.env` is ignored by Git):
 
    - `DJANGO_SECRET_KEY`: non-empty secret key for local development
    - `DJANGO_DEBUG`: `True` for local development (`False` by default if omitted)
@@ -43,7 +47,7 @@ source venv/Scripts/activate
 
 ## Django verification, migrations, and administration
 
-With the virtual environment active and `.env` configured, verify Django configuration and apply all migrations (34 migrations total across Django built-in apps and `accounts`, `catalog`, `auctions`, `orders`):
+Stay inside `backend/` (if starting in a new terminal at the repository root, run `cd backend` first) with `backend/.venv` active and `backend/.env` configured, then verify Django configuration and apply all migrations (34 migrations total across Django built-in apps and `accounts`, `catalog`, `auctions`, `orders`):
 
 ```powershell
 python manage.py check
@@ -55,29 +59,29 @@ python manage.py createsuperuser
 
 Enter a username, a unique email address, and a password when prompted. The password is not displayed while typing, and the account is stored in `auction_marketplace_db`. Do not add administrator credentials or `.env` files to the repository.
 
-Start the development server:
+From inside `backend/`, start the development server:
 
 ```powershell
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/admin/` and sign in with the administrator account. Stop the server with `Ctrl+C`. (Any pre-existing local `db.sqlite3` file is legacy/ignored by Git and is no longer configured in `config/settings.py`.)
+Open `http://127.0.0.1:8000/admin/` and sign in with the administrator account. Stop the server with `Ctrl+C`.
 
 ## Running tests safely on PostgreSQL
 
 Django tests run against the separate test database `test_auction_marketplace_db` (derived from `POSTGRES_DB`) and never modify `auction_marketplace_db`. On `2026-11-26`, all 47 tests in the suite (`29` domain model/constraint tests across `accounts`, `catalog`, `auctions`, and `orders`, plus `18` tests in `core`) passed against `test_auction_marketplace_db` on baseline commit `8b1446a`.
 
-If `auction_marketplace_user` does not have PostgreSQL `CREATEDB` privilege (least-privilege setup), have a PostgreSQL superuser pre-create the dedicated test database once (`CREATE DATABASE test_auction_marketplace_db OWNER auction_marketplace_user;`) and run the test suite with `--keepdb`:
+If `auction_marketplace_user` does not have PostgreSQL `CREATEDB` privilege (least-privilege setup), have a PostgreSQL superuser pre-create the dedicated test database once (`CREATE DATABASE test_auction_marketplace_db OWNER auction_marketplace_user;`) and run the test suite from inside `backend/` (run `cd backend` first only if opening a new terminal at the repository root) with `--keepdb`:
 
 ```powershell
 python manage.py test --keepdb --verbosity 2
 ```
 
-If `auction_marketplace_user` has `CREATEDB` permission in your local PostgreSQL instance, you can also run `python manage.py test --verbosity 2`. Never substitute SQLite for PostgreSQL constraint/migration verification.
+If `auction_marketplace_user` has `CREATEDB` permission in your local PostgreSQL instance, you can also run `python manage.py test --verbosity 2` from inside `backend/`. Never substitute SQLite for PostgreSQL constraint/migration verification.
 
 ## Project documentation
 
-- [ADR-001: Monorepo React + Django Architecture](docs/adr/ADR-001-monorepo-react-django-architecture.md) *(approved target architecture for Phase 2; migration not yet executed)*
+- [ADR-001: Monorepo React + Django Architecture](docs/adr/ADR-001-monorepo-react-django-architecture.md) *(approved target architecture for Phase 2; backend migration implemented on `chore/p2-02-backend-monorepo` pending review/merge, frontend not yet created)*
 - [Project scope and requirements](docs/project-scope.md)
 - [Application architecture and business rules](docs/architecture.md)
 - [Data model specification and ERD](docs/data-model.md)
@@ -87,25 +91,26 @@ If `auction_marketplace_user` has `CREATEDB` permission in your local PostgreSQL
 - [Auction finalization and winner selection](docs/processes/finalize-auction.md)
 - [Phase 2 specifications overview](docs/phase2/README.md)
 
-## Current layout vs. Phase 2 target architecture
+## Implemented vs. planned repository layout
 
-### Current repository layout (verified baseline `71f4d3f`)
+### Implemented repository layout (`backend/` migration — `DEC-34`)
 
-All local Django apps currently live inside the root `Apps` Python package (`Apps.accounts`, `Apps.catalog`, `Apps.auctions`, `Apps.orders`, `Apps.core`), and project configuration remains in `config/` at the repository root. Django app labels remain unchanged (`accounts`, `catalog`, `auctions`, `orders`, `core`). No `frontend/` application exists yet, so all commands in the sections above remain valid from the repository root until the dedicated monorepo migration task runs.
+- **`backend/` (implemented):** Contains the active Django 6.1.2 + PostgreSQL 17 backend (`backend/apps/`, `backend/config/`, `backend/manage.py`, `backend/requirements.txt`, `backend/.env.example`) along with local ignored runtime artifacts (`backend/.env`, `backend/.venv/`, `backend/media/`, local logs). All local Django apps live inside `apps` (`apps.accounts`, `apps.catalog`, `apps.auctions`, `apps.orders`, `apps.core`) with unchanged app labels (`accounts`, `catalog`, `auctions`, `orders`, `core`), 34 migrations, PostgreSQL constraints, and 47 tests.
+- **Root `/` (implemented):** Shared documentation (`README.md`, `docs/`), `.gitignore`, and repository-level `.vscode/` configuration.
 
-### Target Phase 2 monorepo architecture (planned, not yet implemented)
+### Planned Phase 2 layout (not yet implemented)
 
-Per [ADR-001](docs/adr/ADR-001-monorepo-react-django-architecture.md), the project owner has approved transitioning to a single-repository monorepo while preserving all Django models, app labels, 34 migrations, PostgreSQL integrity constraints, and 47 existing tests:
+Per [ADR-001](docs/adr/ADR-001-monorepo-react-django-architecture.md) and `DEC-34`, the remaining monorepo components are planned for subsequent tasks and do not exist yet:
 
-- **Target layout:** `backend/` (existing Django project) + `frontend/` (new React app) + root documentation, GitHub workflows, and Antigravity Agent Kit (`AGENTS.md`, `GEMINI.md`, Rules, Workflows, Skills).
-- **Backend (`backend/`):** Django 6.1.2, PostgreSQL 17, Django Views, Django Forms/ModelForms (server-side validation), `JsonResponse`, Session Cookies, and CSRF protection (**no DRF**). Django Admin keeps its internal `DjangoTemplates` engine.
-- **Frontend (`frontend/`):** React, Vite, TypeScript, React Router, Tailwind CSS, shadcn/ui, React Hook Form, Native Fetch API, lightweight React state/hooks, Vitest, React Testing Library, and Playwright (**no Next.js, Redux, Zustand, or TanStack Query**), aligned with Figma and the existing Design System via Figwright MCP.
+- **`frontend/` (planned, not yet created):** React, Vite, TypeScript, React Router, Tailwind CSS, shadcn/ui, React Hook Form, Native Fetch API, lightweight React state/hooks, Vitest, React Testing Library, and Playwright (**no Next.js, Redux, Zustand, or TanStack Query**), aligned with Figma and the existing Design System via Figwright MCP.
+- **Backend Phase 2 implementation (`backend/`):** Django Views, Django Forms/ModelForms (server-side validation), `JsonResponse`, Session Cookies, and CSRF protection (**no DRF**), while keeping Django Admin's internal `DjangoTemplates` engine.
+- **Root automation & governance (planned, not yet created):** `.github/` workflows/templates and Antigravity Agent Kit (`AGENTS.md`, `GEMINI.md`, Rules, Workflows, Skills).
 - **Academic compliance tracking:** Replacing user-facing Django Templates with React is owner-approved (`ADR-001`) and explicitly tracked as an unresolved academic compliance item (`CON-05` in [docs/phase2/04-open-decisions.md](docs/phase2/04-open-decisions.md)) requiring explicit instructor/TA resolution.
-- **Workflow:** GitHub Issues and GitHub Projects serve as the task-management source of truth, using feature branches and PRs targeting `main` with human review (no stacked phase branches). Setup and run commands in this README will be updated to `backend/` and `frontend/` in the dedicated monorepo migration PR.
+- **Workflow:** GitHub Issues and GitHub Projects serve as the task-management source of truth, using feature branches and PRs targeting `main` with human review (no stacked phase branches).
 
 ## Shared timestamp model
 
-Import the abstract base with:
+From inside `backend/`, import the abstract base with:
 ```python
-from Apps.core.models import TimeStampedModel
+from apps.core.models import TimeStampedModel
 ```
