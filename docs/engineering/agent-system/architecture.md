@@ -1,8 +1,8 @@
 # Engineering Agent System Architecture Blueprint (`P2-03B.1`)
 
 - **Document ID:** `P2-03B.1-ARCH`
-- **Revision:** `P2-03B.1.1` (Architecture Review & Consistency Correction)
-- **Status:** `PROPOSED` (Architecture & Discovery Stage Only — Pending Project Lead Review & Approval)
+- **Revision:** `P2-03B.1.2` (Final Architecture Closeout — Partial Approval: `DEC-AG-08`, `DEC-AG-06`)
+- **Status:** `PARTIALLY APPROVED` (`DEC-AG-08` & `DEC-AG-06` `ACCEPTED` on `2026-11-30`; `M0.5` Authorized to Start; `M1` Authorized Post-Dependencies; Remaining `DEC-AG-*` Items `PROPOSED`)
 - **Target Repository:** `rhmti01/auction-marketplace-app`
 - **Primary Project Runtime:** Google Antigravity (`Antigravity App v2.35.0`, `Antigravity CLI agy v1.5.19`, `Antigravity IDE` verified locally on `2026-11-29`)
 - **Canonical Architecture:** Three-Layer Universal Agent Architecture (`Universal Base` -> `Project Profile` -> `Runtime Adapters`; Antigravity adapter active, Codex / Claude Code / Cursor adapters deferred under `DEC-AG-11`)
@@ -17,11 +17,11 @@
 
 ## 1. Verified Baseline & Three-Layer Universal Architecture
 
-### 1.1. Repository Baseline (`2026-11-29`, Branch `chore/p2-03b-agent-kit`)
+### 1.1. Repository Baseline (`2026-11-29` Verification; `2026-11-30` Closeout on `chore/p2-03b-agent-system-closeout`)
 
 Direct repository inspection on commit `46df0c6` (`main` after PR #2 `chore/p2-02-backend-monorepo`) verified the following exact state:
 
-- **Git state:** Active branch `chore/p2-03b-agent-kit` created from `main` at `46df0c6` with a clean working tree prior to `P2-03B.1` blueprint creation. PR #1 (`9df6432`, `docs/p2-01-architecture`) and PR #2 (`46df0c6`, `chore/p2-02-backend-monorepo`) are merged into `main`.
+- **Git state:** PR #1 (`9df6432`, `docs/p2-01-architecture`), PR #2 (`46df0c6`, `chore/p2-02-backend-monorepo`), and PR #3 (`b219b9d`, merging `chore/p2-03b-agent-kit` / `architecture.md`) are merged into `main`. Baseline PostgreSQL and tooling checks were executed on `chore/p2-03b-agent-kit` (`2026-11-29`); `P2-03B` Final Architecture Closeout (`DEC-AG-08` and `DEC-AG-06` approvals on `2026-11-30`) is completing on `chore/p2-03b-agent-system-closeout`.
 - **Implemented backend (`backend/`):**
   - Python 3.14 (`backend/.venv/`), `Django==6.1.2`, `Pillow==13.0.0`, `psycopg[binary]==3.3.9`, `python-dotenv==1.2.4` ([requirements.txt](../../../backend/requirements.txt)).
   - PostgreSQL-only database configuration via `backend/.env` ([settings.py](../../../backend/config/settings.py), [`.env.example`](../../../backend/.env.example)); SQLite is discontinued with no fallback.
@@ -46,7 +46,7 @@ Several existing project documents contain historical pre-merge phrasing relativ
 - [ADR-001](../../adr/ADR-001-monorepo-react-django-architecture.md) and [docs/architecture.md](../../architecture.md) still note `chore/p2-02-backend-monorepo` as "pending review/merge" even though PR #2 (`46df0c6`) merged it into `main`.
 - [docs/phase2/README.md](../../phase2/README.md), [00-master-spec.md](../../phase2/00-master-spec.md), [01-feature-inventory.md](../../phase2/01-feature-inventory.md), [13-test-data.md](../../phase2/13-test-data.md), [15-implementation-roadmap.md](../../phase2/15-implementation-roadmap.md), and [16-agent-execution-rules.md](../../phase2/16-agent-execution-rules.md) contain passages written at the `71f4d3f`/`P2-01` baseline referring to Django in the repo root (`Apps/`), pre-merge `P2-01` status, and legacy Antigravity "Workflows" rather than Skills.
 
-The Agent System treats **actual source code + Git `main` + [README.md](../../../README.md) + `DEC-34`** as current filesystem reality (`backend/` is migrated), while treating `docs/phase2/*` `DRAFT` specs as non-authoritative for code execution until Layer 2 approvals and the dedicated **Milestone `M0.5` Documentation Alignment PR** (`DEC-AG-08`, completing before `M2`).
+The Agent System treats **actual source code + Git `main` + [README.md](../../../README.md) + `DEC-34`** as current filesystem reality (`backend/` is migrated), while treating `docs/phase2/*` `DRAFT` specs as non-authoritative for code execution until Layer 2 approvals and the dedicated **Milestone `M0.5` Documentation Alignment PR** (`DEC-AG-08` Option A **`ACCEPTED`** on `2026-11-30`; `M0.5` authorized to start prior to `M2`, not yet completed).
 
 ### 1.3. Three-Layer Universal Architecture & Four Operational Planes
 
@@ -215,7 +215,7 @@ auction-marketplace-app/
 | **Portable Role Contracts** *(Core)* | Runtime-neutral contracts (`contract-auditor`, `code-reviewer`, `ui-implementer`) defining mandate, capability class, Core Hard Invariants, and output format. | **Conceptual / Portable** | `.agents/base/roles/*.md` | M0, `DEC-AG-03` | CI parity check ensuring every `.agents/agents/*.md` references a Portable Role Contract and respects Core Hard Invariants. | **Needed in M2** |
 | **Antigravity Custom Agents (`contract-auditor`, `backend-reviewer`, `frontend-implementer`)** *(Adapter)* | Concrete `.agents/agents/*.md` bindings using live-verified tool names (`agy` `init.tools`) + built-ins (`research`, `browser`). | **Native (`.agents/agents/*.md`)** | `.agents/agents/*.md` | M2 (`contract-auditor`, `backend-reviewer`, `DEC-AG-03`); M4A (`frontend-implementer`) + live `agy` check | `agy agents` listing + live smoke run confirming zero hangs on `tools:` allowlist. | **2 in M2; 1 in M4A** |
 | **Lifecycle Hooks (`.agents/hooks.json` + `pre_tool_guard.py`)** *(Adapter)* | Cross-platform Python `PreToolUse` guards enforcing deterministic `deny > force_ask > ask > allow` precedence across protected governance/baseline paths and commands, exiting `0` with valid JSON. | **Native (`.agents/hooks.json`, `type: "command"`)** | `.agents/hooks.json`, `.agents/hooks/pre_tool_guard.py` | M1 + M2, `DEC-AG-05`, `DEC-AG-09` | Pipe unit tests (`deny`, `force_ask`, `ask`, `allow`, safe `makemigrations --check --dry-run`) + **controlled live `M3` runtime test** on `agy` / Antigravity App. | **Needed in M3** |
-| **GitHub Governance & CI** *(External Enforcement)* | Unbypassable platform enforcement: Issue Forms, PR template, PostgreSQL 17 `backend-ci.yml`, `CODEOWNERS`/human review, `main` branch protection. | **GitHub Platform + `gh` CLI** | `.github/ISSUE_TEMPLATE/*`, `.github/pull_request_template.md`, `.github/workflows/backend-ci.yml` | M0, `DEC-AG-06` | PR template renders, CI passes 47+ PostgreSQL tests, direct push to `main` blocked. | **Needed in M1** |
+| **GitHub Governance & CI** *(External Enforcement)* | Unbypassable platform enforcement: Issue Forms, PR template, PostgreSQL 17 `backend-ci.yml`, `CODEOWNERS`/human review, `main` branch protection. | **GitHub Platform + `gh` CLI** | `.github/ISSUE_TEMPLATE/*`, `.github/pull_request_template.md`, `.github/workflows/backend-ci.yml` | `M0` closeout on `main`, `DEC-AG-06` (**`ACCEPTED`** `2026-11-30`, Option A) | PR template renders, CI passes 47+ PostgreSQL tests, direct push to `main` blocked. | **Needed in `M1` (Authorized post-dependencies; not completed)** |
 | **Evaluation Harness (`evals/agent-kit/` + `eval-runner`)** *(Evaluation)* | CI static checks (`M3`) + parameterized headless `agy -p` behavioral evals (`M5`) asserting exit `0`, `status == "SUCCESS"`, `structured_output`, and `stream-json` traces. | **CI Python + Headless `agy -p`** | `evals/agent-kit/`, `.agents/base/skills/eval-runner/SKILL.md` | M2, `DEC-AG-07` (required before `M3` static CI & `M5` behavioral suite) | CI passes static/hook suite (`M3`); `eval-runner` verifies behavioral JSON status, schema & traces (`M5`). | **Static in M3; Behavioral in M5** |
 | **Universal Base Extraction (`M6`) & Deferred Adapters** *(Future)* | Extracts `.agents/base/`, `VERSION` (`1.0.0`), and base `MANIFEST.yaml` into a standalone kit/plugin and optionally adds Codex/Claude/Cursor adapters. | **Optional Plugin / Template (`agy plugin validate`)** | Future external kit / optional plugin | M2, M3, M5, Phase 2 gates, `DEC-AG-11`, `DEC-AG-12` | `agy plugin validate --strict` (if plugin) + clean downstream `profile.yaml` instantiation test without rewriting Core Skills. | **Deferred to M6** |
 
@@ -416,7 +416,7 @@ Verified local MCP/plugin state (`agy mcp list` and `agy plugin list --json` on 
 | **`figwright` MCP** (`stdio`) | Enabled globally (`@figwright/mcp`) | Figma <-> React Design System bridge (`M4A`+). | Keep configured per developer globally (`DEC-AG-04`); do **not** commit Windows-specific absolute paths into `.agents/mcp_config.json`. Keep lazy-loaded (default). |
 | **`chrome-devtools-plugin`** (`v1.10.1`) | Enabled globally | DOM/network/CSRF/cookie/a11y inspection (`M4A`/`M4B`+). | Use alongside built-in `browser` subagent; scope `execute_url` to `localhost:<port>`. |
 | **`linear`** (`1.0.0-agy.4dbbe23f`), **`gdocs`**, **`gmail`** | Enabled globally | Personal tools on `rhmti01`'s workstation. | **Non-SSoT Guardrail:** GitHub Issues/Projects is the sole task SSoT; agents must never file or mirror project tasks in Linear. |
-| **`gh` CLI** (`v2.53.0`) | Installed & authenticated (`rhmti01`) | Issue/PR inspection & PR creation (`M1`+). | Primary GitHub interface; read-only inspection allowed, write commands gated by `force_ask` (`DEC-AG-06`). Optional GitHub MCP deferred. |
+| **`gh` CLI** (`v2.53.0`) | Installed & authenticated (`rhmti01`) | Issue/PR inspection & PR creation (`M1`+). | Primary GitHub interface (`DEC-AG-06` **`ACCEPTED`** Option A, `2026-11-30`); read-only inspection allowed, write commands gated by `force_ask`. Optional GitHub MCP deferred. |
 | **PostgreSQL Read-Only MCP** | Not installed | Optional query/schema debugging. | **Deferred**; Django `models.py`, `showmigrations`, and `test --keepdb` suffice without credential exposure risks. |
 
 ### 5.2. Lifecycle Hooks and Safe Automation (`.agents/hooks.json`, `M3`)

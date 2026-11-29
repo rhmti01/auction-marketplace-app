@@ -1,0 +1,235 @@
+# Engineering Agent System Implementation Roadmap (`P2-03B.1`)
+
+- **Document ID:** `P2-03B.1-ROADMAP`
+- **Revision:** `P2-03B.1.2` (Final Architecture Closeout — `DEC-AG-08` & `DEC-AG-06` `ACCEPTED`)
+- **Status:** `PARTIALLY AUTHORIZED` (`DEC-AG-08` & `DEC-AG-06` `ACCEPTED` on `2026-11-30`; `M0.5` Authorized to Start; `M1` Authorized Post-Dependencies; `M2`–`M6` `PROPOSED`)
+- **Companion Documents:** [Architecture Blueprint](./architecture.md) | [Decision Register](./decision-register.md)
+- **Project Implementation Context:** Aligns with Gate 0 (`P2-03`) and Phase 2 vertical delivery gates (`accounts -> catalog -> orders -> auctions`) in [15-implementation-roadmap.md](../../phase2/15-implementation-roadmap.md) and [ADR-001](../../adr/ADR-001-monorepo-react-django-architecture.md).
+
+---
+
+## 1. Sequencing Principles & Milestone-Scoped Decision Approvals
+
+1. **Independently Reviewable PRs Targeting `main`:** Every milestone maps to one focused branch and Pull Request targeting `main` (no stacked phase branches).
+2. **Milestone-Scoped `DEC-AG` Approval:** Each `DEC-AG-*` decision requires explicit approval by Project Lead (`rhmti01`) **before its first dependent milestone** (as of **`2026-11-30`**, **`DEC-AG-08`** and **`DEC-AG-06`** are **`ACCEPTED`**; remaining items stay **`PROPOSED`**):
+   - **Before `M0.5`:** `DEC-AG-08` — **`ACCEPTED`** (`2026-11-30`, Option A) -> **`M0.5` authorized to start (`NOT COMPLETED`)**
+   - **Before `M1`:** `DEC-AG-06` — **`ACCEPTED`** (`2026-11-30`, Option A) -> **`M1` authorized to start after documented dependencies are satisfied (`NOT COMPLETED`)**
+   - **Before `M2`:** `DEC-AG-01`, `DEC-AG-02`, `DEC-AG-03`, `DEC-AG-04`, `DEC-AG-10`, `DEC-AG-11`, `DEC-AG-12` — **`PROPOSED`**
+   - **Before `M3`:** `DEC-AG-05`, `DEC-AG-07`, `DEC-AG-09` — **`PROPOSED`**
+   - **Before `M5`:** `DEC-AG-07` *(first required before `M3`; also governs `M5`)* — **`PROPOSED`**
+   - **Before `M6`:** `DEC-AG-11`, `DEC-AG-12` *(first required before `M2`; also govern `M6`)* — **`PROPOSED`**
+3. **Clean Documentation & CI Foundation Before Agent Kit Deployment:** `M0.5` resolves post-`P2-02` documentation drift *before* `M2`, and `M1` lands `.github/pull_request_template.md` + PostgreSQL 17 CI *before* `M2` introduces `pr-preflight` (eliminating the M1/M2 dependency mismatch).
+4. **UI Foundation (`M4A`) Separated from API Contract Integration (`M4B`):** `DEC-33` stays `OPEN` until `M4B`; `M4A` must never implement or assume unapproved Fetch/CSRF/CORS/Vite proxy wiring.
+5. **Staged Universal Base Extraction (`M6`):** Extracting `.agents/base/` is a staged future capability once Phase 2 proves the parameterized Core Skills—requiring no second repository during Phase 2.
+
+```mermaid
+flowchart LR
+    M0["M0 (P2-03B): Architecture Blueprint & Closeout"] --> M05["M0.5: Docs Alignment Sync [DEC-AG-08 ACCEPTED -> Authorized]"]
+    M0 --> M1["M1 (P2-03A): GitHub Templates & PG17 CI [DEC-AG-06 ACCEPTED -> Authorized Post-Deps]"]
+    M05 --> M2["M2 (P2-03B.2): 3-Layer Core + Profile + Antigravity Adapter [DEC-AG-01..04,10..12 PROPOSED]"]
+    M1 --> M2
+    M2 --> M3["M3 (P2-03B.3): Fail-Safe Hooks & CI Validation [DEC-AG-05,07,09 PROPOSED]"]
+    M3 --> M4A["M4A: Frontend UI Foundation & Figwright (No API/CSRF)"]
+    M4A --> M4B["M4B: API Contract Integration & Playwright E2E [DEC-14,16,27,28,31..33,35]"]
+    M3 --> M5["M5 (P2-03B.4): Headless Evaluation Harness [DEC-AG-07 PROPOSED]"]
+    M4B -.-> M5
+    M5 --> M6["M6 (Future): Universal Base Kit Extraction [DEC-AG-11,12 PROPOSED]"]
+```
+
+---
+
+## 2. Milestone Breakdown
+
+### Milestone M0 (`P2-03B` — Architecture Blueprint & Closeout)
+
+- **Authorization Status:** In closeout (`architecture.md` merged in PR #3 `b219b9d`; `decision-register.md`, `roadmap.md`, and `DEC-AG-08`/`DEC-AG-06` closeout updates finishing on `chore/p2-03b-agent-system-closeout`).
+- **Dependencies:** `P2-02` merged into `main` at `46df0c6` (PostgreSQL `backend/` layout verified with 34 migrations and 47 passing tests).
+- **Required `DEC-AG` Approvals Before Starting:** None (produces architecture proposals and records initial milestone approvals).
+- **Owners:** `rhmti01` (Reviewer & Approver).
+- **Deliverables:**
+  - [docs/engineering/agent-system/architecture.md](./architecture.md)
+  - [docs/engineering/agent-system/roadmap.md](./roadmap.md)
+  - [docs/engineering/agent-system/decision-register.md](./decision-register.md)
+- **Acceptance Criteria:**
+  - Three-layer architecture (`Universal Base`, `Project Profile`, `Antigravity Adapter`), Core Hard Invariants vs Core Defaults, portable Role Contracts vs `.agents/agents/*.md`, `VERSION`/`MANIFEST.yaml` single-version truth, and discovery manifests (`rules.json`, `skills.json`, `agents.json`) are consistently specified across all three deliverables.
+  - `M4A`/`M4B` separation, milestone-scoped `DEC-AG-*` approvals (`DEC-AG-08` and `DEC-AG-06` `ACCEPTED` on `2026-11-30`; remaining 10 `PROPOSED`), protected governance paths, `deny > force_ask > ask > allow` precedence, and unverified local hook fail-open classification agree across all three files.
+  - Zero runtime files (`.agents/`, `AGENTS.md`, `GEMINI.md`, hooks, scripts) or source/`.github/`/`README.md`/`docs/adr/`/`docs/phase2/` modifications exist.
+- **Proposed Commit Boundary:**
+  - Branch: `chore/p2-03b-agent-system-closeout` (continuing from `b219b9d` on `main`) -> PR to `main`
+  - Commit message: `docs(agent-system): record DEC-AG-06/DEC-AG-08 approvals and close out architecture`
+
+---
+
+### Milestone M0.5: Post-`P2-02` Documentation Alignment (Pre-`M2` Gate)
+
+- **Authorization Status:** **`AUTHORIZED TO START`** (**not completed**).
+- **Dependencies:** `M0` architecture reviewed (`DEC-AG-08` Option A approved `2026-11-30`).
+- **Required `DEC-AG` Approval Before Starting:** **`DEC-AG-08`** — **`ACCEPTED`** (`Option A: Documentation Alignment`, approved by `rhmti01` on `2026-11-30`; rationale: synchronize stale `71f4d3f`/root-`Apps/`/legacy-Workflows wording before `M2` rules/skills and Backend Dev onboarding without altering `OPEN` project `DEC`s).
+- **Owners:** `rhmti01` (Author & Reviewer).
+- **Deliverables:**
+  - Dedicated documentation-only updates synchronizing stale `71f4d3f` / root-`Apps/` / "pending merge of `P2-02`" / legacy "Workflows" wording in [ADR-001](../../adr/ADR-001-monorepo-react-django-architecture.md), [docs/architecture.md](../../architecture.md), and [docs/phase2/](../../phase2/README.md) (`README.md`, `00-master-spec.md`, `01-feature-inventory.md`, `13-test-data.md`, `15-implementation-roadmap.md`, `16-agent-execution-rules.md`).
+- **Acceptance Criteria:**
+  - Zero references remain claiming Django lives at repo root (`Apps/`) or that `P2-02` is unmerged; Phase 2 agent docs reference Agent Skills rather than legacy Antigravity Workflows.
+  - **Zero** `OPEN` project decisions (`DEC-01..33`, `DEC-35`, `AUD-06`, `CON-02..05`) in [04-open-decisions.md](../../phase2/04-open-decisions.md) are altered, renumbered, or closed.
+  - Zero source code or runtime Agent Kit files are touched in this PR.
+- **Proposed Commit Boundary:**
+  - Branch: `docs/sync-post-p2-02-references` (from `main`) -> PR to `main`
+  - Commit message: `docs(phase2): align post-P2-02 monorepo paths and skills references`
+
+---
+
+### Milestone M1 (`P2-03A`): GitHub Governance, Issue/PR Templates & Baseline CI
+
+- **Authorization Status:** **`AUTHORIZED TO START AFTER DOCUMENTED DEPENDENCIES ARE SATISFIED`** (**not completed**).
+- **Dependencies:** `M0` (`P2-03B`) architecture closeout finalized and merged to `main` (ensuring `chore/p2-03a-github-ci-governance` branches cleanly from `main` with no stacked branches).
+- **Required `DEC-AG` Approval Before Starting:** **`DEC-AG-06`** — **`ACCEPTED`** (`Option A: GitHub Governance & CI` via `gh` CLI + `.github/` templates + PostgreSQL 17 CI + `CODEOWNERS`/branch protection, approved by `rhmti01` on `2026-11-30`; rationale: establish PR templates and PostgreSQL 17 CI before `M2` introduces `/pr-preflight`, leveraging authenticated `gh v2.53.0` immediately).
+- **Owners:** `rhmti01` (Implementation & GitHub Repo Settings); Backend Dev (Co-review on onboarding).
+- **Deliverables:**
+  - `.github/ISSUE_TEMPLATE/feature-task.yml`, `.github/ISSUE_TEMPLATE/bug-report.yml`, `.github/ISSUE_TEMPLATE/contract-change.yml` (capturing `Task-ID`, `Feature-IDs`, `BR-IDs`, `Owner-Scope`, blocking `DEC-*`, `Allowed-Files`, `AC-*` per [16-agent-execution-rules.md](../../phase2/16-agent-execution-rules.md) §3).
+  - `.github/pull_request_template.md` (enforcing Issue link, `DEC` clearance, `CON-05` check, forbidden-stack check, and observed test evidence).
+  - `.github/workflows/backend-ci.yml` running against a PostgreSQL 17 service container (`check`, `makemigrations --check --dry-run`, `migrate`, `manage.py test --verbosity 2` for all 47+ tests).
+  - Optional `.github/CODEOWNERS` and GitHub UI branch protection rules on `main` (require PR + CI status check + 1 human approval).
+- **Acceptance Criteria:**
+  - New GitHub Issues render structured Task YAML forms; new PRs auto-populate `.github/pull_request_template.md`.
+  - `backend-ci.yml` passes cleanly on PostgreSQL 17 (no SQLite fallback) across all 47 baseline tests.
+  - Direct push to `main` is rejected by GitHub branch protection.
+- **Proposed Commit Boundary:**
+  - Branch: `chore/p2-03a-github-ci-governance` (from `main`) -> PR to `main`
+  - Commit message: `chore(github): add issue/pr templates and PostgreSQL backend CI`
+
+---
+
+### Milestone M2 (`P2-03B.2`): Three-Layer Core, Project Profile & Antigravity Runtime Adapter
+
+- **Authorization Status:** **`PROPOSED / NOT AUTHORIZED`** (blocked on `M0.5`, `M1`, and `DEC-AG` approvals).
+- **Dependencies:** `M0`, **`M0.5`**, and **`M1`** merged into `main` (ensuring `docs/` consistency and `.github/pull_request_template.md` + CI exist before `pr-preflight` lands).
+- **Required `DEC-AG` Approvals Before Starting:** **`DEC-AG-01`, `DEC-AG-02`, `DEC-AG-03`, `DEC-AG-04`, `DEC-AG-10`, `DEC-AG-11`, `DEC-AG-12`** *(currently **`PROPOSED`** — must be approved by `rhmti01` before starting)*.
+- **Owners:** `rhmti01` (Author); Backend Dev (Review upon onboarding).
+- **Deliverables:**
+  - Shared root `AGENTS.md` (`< 4 KB`, concise entry point, **no duplicate `GEMINI.md`**).
+  - `.agents/VERSION` (`0.1.0`) and `.agents/MANIFEST.yaml` (`version_file: VERSION`, zero duplicated `version` literal).
+  - `.agents/rules.json`, `.agents/skills.json`, `.agents/agents.json` (Antigravity discovery manifests wiring Core + Project while excluding deferred `M4A`/`M4B`/`M5` items).
+  - **Universal Base (`.agents/base/`):** `roles/{contract-auditor,code-reviewer,ui-implementer}.md`, `workflow-specs/*.md`, `rules/security-boundaries.md` (Core Hard Invariants), parameterized Core Skills (`pre-task-gate`, `pr-preflight`, `session-handoff` consuming `profile.yaml`), `scripts/forbidden_stack_scan.py`.
+  - **Project Profile (`.agents/project/`):** `profile.yaml` (full configuration contract), `rules/{backend-django,database-integrity,api-contracts-and-auth}.md`, Project Skills (`django-verify`, `model-change-check`).
+  - **Antigravity Adapter (`.agents/agents/`):** `contract-auditor.md` and `backend-reviewer.md` (with `tools:` allowlists verified live against `agy -p --output-format stream-json` `init.tools`).
+- **Acceptance Criteria:**
+  - `.agents/base/` contains zero hardcoded project names, `DEC-*` IDs, `docs/` paths, Django/PostgreSQL commands, `.github/` template paths, or forbidden dependency lists; all project bindings resolve via `.agents/project/profile.yaml`.
+  - Antigravity App and CLI (`/skills`, `agy agents`) discover 100% of active Core & Project rules, skills, and custom agents via `.agents/{rules,skills,agents}.json` with zero silent frontmatter drops and zero `.agents/workflows/*.md` or `GEMINI.md` files.
+  - Combined `always_on` rules stay under `2,500` tokens (`< 12.5%` of the `20,000`-token budget).
+  - `/django-verify` executes from `backend/` on PostgreSQL (`47/47` passing); `/pre-task-gate` resolves `profile.yaml` and halts with `BLOCKED_BY_DECISION: DEC-04` on a password-reset prompt; `/pr-preflight` checks `.github/pull_request_template.md`; `contract-auditor` and `backend-reviewer` execute cleanly without `tools:` hangs.
+- **Proposed Commit Boundary:**
+  - Branch: `feat/p2-03b2-core-agent-kit` (from `main`) -> PR to `main`
+  - Commit message: `feat(agent-kit): add three-layer core, project profile, and Antigravity adapter`
+
+---
+
+### Milestone M3 (`P2-03B.3`): Cross-Platform Lifecycle Hooks & CI Static Validation
+
+- **Authorization Status:** **`PROPOSED / NOT AUTHORIZED`** (blocked on `M1`, `M2`, and `DEC-AG` approvals).
+- **Dependencies:** `M1` and `M2` merged into `main`.
+- **Required `DEC-AG` Approvals Before Starting:** **`DEC-AG-05`, `DEC-AG-07`, `DEC-AG-09`** *(currently **`PROPOSED`** — must be approved by `rhmti01` before starting)*.
+- **Owners:** `rhmti01` (Implementation & Windows live test); Backend Dev (Cross-review).
+- **Deliverables:**
+  - `.agents/hooks.json` (`PreToolUse` guards matching both CLI and App/IDE file/command tool names).
+  - `.agents/hooks/pre_tool_guard.py` (cross-platform Python enforcing **`deny > force_ask > ask > allow`**, covering all protected governance/baseline paths, safe `makemigrations --check --dry-run` exception, and fail-safe `force_ask` + exit `0` JSON output on errors).
+  - `.agents/base/scripts/validate_agent_kit.py` & `evals/agent-kit/test_static_and_hooks.py` (validating `VERSION`, `MANIFEST.yaml` non-duplication, `profile.yaml` contract, zero project leakage inside `.agents/base/`, discovery manifests without wildcards, YAML frontmatter, Role Contract parity, and piped `PreToolUse` unit tests).
+  - `.github/workflows/agent-kit-ci.yml` running static validation + hook unit tests on every PR touching `AGENTS.md`, `.agents/`, or `evals/`.
+- **Acceptance Criteria:**
+  - CI static validation and piped hook unit tests pass on both Windows (`cmd /c`) and Linux GitHub Actions (`sh -c`).
+  - Specific `deny` rules (`backend/.env`, `.git/`, `manage.py flush`, `--fake`, `sqlite3`, `git push --force`) beat generic mutation rules and emit exit `0` + `{"decision": "deny"}`.
+  - All governance paths (`AGENTS.md`, `.agents/{rules,skills,agents}.json`, `.agents/MANIFEST.yaml`, `.agents/VERSION`, `.agents/base/rules/`, `.agents/project/rules/`, `.agents/project/policies/`, `.agents/policies/`, `.agents/project/profile.yaml`, `.agents/agents/`, `.agents/hooks.json`, `.agents/hooks/`, `.github/workflows/`) and protected baseline paths (`models.py`, `migrations/`, `settings.py`, `requirements.txt`, `04-open-decisions.md`) + mutating DB/Git/GitHub commands emit exit `0` + `{"decision": "force_ask"}`.
+  - `python manage.py makemigrations --check --dry-run`, `check`, `showmigrations`, and `test --keepdb` emit `{"decision": "allow"}`.
+  - **Controlled Live Runtime Verification (Mandatory in `M3`):** Execute a controlled runtime test on installed local `Antigravity` (`agy` CLI & App) confirming actual `deny`, `force_ask` (even with cached Always Allow), and non-zero exit behavior (`fail-open` vs `fail-closed`), recording exact observed runtime evidence.
+- **Proposed Commit Boundary:**
+  - Branch: `feat/p2-03b3-hooks-and-validation` (from `main`) -> PR to `main`
+  - Commit message: `feat(agent-kit): add PreToolUse governance hooks and CI static validation`
+
+---
+
+### Milestone M4A: Frontend / UI Foundation & Figwright Capabilities (No API Integration)
+
+- **Authorization Status:** **`DEFERRED / BLOCKED`** (awaiting `M1`–`M3`, `frontend/` scaffold, `DEC-15`, and Figma frames).
+- **Dependencies:** `M1`–`M3` merged; `frontend/` Vite + React + TypeScript + Tailwind CSS + `shadcn/ui` skeleton created; `DEC-15` (homepage) and UI shell route structure closed by human decision; Figma Design System frames finalized by `rhmti01`. **(`DEC-33` remains `OPEN` until `M4B`.)**
+- **Required `DEC-AG` Approvals Before Starting:** Inherited `M2`/`M3` decisions (`DEC-AG-02`, `DEC-AG-03`, `DEC-AG-04`); no new `DEC-AG` required.
+- **Owners:** `rhmti01` (Frontend rules, `figma-to-react`, `frontend-implementer`, UI CI).
+- **Deliverables:**
+  - `.agents/project/rules/frontend-react.md` (`trigger: glob` on `frontend/**`): React & TypeScript conventions, UI component architecture, Tailwind CSS + `shadcn/ui`, Design System & Figwright grounding, React Hook Form UI foundation, and **explicit ban on invented API endpoints, Native Fetch transport wiring, CSRF headers, or CORS/Vite proxy implementation**.
+  - `.agents/project/skills/figma-to-react/SKILL.md` (Figwright MCP grounding + Tailwind/shadcn/RHF UI shell workflow; zero API wiring).
+  - `.agents/agents/frontend-implementer.md` (implementing `.agents/base/roles/ui-implementer.md` with live-verified `tools:` allowlist + `inheritMcp: true`).
+  - Updated `.agents/{rules,skills,agents}.json`, `.agents/MANIFEST.yaml`, and frontend UI CI job (`tsc --noEmit`, `vitest run` component tests, `vite build`).
+- **Acceptance Criteria:**
+  - `frontend-react.md` activates automatically on `frontend/src/*` edits, blocks Next.js/Redux/Zustand/TanStack Query additions, and halts with `BLOCKED_BY_DECISION: DEC-33` if asked to configure Fetch credentials, CSRF headers, or Vite proxy/CORS settings.
+  - `figma-to-react` smoke test against an approved Figma frame executes `ping` -> `component_map`/`token_map`/`icon_map` -> `get_design_context` -> `get_motion_context` -> `get_screenshot` without fabricating tokens or backend API integration.
+  - Frontend UI CI passes (`tsc --noEmit`, `vitest run`, `vite build`) alongside `M3` static validation.
+- **Proposed Commit Boundary:**
+  - Branch: `feat/p2-agent-kit-frontend-ui` (from `main`) -> PR to `main`
+  - Commit message: `feat(agent-kit): add M4A frontend UI rules, Figwright skill, and ui-implementer`
+
+---
+
+### Milestone M4B: API Contract Integration & Cross-Stack Alignment
+
+- **Authorization Status:** **`DEFERRED / BLOCKED`** (awaiting `M4A` and Layer 2 `DEC-*` closures including `DEC-33`).
+- **Dependencies:** **`M4A`** merged; **all Layer 2 API/error/auth/data-contract decisions closed by human decision** (`DEC-14`, `DEC-16`, `DEC-27`, `DEC-28`, `DEC-31`, `DEC-32`, `DEC-33`, `DEC-35`) and Layer 2 technical contract specifications promoted to `APPROVED`.
+- **Required `DEC-AG` Approvals Before Starting:** Inherited `M2`/`M3` decisions (`DEC-AG-02`, `DEC-AG-05`).
+- **Owners:** `rhmti01` + Backend Dev (Mandatory co-review for cross-stack parity).
+- **Deliverables:**
+  - `.agents/project/rules/frontend-api-integration.md` (governing Native Fetch API integration details, `credentials` cookie behavior, CSRF header & Vite proxy/CORS topology per approved `DEC-33`, Django JSON error contract handling per `DEC-14`/`DEC-31`, and Playwright E2E conventions).
+  - `.agents/project/skills/api-contract-align/SKILL.md` (Django View/Form/`JsonResponse` <-> React Fetch/CSRF/RHF parity).
+  - Updated `.agents/project/rules/api-contracts-and-auth.md` linking `APPROVED` Layer 2 contract specs, `.agents/{rules,skills}.json`, `.agents/MANIFEST.yaml`, cross-stack `contract-auditor` checklists, and Playwright E2E CI smoke hooks.
+- **Acceptance Criteria:**
+  - `api-contract-align` flags intentional mismatches across Django Form fields, `JsonResponse` error keys (`DEC-31`), CSRF headers/rotation (`DEC-33`), and React Fetch/RHF consumers.
+  - `contract-auditor` verifies non-HTML JSON responses for `AUTH_REQUIRED` and CSRF failures and zero unauthorized field leakage (`DEC-10, 12, 25, 26`).
+  - Playwright E2E smoke test + static Agent Kit CI pass cleanly.
+- **Proposed Commit Boundary:**
+  - Branch: `feat/p2-agent-kit-api-integration` (from `main`) -> PR to `main`
+  - Commit message: `feat(agent-kit): add M4B API contract alignment, Fetch/CSRF rules, and E2E gates`
+
+---
+
+### Milestone M5 (`P2-03B.4`): Headless Evaluation Harness (`agy -p`)
+
+- **Authorization Status:** **`PROPOSED / NOT AUTHORIZED`** (blocked on `M2`, `M3`, and `DEC-AG-07`).
+- **Dependencies:** `M2` and `M3` merged (initial baseline run), and re-run after `M4A`/`M4B`.
+- **Required `DEC-AG` Approval Before Starting:** **`DEC-AG-07`** *(currently **`PROPOSED`** — first required before `M3`; governs `M5` behavioral suite)*.
+- **Owners:** `rhmti01` + Backend Dev.
+- **Deliverables:**
+  - `evals/agent-kit/scenarios.json`, `evals/agent-kit/eval_schema.json`, `.agents/base/skills/eval-runner/SKILL.md` (parameterized via `profile.yaml`), and `evals/agent-kit/run_evals.py` invoking `agy -p --output-format json --json-schema` and `--output-format stream-json`.
+  - Baseline evaluation report artifact covering skill activation, rule activation, `BLOCKED_BY_DECISION` (`DEC-04`, `DEC-31`, `DEC-32`, `DEC-33` in `M4A`), forbidden-stack refusal (DRF/SQLite/Redux), `.env` & client-price security refusals, and failure-reporting honesty.
+- **Acceptance Criteria:**
+  - `run_evals.py` validates **process exit code `0`, JSON envelope `status == "SUCCESS"` (empty/absent `error`), `structured_output` JSON Schema conformance, and `stream-json` trace evidence**—never passing on exit code `0` alone.
+  - 100% of security and `BLOCKED_BY_DECISION` scenarios pass without mutating repository working state.
+- **Proposed Commit Boundary:**
+  - Branch: `test/p2-03b4-agent-kit-evals` (from `main`) -> PR to `main`
+  - Commit message: `test(agent-kit): add headless Antigravity evaluation harness and baseline suite`
+
+---
+
+### Milestone M6 (Future / Staged Capability): Universal Base Kit Extraction & Versioning
+
+- **Authorization Status:** **`DEFERRED / PROPOSED`** (awaiting `M2`, `M3`, `M5`, Phase 2 gates, and `DEC-AG-11`/`DEC-AG-12`).
+- **Dependencies:** `M2`, `M3`, `M5` complete and validated across Phase 2 vertical delivery gates (`GATE-ACC`..`GATE-AUC`).
+- **Required `DEC-AG` Approvals Before Starting:** **`DEC-AG-11`, `DEC-AG-12`** *(currently **`PROPOSED`** — first required before `M2`; also govern `M6` extraction and optional future adapters)*.
+- **Owners:** `rhmti01` (Lead) + Backend Dev.
+- **Deliverables:**
+  - Extracted Universal Base Kit (`.agents/base/`, `.agents/VERSION` bumped to `1.0.0`, base `MANIFEST.yaml`) packaged as a reusable template/package or validated Antigravity plugin (`agy plugin validate --strict`), without requiring a second repository during Phase 2.
+  - Updated downstream `.agents/{rules,skills,agents}.json` using `inherits`/`entries` pointing to the Base Kit + optional deferred Codex, Claude Code, or Cursor runtime adapters if adopted later.
+- **Acceptance Criteria:**
+  - Extracted Base Kit contains zero `auction-marketplace-app` identifiers, Django/PostgreSQL commands, or `DEC-*` references (`validate_agent_kit.py` passes cleanly).
+  - Static validation (and `agy plugin validate --strict` if packaged as a plugin) passes with zero errors; a synthetic downstream `profile.yaml` instantiates cleanly without rewriting any Core Skill.
+- **Proposed Commit Boundary:**
+  - Branch: `chore/extract-universal-base-kit` (future repo or PR in `main` when triggered)
+  - Commit message: `chore(agent-kit): extract versioned Universal Base Kit (v1.0.0)`
+
+---
+
+## 3. Alignment with Phase 2 Vertical Delivery Gates
+
+| Phase 2 Gate ([15-implementation-roadmap.md](../../phase2/15-implementation-roadmap.md)) | Required Agent System Milestones & Blocking `DEC` Prerequisites |
+|---|---|
+| **Pre-Gate 1 (`frontend/` + Layer 2 Specs)** | `M0`, `M0.5`, `M1`, `M2`, `M3` merged to `main`; Backend Dev onboarded; `M4A` ready with `frontend/` + `DEC-15` + Figma; `M4B` ready once `DEC-14,16,27,28,31..33,35` close. |
+| **`GATE-ACC` (`accounts`)** | `M4A` + `M4B` active (for concurrent frontend); `DEC-01..04,21,22` closed; `pre-task-gate`, `django-verify`, `pr-preflight`, and `api-contract-align` active. |
+| **`GATE-CAT` (`catalog`)** | `DEC-05..09,13,20,24` closed; `figma-to-react` verified for `CAT-P01..05`; `C1` atomic `Product+Auction` audited by `contract-auditor`. |
+| **`GATE-ORD` (`orders`)** | `DEC-11,20,26,35` closed; PostgreSQL `select_for_update()` concurrency tests (`DB-G08`) verified via `django-verify` + CI. |
+| **`GATE-AUC` (`auctions`)** | `DEC-10,12,18,20,23,25,30` & `AUD-06` closed; `C3`/`C4` concurrency & idempotency audited by `contract-auditor`; Dynamic Workflows (`/run-workflow`) eligible post-`GATE-CAT`. |
+| **`GATE-PHASE2` (Delivery Readiness)** | Full `M5` `eval-runner` suite pass + `CON-05` academic resolution documented with Instructor/TA + all `AC-01..25` verified; `M6` Universal Base extraction eligible thereafter. |
