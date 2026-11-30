@@ -4,9 +4,9 @@
 
 ## ۱. هدف و محدوده
 
-نمایش/جستجوی کالاها، ثبت یک کالا توسط فروشنده و امکان ویرایش آن طبق قواعد از طریق **صفحات React (`frontend/`) + Native Fetch API** و **Django Views + Django Forms + `JsonResponse`** (`backend/` در ساختار هدف)، و مدیریت دسته‌بندی توسط مدیر در **Django Admin**. `catalog` مالک `Product` و `Category` است. `Auction` در `auctions` ذخیره می‌شود؛ ثبت کالای مزایده‌ای باید **واحد و اتمیک** باشد. عملیات خرید متعلق به `orders` و ثبت Bid متعلق به `auctions` است، حتی اگر تعامل مربوط داخل صفحه جزئیات محصول در React (`CAT-P02`) نمایش داده شود.
+نمایش/جستجوی کالاها، ثبت یک کالا توسط فروشنده و امکان ویرایش آن طبق قواعد از طریق **صفحات React (`frontend/`) + Native Fetch API** و **Django Views + Django Forms + `JsonResponse`** (در `backend/`)، و مدیریت دسته‌بندی توسط مدیر در **Django Admin**. `catalog` مالک `Product` و `Category` است. `Auction` در `auctions` ذخیره می‌شود؛ ثبت کالای مزایده‌ای باید **واحد و اتمیک** باشد. عملیات خرید متعلق به `orders` و ثبت Bid متعلق به `auctions` است، حتی اگر تعامل مربوط داخل صفحه جزئیات محصول در React (`CAT-P02`) نمایش داده شود.
 
-**Baseline (`71f4d3f`):** مدل‌ها و Django Admin وجود دارند؛ `Apps/catalog/views.py` کارکرد ندارد؛ URL، Django Form، API JSON و صفحه React عمومی موجود نیست. `Category.slug` یکتا است؛ `Product.seller` محافظت‌شده و `category` قابل‌حذف بدون حذف کالا است؛ `is_available=True` پیش‌فرض.
+**Baseline (مبنای تاریخی `71f4d3f`؛ منتقل‌شده به `backend/` در `P2-02` / `PR #2` `46df0c6`):** مدل‌ها و Django Admin وجود دارند؛ `backend/apps/catalog/views.py` (پیش‌تر `Apps/catalog/views.py`) کارکرد ندارد؛ URL، Django Form، API JSON و صفحه React عمومی موجود نیست. `Category.slug` یکتا است؛ `Product.seller` محافظت‌شده و `category` قابل‌حذف بدون حذف کالا است؛ `is_available=True` پیش‌فرض.
 
 ## ۲. CAT-01 — مدیریت دسته‌بندی توسط مدیر
 

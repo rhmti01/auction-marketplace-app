@@ -2,11 +2,11 @@
 
 **وضعیت:** DRAFT؛ «هدف فاز دوم» ≠ «پیاده‌شده در سورس فعلی». | **معماری مرجع:** [ADR-001](../adr/ADR-001-monorepo-react-django-architecture.md)
 
-**منابع:** `G09-T03.pdf` بخش‌های ۲-۹، ۴-۲ و ۴-۳؛ PDF استاد ص ۹؛ خط مبنای Git `71f4d3f` (پروژه Django در ریشه، پیش از مهاجرت به `backend/` و ایجاد `frontend/`).
+**منابع:** `G09-T03.pdf` بخش‌های ۲-۹، ۴-۲ و ۴-۳؛ PDF استاد ص ۹؛ خط مبنای تاریخی Git `71f4d3f` (پروژه Django پیش‌تر در ریشه بود و سپس در `P2-02` / `PR #2` به کمیت `46df0c6` به `backend/` منتقل شد؛ `frontend/` هنوز ایجاد نشده است).
 
 ## ۱. Product Backlog سند G09-T03
 
-| PB | ویژگی | مالک اصلی | مقصد توسعه | وضعیت سورس در Baseline (`71f4d3f`) و هدف Monorepo |
+| PB | ویژگی | مالک اصلی | مقصد توسعه | وضعیت سورس در Baseline (مبنای تاریخی `71f4d3f`؛ بک‌اند کنونی در `backend/`) و هدف Monorepo |
 |---|---|---|---|---|
 | PB01 | ثبت‌نام | accounts | مرحله ۱ | مدل `User` موجود؛ بدون Django Form/JSON View/صفحه React |
 | PB02 | ورود | accounts | مرحله ۱ | auth framework و `SessionMiddleware`/`CsrfViewMiddleware` موجود؛ بدون JSON View/صفحه React |

@@ -4,9 +4,9 @@
 
 ## ۱. هدف، محدوده و پیش‌نیاز
 
-تبدیل `User(AbstractUser)` موجود به چرخه کاربری ثبت‌نام، ورود، خروج، نمایش و ویرایش حساب از طریق **صفحات React (`frontend/`) + React Hook Form + Native Fetch API** در ارتباط با **Django Views + Django Forms + `JsonResponse`** (`backend/` در ساختار هدف). وابستگی به کاتالوگ، سفارش و مزایده ممنوع است. احراز هویت پیش‌فرض Django، **Session Cookieها و حفاظت CSRF** به‌عنوان زیرساخت ضروری معماری برای فاز دوم مجاز و لازم هستند؛ قابلیت **تأیید مالکیت ایمیل** متعلق به فاز چهارم استاد است (`CON-02` — نباید در فاز دوم زودهنگام پیاده شود). Custom Managerها، Session/Cookie **پیشرفته** و Logging گسترده در فاز سوم اجرا می‌شوند.
+تبدیل `User(AbstractUser)` موجود به چرخه کاربری ثبت‌نام، ورود، خروج، نمایش و ویرایش حساب از طریق **صفحات React (`frontend/`) + React Hook Form + Native Fetch API** در ارتباط با **Django Views + Django Forms + `JsonResponse`** (در `backend/`). وابستگی به کاتالوگ، سفارش و مزایده ممنوع است. احراز هویت پیش‌فرض Django، **Session Cookieها و حفاظت CSRF** به‌عنوان زیرساخت ضروری معماری برای فاز دوم مجاز و لازم هستند؛ قابلیت **تأیید مالکیت ایمیل** متعلق به فاز چهارم استاد است (`CON-02` — نباید در فاز دوم زودهنگام پیاده شود). Custom Managerها، Session/Cookie **پیشرفته** و Logging گسترده در فاز سوم اجرا می‌شوند.
 
-**Baseline مشاهده‌شده (`71f4d3f`):** `User.email` یکتا، `phone_number` اختیاری و یکتا؛ `CustomUserAdmin` وجود دارد؛ `Apps/accounts/views.py` خالی از کارکرد است و هیچ Django Form، JSON endpoint یا صفحه React پیاده نشده است. `AUTH_USER_MODEL='accounts.User'`؛ `AuthenticationMiddleware`، `SessionMiddleware` و `CsrfViewMiddleware` در ریشه موجودند.
+**Baseline مشاهده‌شده (مبنای تاریخی `71f4d3f`؛ منتقل‌شده به `backend/` در `P2-02` / `PR #2` `46df0c6`):** `User.email` یکتا، `phone_number` اختیاری و یکتا؛ `CustomUserAdmin` وجود دارد؛ `backend/apps/accounts/views.py` (پیش‌تر `Apps/accounts/views.py`) همچنان خالی از کارکرد است و هیچ Django Form، JSON endpoint یا صفحه React پیاده نشده است. `AUTH_USER_MODEL='accounts.User'`؛ `AuthenticationMiddleware`، `SessionMiddleware` و `CsrfViewMiddleware` در `backend/config/settings.py` موجودند.
 
 ## ۲. ACC-01 — ثبت‌نام
 
