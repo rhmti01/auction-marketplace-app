@@ -1,0 +1,30 @@
+# Root Python .gitignore ignores `lib/` globally; un-ignore frontend source `lib/`
+!lib/
+!lib/**
+
+# Dependencies
+node_modules/
+
+# Build & bundler caches
+dist/
+dist-ssr/
+.vite/
+*.tsbuildinfo
+
+# Test & coverage outputs
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# Local environment overrides
+.env
+.env.local
+.env.*.local
+
+# Logs & OS files
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
