@@ -92,6 +92,8 @@ An invocation of `contract-auditor` requires all applicable items below:
   - Receives artifact + verification summary from an implementer (`ui-implementer` or backend implementer) or pre-review context from `code-reviewer`.
   - Returns findings directly to the requesting developer/implementer if `FAILED` or `PARTIAL`, or emits `PASS` evidence cleanly into the PR/handoff channel configured in `profile.yaml:handoff_policy` (`commit_handoff_files` respected; never commit temporary handoff files).
 - **Conflict Resolution:** When `contract-auditor` and an implementer disagree on interpretation of a specification or decision state, `contract-auditor` classifies the ambiguity as `BLOCKED` and escalates to human owners rather than guessing.
+- **Workflow Participation (`components.workflow_specs`):**
+  - Serves as the mandatory read-only Stage 5 compliance, decision-lock, and containment gate across [feature-lifecycle.md](../workflow-specs/feature-lifecycle.md), [bugfix-lifecycle.md](../workflow-specs/bugfix-lifecycle.md) (security/concurrency/cross-domain/decision-adjacent fixes), [schema-change-lifecycle.md](../workflow-specs/schema-change-lifecycle.md), [contract-change-lifecycle.md](../workflow-specs/contract-change-lifecycle.md), and [design-to-ui-lifecycle.md](../workflow-specs/design-to-ui-lifecycle.md).
 
 ## 11. Dependency Handling
 

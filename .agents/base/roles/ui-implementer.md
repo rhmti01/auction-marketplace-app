@@ -86,6 +86,8 @@ An invocation of `ui-implementer` requires:
   - Consumes locked contracts published jointly with cross-stack peer owners; never alters shared payload contracts unilaterally.
   - Hands finished UI diffs to `code-reviewer` / `contract-auditor` and human peer reviewer per `profile.yaml:git_governance`.
   - Records session continuity notes strictly per `profile.yaml:handoff_policy` without committing transient handoff files.
+- **Workflow Participation (`components.workflow_specs`):**
+  - Primary implementation role in [design-to-ui-lifecycle.md](../workflow-specs/design-to-ui-lifecycle.md); consumer-layer implementer in [contract-change-lifecycle.md](../workflow-specs/contract-change-lifecycle.md) once unlocked; and UI specialist in UI-scoped [feature-lifecycle.md](../workflow-specs/feature-lifecycle.md) and [bugfix-lifecycle.md](../workflow-specs/bugfix-lifecycle.md) tasks ([schema-change-lifecycle.md](../workflow-specs/schema-change-lifecycle.md) remains strictly out of scope).
 
 ## 11. Dependency Handling
 
