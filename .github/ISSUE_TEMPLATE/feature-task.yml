@@ -1,0 +1,138 @@
+name: Phase 2 Feature Task
+description: Structured Phase 2 implementation task governed by ADR-001, 04-open-decisions.md, and 16-agent-execution-rules.md.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Governance Rules (`docs/phase2/16-agent-execution-rules.md`)
+        - Work must target `main` via a single feature branch and PR (no stacked phase branches).
+        - Do **not** start tasks whose referenced specifications are still `DRAFT` or that depend on `OPEN` items in `docs/phase2/04-open-decisions.md`.
+        - Preserve Phase 1 models and 34 baseline migrations unless an approved **Model Change Request** (`docs/phase2/05-database-contract.md` §6) is attached.
+
+  - type: input
+    id: task_id
+    attributes:
+      label: Task ID
+      description: Format `P2-<LAYER-OR-APP>-<NNN>` (see `docs/phase2/16-agent-execution-rules.md` §3).
+      placeholder: e.g. P2-ACC-001
+    validations:
+      required: true
+
+  - type: input
+    id: feature_ids
+    attributes:
+      label: Feature, PB, FR & Page IDs
+      description: Reference exact IDs from `docs/phase2/01-feature-inventory.md` and `11-pages-forms-routes.md`.
+      placeholder: e.g. ACC-01, ACC-P01, PB01, FR-01
+    validations:
+      required: true
+
+  - type: input
+    id: business_rule_ids
+    attributes:
+      label: Business Rule & Contract IDs (`BR-*` / `INT-*` / `C1`–`C4`)
+      description: List applicable rules from `02-business-rules.md` and `10-cross-app-contracts.md` (or `N/A`).
+      placeholder: e.g. BR-01, BR-03, INT-01
+    validations:
+      required: true
+
+  - type: dropdown
+    id: owner_scope
+    attributes:
+      label: Owner Scope & Target Layer
+      description: Must enforce strict domain ownership (`accounts`, `catalog`, `orders`, `auctions`, `frontend`, or `shared-contract`).
+      options:
+        - backend (accounts)
+        - backend (catalog)
+        - backend (orders)
+        - backend (auctions)
+        - frontend (UI / Design System)
+        - shared-contract (backend + frontend integration)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: roadmap_gate
+    attributes:
+      label: Phase 2 Delivery Gate
+      description: Previous dependent gates in `15-implementation-roadmap.md` must be satisfied first.
+      options:
+        - Pre-Gate Setup (CI / Agent Kit / Layer 2 Specs)
+        - GATE-ACC (accounts)
+        - GATE-CAT (catalog)
+        - GATE-ORD (orders)
+        - GATE-AUC (auctions)
+        - GATE-PHASE2 (full delivery readiness)
+    validations:
+      required: true
+
+  - type: input
+    id: blocking_dec_ids
+    attributes:
+      label: Related / Blocking DEC, AUD & CON IDs (`04-open-decisions.md`)
+      description: List all relevant `DEC-*`, `AUD-06`, and `CON-*` IDs and state whether each is `APPROVED`/`CLOSED` or `OPEN` (or `NONE`). Tasks requiring an `OPEN` item must stop (`BLOCKED_BY_DECISION`).
+      placeholder: e.g. DEC-XX (APPROVED); CON-05 (OPEN — not required); AUD-06 (OPEN — not required); or NONE
+    validations:
+      required: true
+
+  - type: dropdown
+    id: database_impact
+    attributes:
+      label: Database / Model Impact
+      options:
+        - NONE (Phase 1 models & 34 migrations unchanged)
+        - Model Change Request APPROVED (docs/phase2/05-database-contract.md §6)
+    validations:
+      required: true
+
+  - type: textarea
+    id: allowed_files
+    attributes:
+      label: Allowed Files & Explicit Exclusions
+      description: List exact files or paths permitted to change (plus any explicitly forbidden paths).
+      placeholder: |
+        Allowed:
+        - backend/apps/accounts/...
+        Forbidden:
+        - backend/apps/*/models.py, docs/phase2/04-open-decisions.md
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria (`AC-*` & Verifiable Behavior)
+      description: Cite `AC-01..25` from `14-acceptance-criteria.md` and task-specific security/concurrency requirements.
+      placeholder: |
+        - AC-01: ...
+        - Reject invalid CSRF or unauthenticated access with JSON error envelope (no HTML redirect).
+    validations:
+      required: true
+
+  - type: textarea
+    id: verification_evidence
+    attributes:
+      label: Required Verification Commands & Evidence Plan
+      description: Commands to run on PostgreSQL / frontend CI (never invent results; report only directly observed output in PR).
+      placeholder: |
+        cd backend
+        python manage.py check
+        python manage.py makemigrations --check --dry-run
+        python manage.py test --keepdb --verbosity 2
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: governance_confirmations
+    attributes:
+      label: Governance Preconditions
+      options:
+        - label: Every required dependency in `DEC-*`, `AUD-*`, and `CON-*` is `APPROVED` or `CLOSED`. If any required dependency is `OPEN`, stop with `BLOCKED_BY_DECISION`.
+          required: true
+        - label: Implementation complies with `ADR-001` (Django Views/Forms/`JsonResponse` + PostgreSQL only; React/Vite/TS/Tailwind/shadcn/RHF/Native Fetch; **NO DRF, SQLite, Next.js, Redux, Zustand, or TanStack Query**).
+          required: true
+        - label: Django Admin `DjangoTemplates` remains preserved, and `CON-05` is never represented as Instructor/TA-approved without explicit approval evidence.
+          required: true
