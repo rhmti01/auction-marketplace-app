@@ -1,0 +1,119 @@
+name: Contract / Schema / Decision Change
+description: Propose a cross-stack API contract specification, Model Change Request, or decision resolution review.
+title: "[Contract]: "
+labels:
+  - documentation
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Cross-Stack & Schema Governance
+        - Shared API contracts (`backend/` <-> `frontend/`) and schema edits require explicit alignment between Project Lead (`rhmti01`) and Backend Owner.
+        - Model or migration edits require a formal **Model Change Request** (`docs/phase2/05-database-contract.md` §6); never delete, modify, or squash the 34 Phase 1 migrations.
+
+  - type: input
+    id: task_id
+    attributes:
+      label: Task ID
+      description: Format `P2-CONTRACT-<NNN>` or `P2-DEC-<NNN>`.
+      placeholder: e.g. P2-CONTRACT-001
+    validations:
+      required: true
+
+  - type: input
+    id: feature_ids
+    attributes:
+      label: Affected Feature, Cross-App & Page IDs
+      description: List impacted `Feature-ID`, `C1`–`C4`, `INT-*`, and `Page-ID` values (or `Layer 2 Global`).
+      placeholder: e.g. C1, CAT-02, CAT-P03, INT-03
+    validations:
+      required: true
+
+  - type: input
+    id: business_rule_ids
+    attributes:
+      label: Impacted Business Rule & Integrity IDs (`BR-*` / `DB-G*`)
+      description: Reference affected rules in `02-business-rules.md` or database gates in `05-database-contract.md`.
+      placeholder: e.g. BR-22, BR-30, DB-G08
+    validations:
+      required: true
+
+  - type: dropdown
+    id: owner_scope
+    attributes:
+      label: Owner Scope
+      options:
+        - shared-contract (rhmti01 + Backend Dev)
+        - layer2-api-contract (JsonResponse / Routes / CSRF)
+        - database-schema (Model Change Request)
+        - governance-decision (DEC / AUD / CON closure)
+    validations:
+      required: true
+
+  - type: input
+    id: blocking_dec_ids
+    attributes:
+      label: Targeted / Blocking DEC, AUD & CON IDs
+      description: List every relevant project DEC, DEC-AG, AUD, and CON ID with its current status and whether it blocks the proposed change. Never assume an OPEN decision is approved.
+      placeholder: e.g. DEC-14 (OPEN, blocking); DEC-AG-01 (PROPOSED, blocking); CON-05 (OPEN, non-blocking)
+    validations:
+      required: true
+
+  - type: textarea
+    id: allowed_files
+    attributes:
+      label: Allowed Files & Authoritative Docs Impacted
+      description: Explicit list of spec, contract, model, migration, or CI files permitted for review/edit.
+      placeholder: |
+        - docs/phase2/04-open-decisions.md (human-approved only)
+        - docs/phase2/10-cross-app-contracts.md
+    validations:
+      required: true
+
+  - type: textarea
+    id: contract_specification
+    attributes:
+      label: Proposed Contract Specification / Model Change Request / Decision Details
+      description: For contract changes, specify URL/method/Form/JsonResponse envelopes and backward compatibility. For schema changes, provide all Model Change Request details. For governance decisions, document rationale, alternatives, impact, and requested decision.
+      placeholder: |
+        Request Type:
+        Rationale:
+        Proposed Change:
+        Backward Compatibility & Existing 34 Migrations / 47 Tests Impact:
+        Rollback Plan:
+        Required Approval:
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria (`AC-*` & Cross-Stack Parity)
+      description: Define verifiable acceptance criteria for every affected layer. Cross-stack changes must demonstrate backend/frontend contract parity; schema changes must preserve database integrity.
+      placeholder: |
+        - Non-HTML JSON error responses (`AUTH_REQUIRED`, CSRF failures) verified.
+        - `ADR-001` forbidden stacks excluded and Django Admin `DjangoTemplates` preserved.
+    validations:
+      required: true
+
+  - type: textarea
+    id: verification_evidence
+    attributes:
+      label: Verification Evidence Plan / Observed Checks
+      description: Specify PostgreSQL checks (`check`, `makemigrations --check --dry-run`, `sqlmigrate`, `test`), contract tests, or static CI checks.
+      placeholder: |
+        - python manage.py check
+        - python manage.py makemigrations --check --dry-run
+        - python manage.py test --verbosity 2
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: governance_confirmations
+    attributes:
+      label: Governance Confirmations
+      options:
+        - label: Both Project Lead (`rhmti01`) and Backend Owner review cross-stack or schema changes before implementation begins.
+          required: true
+        - label: No OPEN project or Agent System decision (`DEC-*`, `DEC-AG-*`, `AUD-*`, `CON-*`) will be treated as approved or closed without explicit documented Project Lead approval.
+          required: true

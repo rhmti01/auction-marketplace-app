@@ -1,0 +1,122 @@
+name: Bug Report
+description: Report a verified defect with reproduction details, impacted business rules, and decision-gate clearance.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Defect Triage Rules (`docs/phase2/16-agent-execution-rules.md`)
+        - Establish deterministic reproduction steps before implementation.
+        - Add an automated regression test that fails before the fix and passes afterward.
+        - Never weaken existing PostgreSQL baseline tests or relax assertions to hide regressions.
+        - If expected behavior or the proposed fix depends on an `OPEN` `DEC-*`, `AUD-*`, or `CON-*`, stop implementation with `BLOCKED_BY_DECISION`.
+        - Bug reports may be investigated while a decision is OPEN, but policy-dependent implementation must wait for explicit human resolution.
+
+  - type: input
+    id: task_id
+    attributes:
+      label: Task ID
+      description: Format `P2-BUG-<NNN>` (or related `P2-<APP>-<NNN>`).
+      placeholder: e.g. P2-BUG-001
+    validations:
+      required: true
+
+  - type: input
+    id: feature_ids
+    attributes:
+      label: Affected Feature, PB, FR & Page IDs
+      description: Reference impacted IDs from `01-feature-inventory.md` and `11-pages-forms-routes.md` (or `CI / Infra`).
+      placeholder: e.g. ORD-01, ORD-P01, FR-11
+    validations:
+      required: true
+
+  - type: input
+    id: business_rule_ids
+    attributes:
+      label: Impacted Business Rule & Contract IDs (`BR-*` / `INT-*`)
+      description: List violated rules from `02-business-rules.md` or `10-cross-app-contracts.md` (or `N/A`).
+      placeholder: e.g. BR-18, BR-19, INT-05
+    validations:
+      required: true
+
+  - type: dropdown
+    id: owner_scope
+    attributes:
+      label: Owner Scope & Component
+      options:
+        - backend (accounts)
+        - backend (catalog)
+        - backend (orders)
+        - backend (auctions)
+        - backend (core)
+        - frontend (UI / API integration)
+        - shared-contract
+        - governance / CI
+    validations:
+      required: true
+
+  - type: input
+    id: blocking_dec_ids
+    attributes:
+      label: Related / Blocking DEC, AUD & CON IDs (`04-open-decisions.md`)
+      description: List relevant decisions with their current status and whether they block the proposed fix. Use APPROVED/CLOSED or OPEN. Any required OPEN decision blocks implementation.
+      placeholder: e.g. DEC-35 (APPROVED, non-blocking); CON-05 (OPEN, non-blocking); or NONE
+    validations:
+      required: true
+
+  - type: textarea
+    id: allowed_files
+    attributes:
+      label: Expected Allowed Files / Fix Scope
+      description: Files permitted for investigation and minimal patch.
+      placeholder: |
+        - backend/apps/orders/...
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction_steps
+    attributes:
+      label: Reproduction Steps, Actual Behavior & Expected Behavior
+      description: Provide exact deterministic steps to reproduce the bug and compare actual vs. expected behavior.
+      placeholder: |
+        1. ...
+        Actual: ...
+        Expected: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria & Regression Test Requirement
+      description: Specify exact regression test and `AC-*` assertions required to verify the fix.
+      placeholder: |
+        - Failing PostgreSQL test added and passing after fix.
+        - Existing 47+ baseline tests remain green without relaxed assertions.
+    validations:
+      required: true
+
+  - type: textarea
+    id: verification_evidence
+    attributes:
+      label: Observed Environment & Verification Evidence
+      description: Paste observed command outputs, PostgreSQL constraint errors, HTTP responses, or CI logs (no fabricated output).
+      placeholder: |
+        Commit / Branch:
+        Python / PostgreSQL version:
+        Observed error/test output:
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: governance_confirmations
+    attributes:
+      label: Governance Checks
+      options:
+        - label: Proposed fix uses PostgreSQL only (no SQLite fallback) and preserves `ADR-001` stack boundaries (no DRF / disallowed JS deps).
+          required: true
+        - label: If expected behavior or the proposed fix depends on any OPEN `DEC-*`, `AUD-*`, or `CON-*`, implementation will stop with `BLOCKED_BY_DECISION` pending explicit human resolution.
+          required: true
