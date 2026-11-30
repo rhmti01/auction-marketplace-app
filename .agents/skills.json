@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "path": ".agents/base/skills"
+    },
+    {
+      "path": ".agents/project/skills"
+    }
+  ]
+}

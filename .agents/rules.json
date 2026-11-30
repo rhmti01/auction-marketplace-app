@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "path": ".agents/base/rules"
+    },
+    {
+      "path": ".agents/project/rules"
+    }
+  ]
+}

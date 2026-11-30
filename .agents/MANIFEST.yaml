@@ -1,0 +1,34 @@
+kit_id: auction-marketplace-agent-kit
+schema_version: "1.0"
+version_file: VERSION
+
+layers:
+  base: base
+  project: project
+  adapters:
+    antigravity: agents
+
+components:
+  roles: base/roles
+  workflow_specs: base/workflow-specs
+  core_rules: base/rules
+  core_skills: base/skills
+  core_scripts: base/scripts
+  project_profile: project/profile.yaml
+  project_rules: project/rules
+  project_skills: project/skills
+  antigravity_agents: agents
+  discovery_manifests:
+    rules: rules.json
+    skills: skills.json
+    agents: agents.json
+
+runtime_targets:
+  antigravity_cli: ">=1.5.19"
+  antigravity_app: ">=2.35.0"
+  codex:
+    status: deferred
+  claude_code:
+    status: deferred
+  cursor:
+    status: deferred

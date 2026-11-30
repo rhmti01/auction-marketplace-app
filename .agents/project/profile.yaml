@@ -1,0 +1,60 @@
+project:
+  name: auction-marketplace-app
+  team_size: 2
+
+ssot_docs:
+  readme: README.md
+  adr_001: docs/adr/ADR-001-monorepo-react-django-architecture.md
+  agent_architecture: docs/engineering/agent-system/architecture.md
+  agent_roadmap: docs/engineering/agent-system/roadmap.md
+  agent_decisions: docs/engineering/agent-system/decision-register.md
+  phase2_readme: docs/phase2/README.md
+  open_decisions: docs/phase2/04-open-decisions.md
+  database_contract: docs/phase2/05-database-contract.md
+  cross_app_contracts: docs/phase2/10-cross-app-contracts.md
+  pages_forms_routes: docs/phase2/11-pages-forms-routes.md
+  validation_errors: docs/phase2/12-validation-errors.md
+  test_data: docs/phase2/13-test-data.md
+  acceptance_criteria: docs/phase2/14-acceptance-criteria.md
+  implementation_roadmap: docs/phase2/15-implementation-roadmap.md
+  agent_execution_rules: docs/phase2/16-agent-execution-rules.md
+
+decision_gate:
+  registry_path: docs/phase2/04-open-decisions.md
+  blocking_status: OPEN
+  stop_token: BLOCKED_BY_DECISION
+
+workflow_order:
+  - accounts
+  - catalog
+  - orders
+  - auctions
+
+git_governance:
+  target_branch: main
+  allow_stacked_branches: false
+  commit_style: conventional_commits
+  pr_template_path: .github/pull_request_template.md
+
+forbidden_dependencies:
+  backend:
+    - djangorestframework
+    - sqlite3
+  frontend:
+    - next
+    - redux
+    - zustand
+    - "@tanstack/react-query"
+
+verification_entrypoints:
+  backend: django-verify
+  schema: model-change-check
+  frontend: null  # Deferred to M4A/M4B suites
+
+handoff_policy:
+  storage_mechanism: github_issue_comment_or_ephemeral_artifact
+  commit_handoff_files: false
+
+evaluation_suite:
+  scenarios: evals/agent-kit/scenarios.json  # Planned in M5 (DEC-AG-07 PROPOSED)
+  schema: evals/agent-kit/eval_schema.json   # Planned in M5 (DEC-AG-07 PROPOSED)
