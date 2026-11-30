@@ -119,7 +119,7 @@
 
 ## 7. فناوری‌ها و ابزارهای پروژه
 
-* **بک‌اند (`backend/`، پیاده‌سازی‌شده در شاخه `P2-02`):**
+* **بک‌اند (`backend/`، ادغام‌شده در `main` طی `PR #2` به کمیت `46df0c6` برای `P2-02`):**
   * زبان برنامه‌نویسی: Python 3.14
   * فریم‌ورک: Django 6.1.2 (Django Views، Django Forms/ModelForms برای اعتبارسنجی قطعی سمت سرور، `JsonResponse`، احراز هویت نشست Django و حفاظت CSRF؛ **بدون Django REST Framework**)
   * پنل مدیریت: Django Admin با حفظ موتور داخلی `DjangoTemplates`
@@ -129,7 +129,7 @@
   * رابط کاربری انحصاری فروشگاه: React، Vite، TypeScript، React Router، Tailwind CSS، shadcn/ui، React Hook Form، Native Fetch API و state/hookهای سبک React (بدون Next.js، Redux، Zustand و TanStack Query)
   * تست فرانت‌اند: Vitest، React Testing Library و Playwright
   * طراحی بصری و دیزاین سیستم: Figma و Design System موجود با ابزار Figwright MCP در Antigravity
-* **مدیریت سورس‌کد و کار تیمی:** Git & GitHub (GitHub Issues و GitHub Projects به‌عنوان مرجع تسک‌ها، branchهای ویژگی و Pull Request به `main` با بازبینی انسانی، و کیت عامل Antigravity در ریشه مخزن)
+* **مدیریت سورس‌کد و کار تیمی:** Git & GitHub (GitHub Issues و GitHub Projects به‌عنوان مرجع تسک‌ها، branchهای ویژگی و Pull Request به `main` با بازبینی انسانی، و کیت عامل برنامه‌ریزی‌شده Antigravity — معماری مرجع در بسته `P2-03B` / `PR #3` `b219b9d` و `PR #4` `2f73b26` ثبت شده و فایل‌های زمان‌اجرای آن هنوز ایجاد نشده‌اند)
 
 ---
 
@@ -141,10 +141,10 @@
 
 واحد مبالغ برای پروژه تومان و دقت ذخیره‌سازی حداکثر دو رقم اعشار است. تصویر و دسته‌بندی در مدل فعلی اختیاری‌اند. انتقال به PostgreSQL در فاز اول (`2026-11-24`) انجام و در `2026-11-26` روی مبنای کد/تست `8b1446a` (و تکمیل مستندات در `71f4d3f`) تأیید شده است: ۳۴ مهاجرت روی `auction_marketplace_db` اعمال شده و مجموعه کامل ۴۷ آزمون پروژه (مدل‌ها، محدودیت‌ها و مهاجرت‌ها) روی پایگاه آزمون مجزای `test_auction_marketplace_db` با موفقیت اجرا شده‌اند؛ آزمون‌های هم‌زمانی مبتنی بر قفل ردیفی برای سرویس‌های خرید، پیشنهاد و نهایی‌سازی پس از پیاده‌سازی گردش‌های فاز دوم روی PostgreSQL انجام می‌شوند.
 
-### خط مبنای تاریخی (`71f4d3f`)، وضعیت فعلی بک‌اند (`P2-02`) و ساختار آینده Monorepo (`ADR-001`)
+### خط مبنای تاریخی (`71f4d3f`)، وضعیت فعلی بک‌اند (`P2-02`، ادغام‌شده در `46df0c6`) و ساختار آینده Monorepo (`ADR-001`)
 
 - **خط مبنای تاریخی (`71f4d3f` — پیش از مهاجرت Monorepo):** در پایان فاز اول، پروژه Django در ریشه مخزن قرار داشت (`Apps/`، `config/`، `manage.py`) و پوشه `frontend/` وجود نداشت.
-- **پیاده‌سازی فعلی `P2-02` (شاخه `chore/p2-02-backend-monorepo`، در انتظار بازبینی/ادغام Git):** پروژه Django به پوشه `backend/` منتقل شده و پکیج اپلیکیشن‌ها به حروف کوچک نرمال‌سازی شده است:
+- **وضعیت فعلی بک‌اند (`P2-02` — ادغام‌شده در `main` طی `PR #2` به کمیت `46df0c6` از شاخه `chore/p2-02-backend-monorepo`):** پروژه Django به پوشه `backend/` منتقل شده و پکیج اپلیکیشن‌ها به حروف کوچک نرمال‌سازی شده است:
   - `backend/apps/` (`accounts`، `auctions`، `catalog`، `core`، `orders`)
   - `backend/config/`
   - `backend/manage.py` (به همراه `backend/requirements.txt` و `backend/.env.example`)
