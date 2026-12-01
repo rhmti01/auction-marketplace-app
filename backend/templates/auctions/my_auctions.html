@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load jalali_tags %}
+{% block title %}مزایده‌های من | بازارچه فروش و مزایده{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>مزایده‌های من (فروشنده)</h1>
+  <a href="{% url 'catalog:product_create' %}" class="btn btn-primary">+ ثبت کالای مزایده‌ای جدید</a>
+</div>
+
+<div class="card">
+  {% if items %}
+    <table>
+      <thead>
+        <tr>
+          <th>کالا</th>
+          <th>قیمت پایه</th>
+          <th>بالاترین پیشنهاد</th>
+          <th>تعداد پیشنهاد</th>
+          <th>شروع / پایان (شمسی)</th>
+          <th>وضعیت</th>
+          <th>جزئیات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          {% with auction=item.auction state=item.state %}
+            <tr>
+              <td><a href="{% url 'catalog:product_detail' auction.product.pk %}">{{ auction.product.title }}</a></td>
+              <td>{{ auction.product.price|toman }}</td>
+              <td>{% if auction.highest_bid %}{{ auction.highest_bid|toman }}{% else %}—{% endif %}</td>
+              <td>{{ auction.bid_count }}</td>
+              <td>
+                <div>{{ auction.start_at|jalali_datetime }}</div>
+                <div class="help-text">تا {{ auction.end_at|jalali_datetime }}</div>
+              </td>
+              <td><span class="badge {{ state.badge_class }}">{{ state.label }}</span></td>
+              <td>
+                <a href="{% url 'auctions:auction_bids' auction.pk %}" class="btn btn-secondary btn-sm">پیشنهادها و نتیجه</a>
+              </td>
+            </tr>
+          {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted" style="margin: 0;">شما هنوز کالای مزایده‌ای ثبت نکرده‌اید.</p>
+  {% endif %}
+</div>
+{% endblock %}

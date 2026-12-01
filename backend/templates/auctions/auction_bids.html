@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load jalali_tags %}
+{% block title %}پیشنهادهای مزایده | {{ product.title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>پیشنهادها و نتیجه مزایده: {{ product.title }}</h1>
+  <a href="{% url 'catalog:product_detail' product.pk %}" class="btn btn-secondary">بازگشت به صفحه کالا</a>
+</div>
+
+<div class="card">
+  <div class="meta-row" style="margin-bottom: 10px;">
+    <span>فروشنده: <strong>{{ product.seller.username }}</strong></span>
+    <span>قیمت پایه: <strong>{{ product.price|toman }}</strong></span>
+    <span class="badge {{ state.badge_class }}">{{ state.label }}</span>
+  </div>
+  <div class="help-text">
+    شروع (شمسی): {{ auction.start_at|jalali_datetime }} | پایان (شمسی): {{ auction.end_at|jalali_datetime }}
+  </div>
+
+  {% if state.code == "FINISHED_WITH_WINNER" and order %}
+    <div class="alert alert-success" style="margin-top: 12px;">
+      نتیجه قطعی: برنده مشخص شد — مبلغ نهایی: <strong>{{ order.amount|toman }}</strong>
+      {% if can_view_order %}
+        | برنده: <strong>{{ order.buyer.username }}</strong>
+        — <a href="{% url 'orders:order_detail' order.pk %}">مشاهده سفارش #{{ order.pk }}</a>
+      {% endif %}
+    </div>
+  {% elif state.code == "FINISHED_NO_WINNER" %}
+    <div class="alert alert-warning" style="margin-top: 12px;">
+      مزایده بدون برنده به پایان رسیده است و سفارشی ثبت نشده است.
+    </div>
+  {% elif state.code == "ENDED_PENDING" %}
+    <div class="alert alert-info" style="margin-top: 12px;">
+      مهلت مزایده پایان یافته و در انتظار نهایی‌سازی سرور است.
+    </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2 style="margin-top: 0; font-size: 1.1rem;">فهرست پیشنهادهای ثبت‌شده</h2>
+  {% if bids_rows %}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>پیشنهاددهنده</th>
+          <th>مبلغ پیشنهادی</th>
+          <th>زمان ثبت (شمسی)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in bids_rows %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>
+              {{ row.bidder_label }}
+              {% if row.is_own_bid %}<span class="badge badge-direct">شما</span>{% endif %}
+            </td>
+            <td class="price">{{ row.bid.amount|toman }}</td>
+            <td>{{ row.bid.created_at|jalali_datetime }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted" style="margin: 0;">هنوز هیچ پیشنهادی برای این مزایده ثبت نشده است.</p>
+  {% endif %}
+</div>
+{% endblock %}
