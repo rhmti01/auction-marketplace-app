@@ -1,10 +1,12 @@
 from datetime import date, timedelta
 from decimal import Decimal
 from io import StringIO
+import shutil
+import tempfile
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -271,24 +273,29 @@ class CatalogOrdersAuctionsDemoTests(TestCase):
         self.assertFalse(Order.objects.filter(product=empty_prod).exists())
 
     def test_seed_demo_data_command_is_idempotent(self):
-        out = StringIO()
-        call_command("seed_demo_data", stdout=out)
-        first_counts = (
-            User.objects.count(),
-            Category.objects.count(),
-            Product.objects.count(),
-            Auction.objects.count(),
-            Bid.objects.count(),
-            Order.objects.count(),
-        )
-        call_command("seed_demo_data", stdout=out)
-        second_counts = (
-            User.objects.count(),
-            Category.objects.count(),
-            Product.objects.count(),
-            Auction.objects.count(),
-            Bid.objects.count(),
-            Order.objects.count(),
-        )
-        self.assertEqual(first_counts, second_counts)
-        self.assertGreaterEqual(Product.objects.count(), 9)
+        media_root = tempfile.mkdtemp(prefix="demo-phase2-seed-")
+        try:
+            with override_settings(MEDIA_ROOT=media_root):
+                out = StringIO()
+                call_command("seed_demo_data", stdout=out)
+                first_counts = (
+                    User.objects.count(),
+                    Category.objects.count(),
+                    Product.objects.count(),
+                    Auction.objects.count(),
+                    Bid.objects.count(),
+                    Order.objects.count(),
+                )
+                call_command("seed_demo_data", stdout=out)
+                second_counts = (
+                    User.objects.count(),
+                    Category.objects.count(),
+                    Product.objects.count(),
+                    Auction.objects.count(),
+                    Bid.objects.count(),
+                    Order.objects.count(),
+                )
+                self.assertEqual(first_counts, second_counts)
+                self.assertGreaterEqual(Product.objects.count(), 9)
+        finally:
+            shutil.rmtree(media_root, ignore_errors=True)

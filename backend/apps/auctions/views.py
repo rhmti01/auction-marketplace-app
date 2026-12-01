@@ -10,7 +10,6 @@ from .models import Auction
 from .services import (
     AuctionDomainError,
     finalize_auction,
-    finalize_if_due,
     get_auction_state,
     get_highest_bid,
     place_bid,
@@ -90,16 +89,9 @@ def auction_bids_view(request, auction_id):
         Auction.objects.select_related("product", "product__seller", "product__order", "product__order__buyer"),
         pk=auction_id,
     )
-    if (
-        auction.finalized_at is None
-        and get_auction_state(auction).code == "ENDED_PENDING"
-    ):
-        # Result pages finalize due auctions on read, mirroring the product
-        # detail page.  No cron or forgotten operator step is required.
-        finalize_if_due(auction)
-        auction = Auction.objects.select_related(
-            "product", "product__seller", "product__order", "product__order__buyer"
-        ).get(pk=auction_id)
+    # Result pages are read-only: a GET must not create the winning order or
+    # change ``finalized_at``.  Settlement happens only through the explicit
+    # POST endpoint, the admin action, or the scheduled command.
     state = get_auction_state(auction)
     highest_bid = get_highest_bid(auction)
     is_seller = request.user.is_authenticated and request.user.id == auction.product.seller_id

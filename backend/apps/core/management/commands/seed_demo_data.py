@@ -7,7 +7,7 @@ from pathlib import Path
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 
@@ -17,7 +17,7 @@ from apps.catalog.models import Category, Product
 from apps.orders.models import Order
 from apps.orders.services import create_direct_purchase_order
 
-MANIFEST_VERSION = 1
+MANIFEST_VERSION = 2
 DEFAULT_DEMO_PASSWORD = "DemoPassword123!"
 
 
@@ -52,9 +52,23 @@ class Command(BaseCommand):
     def _manifest_path(self) -> Path:
         return Path(settings.MEDIA_ROOT) / "demo" / "seed_manifest.json"
 
+    def _database_identity(self) -> dict:
+        """Identify the database this manifest belongs to.
+
+        MEDIA_ROOT is shared by every database that uses this checkout.  Without
+        this identity a manifest from a test/demo database could be reused to
+        reset another database whose rows merely happen to have the same PKs
+        and values.
+        """
+        return {
+            "vendor": connection.vendor,
+            "name": str(connection.settings_dict.get("NAME", "")),
+        }
+
     def _empty_manifest(self) -> dict:
         return {
             "version": MANIFEST_VERSION,
+            "database": self._database_identity(),
             "created_at": timezone.now().isoformat(),
             "last_updated": None,
             "users": [],
@@ -75,10 +89,24 @@ class Command(BaseCommand):
             raise CommandError(
                 f"فایل manifest داده‌های دمو قابل خواندن نیست: {path}"
             ) from exc
+        if not isinstance(data, dict):
+            raise CommandError(
+                f"ساختار manifest داده‌های دمو معتبر نیست: {path}"
+            )
         if data.get("version") != MANIFEST_VERSION:
             raise CommandError(
                 "نسخه manifest داده‌های دمو پشتیبانی نمی‌شود؛ برای جلوگیری از حذف "
-                "داده نامرتبط، عملیات متوقف شد."
+                f"داده نامرتبط، عملیات متوقف شد. فایل تولیدشده را بررسی کنید: {path}"
+            )
+        manifest_database = data.get("database")
+        if manifest_database != self._database_identity():
+            raise CommandError(
+                "manifest داده‌های دمو به یک دیتابیس دیگر تعلق دارد؛ برای جلوگیری از "
+                "حذف ناامن داده، عملیات متوقف شد. "
+                f"دیتابیس manifest: {manifest_database!r} — دیتابیس فعلی: "
+                f"{self._database_identity()!r}. "
+                "این فایل تولیدشده و git-ignored است؛ اگر دیتابیس فعلی مستقل و "
+                "مخصوص دمو است، ابتدا این فایل را به مسیر دیگری منتقل کنید."
             )
         for key in ("users", "categories", "products", "auctions", "bids", "orders"):
             data.setdefault(key, [])
@@ -285,6 +313,12 @@ class Command(BaseCommand):
         User = get_user_model()
         user = User.objects.filter(username=username).first()
         if user is not None:
+            if (user.email or "").lower() != email.lower():
+                raise CommandError(
+                    f"حساب «{username}» از قبل با ایمیل دیگری وجود دارد. "
+                    "برای جلوگیری از اتصال داده‌های دمو به یک حساب واقعی، عملیات متوقف شد. "
+                    "دیتابیس مستقل دمو یا نام کاربری دموی دیگری استفاده کنید."
+                )
             return user
         user = User.objects.create_user(
             username=username,
@@ -300,6 +334,13 @@ class Command(BaseCommand):
     def _get_or_create_product(self, *, manifest: dict, seller, title: str, **defaults):
         product = Product.objects.filter(seller=seller, title=title).first()
         if product is not None:
+            expected_sale_type = defaults.get("sale_type")
+            if expected_sale_type is not None and product.sale_type != expected_sale_type:
+                raise CommandError(
+                    f"کالای «{title}» از قبل با نوع فروش دیگری وجود دارد. "
+                    "برای جلوگیری از یک سناریوی دمو ناسازگار، عملیات متوقف شد. "
+                    "دیتابیس مستقل دمو یا عنوان/داده دموی دیگری استفاده کنید."
+                )
             return product, False
         product = Product(seller=seller, title=title, **defaults)
         product.full_clean()
@@ -347,6 +388,12 @@ class Command(BaseCommand):
             category, created = Category.objects.get_or_create(
                 slug=slug, defaults={"name": name}
             )
+            if not created and category.name != name:
+                raise CommandError(
+                    f"دسته‌بندی با slug «{slug}» از قبل با نام دیگری وجود دارد. "
+                    "برای جلوگیری از اتصال کالاهای دمو به یک دسته واقعی، عملیات متوقف شد. "
+                    "دیتابیس مستقل دمو یا دسته‌بندی دموی دیگری استفاده کنید."
+                )
             if created:
                 self._track_category(manifest, category)
             categories[slug] = category

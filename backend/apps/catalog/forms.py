@@ -79,16 +79,21 @@ class ProductForm(forms.ModelForm):
 
         The visible format only contains minutes.  If the seller only edits another
         field, re-parsing that display value would silently truncate seconds and
-        microseconds.  Preserving the stored datetime in that case avoids both the
-        unwanted mutation and the false "time changed after a bid" validation error.
+        microseconds.  We compare the submitted wall-clock minute with the stored
+        instant's displayed minute instead of comparing raw strings, so harmless
+        formatting variants (Persian digits, ``-`` separators, extra spaces) also
+        keep the exact stored instant.
         """
-        if stored_value is not None and initial_raw is not None and raw_value == initial_raw:
-            return stored_value
         try:
-            return parse_jalali_datetime(raw_value)
+            parsed = parse_jalali_datetime(raw_value)
         except ValueError as exc:
             self.add_error(field_name, str(exc))
             return None
+
+        if stored_value is not None and initial_raw is not None:
+            if format_jalali_datetime(parsed) == initial_raw:
+                return stored_value
+        return parsed
 
     def clean(self):
         cleaned_data = super().clean()

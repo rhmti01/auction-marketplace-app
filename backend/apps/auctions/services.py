@@ -176,23 +176,6 @@ def finalize_auction(*, auction_id: int) -> tuple[Auction, Order | None]:
         return auction, order
 
 
-def finalize_if_due(auction: Auction) -> tuple[Auction, Order | None]:
-    """Finalize a due auction on read, without requiring an operator step.
-
-    Safe to call on every page view: ``finalize_auction`` is idempotent and
-    serialized with the same Product -> Auction lock order as bids/edit.
-    """
-    if auction.finalized_at is not None:
-        return auction, Order.objects.filter(product_id=auction.product_id).first()
-    if get_auction_state(auction).code != "ENDED_PENDING":
-        return auction, Order.objects.filter(product_id=auction.product_id).first()
-    try:
-        return finalize_auction(auction_id=auction.pk)
-    except AuctionDomainError:
-        auction.refresh_from_db(fields=["finalized_at"])
-        return auction, Order.objects.filter(product_id=auction.product_id).first()
-
-
 def finalize_due_auctions() -> list[tuple[Auction, Order | None]]:
     """Find and finalize all due, unfinalized auctions."""
     now = timezone.now()

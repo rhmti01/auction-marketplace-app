@@ -8,7 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.auctions.forms import BidForm
 from apps.auctions.models import Auction
-from apps.auctions.services import finalize_if_due, get_auction_state, get_highest_bid
+from apps.auctions.services import get_auction_state, get_highest_bid
 
 from .forms import ProductForm, ProductSearchForm
 from .models import Product
@@ -65,20 +65,11 @@ def product_detail_view(request, pk):
         pk=pk,
     )
     auction = getattr(product, "auction", None)
-    if (
-        auction is not None
-        and auction.finalized_at is None
-        and get_auction_state(auction).code == "ENDED_PENDING"
-    ):
-        # Finalize due auctions on read so the result and winner order appear
-        # without an operator remembering to run a command.  The service is
-        # idempotent and uses the same locks as bidding/editing.
-        finalize_if_due(auction)
-        product = Product.objects.select_related(
-            "category", "seller", "auction", "order"
-        ).get(pk=pk)
-        auction = getattr(product, "auction", None)
 
+    # GET requests must never settle an auction, create an order, or mutate
+    # state (docs/phase2/16-agent-execution-rules.md).  Finalization is an
+    # explicit POST action (seller/staff), an admin action, or the scheduled
+    # ``finalize_due_auctions`` management command.
     auction_state = None
     highest_bid = None
     bid_count = 0

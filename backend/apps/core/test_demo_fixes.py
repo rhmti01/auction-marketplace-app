@@ -32,7 +32,7 @@ from apps.auctions.services import (
 from apps.catalog.models import Category, Product
 from apps.core.jalali import format_jalali_datetime
 from apps.orders.models import Order
-from apps.orders.services import create_direct_purchase_order
+from apps.orders.services import OrderDomainError, create_direct_purchase_order
 
 User = get_user_model()
 
@@ -209,6 +209,32 @@ class AuctionEditTimePrecisionTests(DemoFlowTestBase):
         product.refresh_from_db()
         auction.refresh_from_db()
         self.assertEqual(product.title, "عنوان ویرایش‌شده بدون تغییر زمان")
+        self.assertEqual(auction.start_at, original_start)
+        self.assertEqual(auction.end_at, original_end)
+        self.assertEqual(auction.start_at.microsecond, original_start.microsecond)
+        self.assertEqual(auction.end_at.microsecond, original_end.microsecond)
+
+    def test_alternate_formatting_of_unchanged_time_preserves_stored_instant(self):
+        product, auction, _ = self._auction_product(with_bid=True)
+        original_start = auction.start_at
+        original_end = auction.end_at
+        persian_digits = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+        start_alt = format_jalali_datetime(original_start).replace("/", "-").translate(persian_digits)
+        end_alt = format_jalali_datetime(original_end).replace("/", "-").translate(persian_digits)
+
+        self.client.force_login(self.seller)
+        response = self.client.post(
+            reverse("catalog:product_edit", args=[product.pk]),
+            self._product_form_data(
+                product,
+                title="ویرایش با قالب تاریخ متفاوت",
+                start_at_jalali=start_alt,
+                end_at_jalali=end_alt,
+            ),
+        )
+        self.assertRedirects(response, reverse("catalog:product_detail", args=[product.pk]))
+
+        auction.refresh_from_db()
         self.assertEqual(auction.start_at, original_start)
         self.assertEqual(auction.end_at, original_end)
         self.assertEqual(auction.start_at.microsecond, original_start.microsecond)
@@ -421,6 +447,72 @@ class AdminAuctionGuardTests(DemoFlowTestBase):
         self.assertTrue(hasattr(product, "auction"))
 
 
+class AccessControlAndBidRuleTests(DemoFlowTestBase):
+    def test_guest_is_redirected_from_protected_pages(self):
+        protected_urls = [
+            reverse("accounts:profile"),
+            reverse("catalog:product_create"),
+            reverse("catalog:my_products"),
+            reverse("auctions:my_auctions"),
+            reverse("orders:my_purchases"),
+            reverse("orders:my_sales"),
+        ]
+        for url in protected_urls:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 302)
+                self.assertTrue(response.url.startswith(reverse("accounts:login")))
+
+    def test_bid_before_start_and_below_base_are_rejected(self):
+        now = timezone.now()
+        product = Product.objects.create(
+            seller=self.seller,
+            category=self.category,
+            title="کالای قواعد پیشنهاد",
+            description="x",
+            price=Decimal("1000.00"),
+            sale_type=Product.SaleType.AUCTION,
+        )
+        auction = Auction.objects.create(
+            product=product,
+            start_at=now + timedelta(hours=1),
+            end_at=now + timedelta(hours=2),
+        )
+        with self.assertRaises(AuctionDomainError):
+            place_bid(auction_id=auction.pk, bidder=self.buyer, amount=Decimal("1000.00"))
+
+        Auction.objects.filter(pk=auction.pk).update(
+            start_at=now - timedelta(hours=1), end_at=now + timedelta(hours=1)
+        )
+        with self.assertRaises(AuctionDomainError):
+            place_bid(auction_id=auction.pk, bidder=self.buyer, amount=Decimal("999.99"))
+
+        self.assertEqual(auction.bids.count(), 0)
+
+    def test_bid_after_finalization_is_rejected(self):
+        now = timezone.now()
+        product = Product.objects.create(
+            seller=self.seller,
+            category=self.category,
+            title="کالای نهایی‌شده",
+            description="x",
+            price=Decimal("1000.00"),
+            sale_type=Product.SaleType.AUCTION,
+        )
+        auction = Auction.objects.create(
+            product=product,
+            start_at=now - timedelta(days=1),
+            end_at=now + timedelta(hours=1),
+        )
+        place_bid(auction_id=auction.pk, bidder=self.buyer, amount=Decimal("1000.00"))
+        Auction.objects.filter(pk=auction.pk).update(end_at=now - timedelta(minutes=1))
+        finalize_auction(auction_id=auction.pk)
+
+        with self.assertRaises(AuctionDomainError):
+            place_bid(auction_id=auction.pk, bidder=self.other, amount=Decimal("1500.00"))
+        self.assertEqual(auction.bids.count(), 1)
+
+
 class FinalizationFlowTests(DemoFlowTestBase):
     def _auction_with_bid(self, *, end_offset_minutes=-1, with_bid=True):
         now = timezone.now()
@@ -476,35 +568,34 @@ class FinalizationFlowTests(DemoFlowTestBase):
         self.assertContains(detail, "برنده مشخص شد")
         self.assertContains(detail, "fix_buyer")
 
-    def test_opening_result_page_auto_finalizes_due_auction(self):
+    def test_opening_result_page_does_not_finalize_due_auction(self):
         product, auction = self._auction_with_bid()
-        # Anonymous visitor opens the product detail page after the deadline.
+        # Anonymous GETs are read-only: no order and no finalized_at mutation.
         detail = self.client.get(reverse("catalog:product_detail", args=[product.pk]))
-        self.assertContains(detail, "برنده مشخص شد")
-
+        self.assertContains(detail, "هنوز نهایی نشده است")
         auction.refresh_from_db()
-        self.assertIsNotNone(auction.finalized_at)
-        self.assertEqual(Order.objects.filter(product=product).count(), 1)
-
-        # The winner name is only shown to the seller or the buyer.
-        self.client.force_login(self.buyer)
-        buyer_detail = self.client.get(
-            reverse("catalog:product_detail", args=[product.pk])
-        )
-        self.assertContains(buyer_detail, "fix_buyer")
-
-        # A second visit must not create a duplicate order.
-        self.client.get(reverse("catalog:product_detail", args=[product.pk]))
-        self.client.get(reverse("auctions:auction_bids", args=[auction.pk]))
-        self.assertEqual(Order.objects.filter(product=product).count(), 1)
-
-    def test_opening_result_page_without_bids_finalizes_without_order(self):
-        product, auction = self._auction_with_bid(with_bid=False)
-        detail = self.client.get(reverse("catalog:product_detail", args=[product.pk]))
-        self.assertContains(detail, "بدون برنده")
-        auction.refresh_from_db()
-        self.assertIsNotNone(auction.finalized_at)
+        self.assertIsNone(auction.finalized_at)
         self.assertFalse(Order.objects.filter(product=product).exists())
+
+        bids_page = self.client.get(reverse("auctions:auction_bids", args=[auction.pk]))
+        self.assertContains(bids_page, "هنوز نهایی نشده است")
+        auction.refresh_from_db()
+        self.assertIsNone(auction.finalized_at)
+        self.assertFalse(Order.objects.filter(product=product).exists())
+
+    def test_opening_result_page_without_bids_does_not_finalize(self):
+        product, auction = self._auction_with_bid(with_bid=False)
+        self.client.get(reverse("catalog:product_detail", args=[product.pk]))
+        auction.refresh_from_db()
+        self.assertIsNone(auction.finalized_at)
+        self.assertFalse(Order.objects.filter(product=product).exists())
+
+    def test_scheduled_command_finalizes_due_auctions(self):
+        product, auction = self._auction_with_bid()
+        call_command("finalize_due_auctions", stdout=StringIO())
+        auction.refresh_from_db()
+        self.assertIsNotNone(auction.finalized_at)
+        self.assertEqual(Order.objects.filter(product=product).count(), 1)
 
     def test_non_seller_non_staff_cannot_finalize(self):
         product, auction = self._auction_with_bid()
@@ -653,6 +744,61 @@ class AuctionConcurrencyTests(TransactionTestCase):
         self.assertEqual(Bid.objects.filter(auction=self.auction).count(), 1)
 
 
+@unittest.skipUnless(connection.vendor == "postgresql", "PostgreSQL-specific concurrency test")
+class DirectPurchaseConcurrencyTests(TransactionTestCase):
+    reset_sequences = True
+
+    def setUp(self):
+        self.seller = User.objects.create_user(
+            username="purchase_seller", email="purchase_seller@example.com"
+        )
+        self.buyer1 = User.objects.create_user(
+            username="purchase_buyer1", email="purchase_buyer1@example.com"
+        )
+        self.buyer2 = User.objects.create_user(
+            username="purchase_buyer2", email="purchase_buyer2@example.com"
+        )
+        self.product = Product.objects.create(
+            seller=self.seller,
+            title="کالای خرید هم‌زمان",
+            description="x",
+            price=Decimal("2500.00"),
+            sale_type=Product.SaleType.DIRECT,
+        )
+
+    def test_concurrent_direct_purchase_creates_exactly_one_order(self):
+        barrier = threading.Barrier(2)
+        successes = []
+        errors = []
+
+        def worker(buyer):
+            try:
+                barrier.wait(timeout=10)
+                order = create_direct_purchase_order(
+                    product_id=self.product.pk, buyer=buyer
+                )
+                successes.append(order.pk)
+            except OrderDomainError as exc:
+                errors.append(exc)
+            finally:
+                connections.close_all()
+
+        threads = [
+            threading.Thread(target=worker, args=(self.buyer1,)),
+            threading.Thread(target=worker, args=(self.buyer2,)),
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=20)
+
+        self.assertEqual(len(successes), 1)
+        self.assertEqual(len(errors), 1)
+        self.assertEqual(Order.objects.filter(product=self.product).count(), 1)
+        self.product.refresh_from_db()
+        self.assertFalse(self.product.is_available)
+
+
 class SeedDemoDataSafetyTests(TestCase):
     def setUp(self):
         self.media_root = tempfile.mkdtemp(prefix="demo-seed-test-")
@@ -687,7 +833,8 @@ class SeedDemoDataSafetyTests(TestCase):
         self.assertEqual(first_ids, set(Product.objects.values_list("pk", flat=True)))
 
         manifest = json.loads(open(self._manifest_path(), encoding="utf-8").read())
-        self.assertEqual(manifest["version"], 1)
+        self.assertEqual(manifest["version"], 2)
+        self.assertEqual(manifest["database"]["name"], connection.settings_dict["NAME"])
         self.assertEqual(len(manifest["products"]), 9)
 
     def test_reset_recreates_only_demo_data_and_preserves_unrelated_rows(self):
@@ -765,6 +912,90 @@ class SeedDemoDataSafetyTests(TestCase):
 
         self.assertTrue(Product.objects.filter(pk=product.pk).exists())
         self.assertTrue(Auction.objects.filter(pk=extra_auction.pk).exists())
+
+    def test_reset_refuses_manifest_from_another_database(self):
+        call_command("seed_demo_data", stdout=StringIO())
+        counts_before = self._counts()
+        manifest = json.loads(open(self._manifest_path(), encoding="utf-8").read())
+        manifest["database"] = {
+            "vendor": manifest["database"]["vendor"],
+            "name": "another_isolated_database",
+        }
+        with open(self._manifest_path(), "w", encoding="utf-8") as handle:
+            json.dump(manifest, handle, ensure_ascii=False)
+
+        with self.assertRaises(CommandError):
+            call_command("seed_demo_data", "--reset-demo", stdout=StringIO())
+
+        self.assertEqual(counts_before, self._counts())
+        self.assertTrue(
+            Product.objects.filter(title="لپ‌تاپ مهندسی کارکرده تمیز").exists()
+        )
+
+    def test_normal_run_refuses_manifest_from_another_database(self):
+        call_command("seed_demo_data", stdout=StringIO())
+        counts_before = self._counts()
+        manifest = json.loads(open(self._manifest_path(), encoding="utf-8").read())
+        manifest["database"]["name"] = "another_isolated_database"
+        with open(self._manifest_path(), "w", encoding="utf-8") as handle:
+            json.dump(manifest, handle, ensure_ascii=False)
+
+        with self.assertRaises(CommandError):
+            call_command("seed_demo_data", stdout=StringIO())
+
+        self.assertEqual(counts_before, self._counts())
+
+    def test_corrupt_manifest_is_refused_for_seed_and_reset(self):
+        os.makedirs(os.path.dirname(self._manifest_path()), exist_ok=True)
+        with open(self._manifest_path(), "w", encoding="utf-8") as handle:
+            handle.write("{not valid json")
+
+        with self.assertRaises(CommandError):
+            call_command("seed_demo_data", stdout=StringIO())
+        with self.assertRaises(CommandError):
+            call_command("seed_demo_data", "--reset-demo", stdout=StringIO())
+
+        self.assertFalse(Product.objects.exists())
+
+    def test_seed_refuses_existing_demo_username_with_another_email(self):
+        User.objects.create_user(
+            username="seller_ali",
+            email="real-person@example.com",
+            password="StrongDemoPass123!",
+        )
+
+        with self.assertRaises(CommandError):
+            call_command("seed_demo_data", stdout=StringIO())
+
+        self.assertFalse(Product.objects.exists())
+
+    def test_seed_refuses_existing_demo_category_with_another_name(self):
+        Category.objects.create(slug="electronics", name="دسته واقعی و نامرتبط")
+
+        with self.assertRaises(CommandError):
+            call_command("seed_demo_data", stdout=StringIO())
+
+        self.assertFalse(Product.objects.exists())
+        self.assertEqual(Category.objects.get(slug="electronics").name, "دسته واقعی و نامرتبط")
+
+    def test_seed_refuses_existing_demo_title_with_another_sale_type(self):
+        seller = User.objects.create_user(
+            username="seller_ali",
+            email="ali@demo.local",
+            password="StrongDemoPass123!",
+        )
+        Product.objects.create(
+            seller=seller,
+            title="لپ‌تاپ مهندسی کارکرده تمیز",
+            description="نوع متفاوت",
+            price=Decimal("24500000.00"),
+            sale_type=Product.SaleType.AUCTION,
+        )
+
+        with self.assertRaises(CommandError):
+            call_command("seed_demo_data", stdout=StringIO())
+
+        self.assertEqual(Product.objects.count(), 1)
 
     def test_normal_rerun_does_not_refresh_ended_auction(self):
         call_command("seed_demo_data", stdout=StringIO())
