@@ -212,7 +212,7 @@ def main() -> int:
 
     compiled_leaks = [(pat, re.compile(pat, re.IGNORECASE)) for pat in BASE_LEAKAGE_PATTERNS]
     for fpath in sorted((agents_dir / "base").rglob("*")):
-        if not fpath.is_file():
+        if not fpath.is_file() or "__pycache__" in fpath.parts or fpath.suffix == ".pyc":
             continue
         text = fpath.read_text(encoding="utf-8")
         if fpath.parent.name in {"roles", "workflow-specs"}:
