@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load jalali_tags %}
+{% block title %}خریدهای من | بازارچه فروش و مزایده{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>سفارش‌های خرید من</h1>
+</div>
+
+<div class="card">
+  {% if orders %}
+    <table>
+      <thead>
+        <tr>
+          <th>شماره سفارش</th>
+          <th>کالا</th>
+          <th>فروشنده</th>
+          <th>نوع سفارش</th>
+          <th>مبلغ</th>
+          <th>وضعیت</th>
+          <th>تاریخ ثبت (شمسی)</th>
+          <th>جزئیات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr>
+            <td>#{{ order.pk }}</td>
+            <td><a href="{% url 'catalog:product_detail' order.product.pk %}">{{ order.product.title }}</a></td>
+            <td>{{ order.product.seller.username }}</td>
+            <td>{{ order.get_order_type_display }}</td>
+            <td>{{ order.amount|toman }}</td>
+            <td><span class="badge badge-success">{{ order.get_status_display }}</span></td>
+            <td>{{ order.created_at|jalali_datetime }}</td>
+            <td><a href="{% url 'orders:order_detail' order.pk %}" class="btn btn-secondary btn-sm">مشاهده</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted" style="margin: 0;">هنوز سفارشی ثبت نکرده‌اید.</p>
+  {% endif %}
+</div>
+{% endblock %}

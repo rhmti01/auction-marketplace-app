@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load jalali_tags %}
+{% block title %}سفارش #{{ order.pk }} | جزئیات سفارش{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>جزئیات سفارش #{{ order.pk }}</h1>
+  <a href="{% url 'catalog:product_detail' order.product.pk %}" class="btn btn-secondary">مشاهده کالا</a>
+</div>
+
+<div class="card">
+  <table>
+    <tbody>
+      <tr>
+        <th>شماره سفارش</th>
+        <td>#{{ order.pk }}</td>
+      </tr>
+      <tr>
+        <th>کالا</th>
+        <td>{{ order.product.title }}</td>
+      </tr>
+      <tr>
+        <th>نوع سفارش</th>
+        <td>{{ order.get_order_type_display }}</td>
+      </tr>
+      <tr>
+        <th>وضعیت ثبت</th>
+        <td><span class="badge badge-success">{{ order.get_status_display }}</span> (بدون پرداخت آنلاین / تحویل)</td>
+      </tr>
+      <tr>
+        <th>فروشنده</th>
+        <td>{{ order.product.seller.username }}</td>
+      </tr>
+      <tr>
+        <th>خریدار</th>
+        <td>{{ order.buyer.username }}</td>
+      </tr>
+      <tr>
+        <th>مبلغ نهایی</th>
+        <td class="price">{{ order.amount|toman }}</td>
+      </tr>
+      {% if order.winning_bid %}
+        <tr>
+          <th>پیشنهاد برنده</th>
+          <td>#{{ order.winning_bid.pk }} — ثبت‌شده در {{ order.winning_bid.created_at|jalali_datetime }}</td>
+        </tr>
+      {% endif %}
+      <tr>
+        <th>زمان ثبت سفارش (شمسی)</th>
+        <td>{{ order.created_at|jalali_datetime }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
