@@ -2,9 +2,9 @@
 {% block title %}ثبت‌نام | بازارچه فروش و مزایده{% endblock %}
 
 {% block content %}
-<div class="card" style="max-width: 560px; margin: 0 auto;">
+<div class="card auth-card">
   <div class="page-header">
-    <h1>ثبت‌نام کاربر جدید</h1>
+    <div><span class="page-eyebrow">به بازارچه خوش آمدی</span><h1>ساخت حساب کاربری</h1><p class="page-description">با ساخت حساب، خرید کن یا کالای خودت را برای فروش ثبت کن.</p></div>
   </div>
   <form method="post" class="form-grid" novalidate>
     {% csrf_token %}

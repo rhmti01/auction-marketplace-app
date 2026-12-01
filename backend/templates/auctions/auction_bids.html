@@ -4,7 +4,7 @@
 
 {% block content %}
 <div class="page-header">
-  <h1>پیشنهادها و نتیجه مزایده: {{ product.title }}</h1>
+  <div><span class="page-eyebrow">جزئیات مزایده</span><h1>پیشنهادها و نتیجه: {{ product.title }}</h1><p class="page-description">وضعیت مزایده و پیشنهادهای ثبت‌شده را بررسی کن.</p></div>
   <a href="{% url 'catalog:product_detail' product.pk %}" class="btn btn-secondary">بازگشت به صفحه کالا</a>
 </div>
 
@@ -48,7 +48,7 @@
 <div class="card">
   <h2 style="margin-top: 0; font-size: 1.1rem;">فهرست پیشنهادهای ثبت‌شده</h2>
   {% if bids_rows %}
-    <table>
+    <table class="data-table">
       <thead>
         <tr>
           <th>#</th>

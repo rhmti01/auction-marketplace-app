@@ -2,9 +2,9 @@
 {% block title %}{% if is_edit %}ویرایش کالا{% else %}ثبت کالای جدید{% endif %} | بازارچه فروش و مزایده{% endblock %}
 
 {% block content %}
-<div class="card" style="max-width: 680px; margin: 0 auto;">
+<div class="card editor-card">
   <div class="page-header">
-    <h1>{% if is_edit %}ویرایش کالا: {{ product.title }}{% else %}ثبت کالای جدید{% endif %}</h1>
+    <div><span class="page-eyebrow">فضای فروشنده</span><h1>{% if is_edit %}ویرایش کالا: {{ product.title }}{% else %}ثبت کالای جدید{% endif %}</h1><p class="page-description">اطلاعات کالا را با دقت وارد کن تا خریداران راحت‌تر آن را پیدا کنند.</p></div>
     <a href="{% url 'catalog:my_products' %}" class="btn btn-secondary btn-sm">کالاهای من</a>
   </div>
 

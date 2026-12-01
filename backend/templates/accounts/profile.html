@@ -3,36 +3,17 @@
 {% block title %}پروفایل من | بازارچه فروش و مزایده{% endblock %}
 
 {% block content %}
-<div class="card">
-  <div class="page-header">
-    <h1>اطلاعات حساب کاربری</h1>
-  </div>
-  <table>
-    <tbody>
-      <tr>
-        <th>نام کاربری</th>
-        <td>{{ account_user.username }}</td>
-      </tr>
-      <tr>
-        <th>ایمیل</th>
-        <td class="ltr">{{ account_user.email }}</td>
-      </tr>
-      <tr>
-        <th>نام و نام خانوادگی</th>
-        <td>{{ account_user.get_full_name|default:"—" }}</td>
-      </tr>
-      <tr>
-        <th>شماره تماس</th>
-        <td class="ltr">{{ account_user.phone_number|default:"—" }}</td>
-      </tr>
-      <tr>
-        <th>تاریخ عضویت (شمسی)</th>
-        <td>{{ account_user.date_joined|jalali_datetime }}</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px;">
+<div class="page-header"><div><span class="page-eyebrow">حساب کاربری</span><h1>پروفایل من</h1><p class="page-description">اطلاعات حساب و دسترسی‌های خودت را اینجا ببین.</p></div></div>
+<div class="card profile-card">
+  <div class="profile-intro"><span class="profile-avatar" aria-hidden="true">{{ account_user.username|first }}</span><div><h2>{{ account_user.get_full_name|default:account_user.username }}</h2><span class="muted">عضو بازارچه</span></div></div>
+  <dl class="profile-details">
+    <div><dt>نام کاربری</dt><dd>{{ account_user.username }}</dd></div>
+    <div><dt>ایمیل</dt><dd><span class="ltr">{{ account_user.email }}</span></dd></div>
+    <div><dt>نام و نام خانوادگی</dt><dd>{{ account_user.get_full_name|default:"—" }}</dd></div>
+    <div><dt>شماره تماس</dt><dd><span class="ltr">{{ account_user.phone_number|default:"—" }}</span></dd></div>
+    <div><dt>تاریخ عضویت (شمسی)</dt><dd>{{ account_user.date_joined|jalali_datetime }}</dd></div>
+  </dl>
+  <div class="profile-links">
     <a href="{% url 'catalog:my_products' %}" class="btn btn-secondary">کالاهای من</a>
     <a href="{% url 'auctions:my_auctions' %}" class="btn btn-secondary">مزایده‌های من</a>
     <a href="{% url 'orders:my_purchases' %}" class="btn btn-secondary">خریدهای من</a>

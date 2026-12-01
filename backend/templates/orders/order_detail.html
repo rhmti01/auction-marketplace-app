@@ -4,7 +4,7 @@
 
 {% block content %}
 <div class="page-header">
-  <h1>جزئیات سفارش #{{ order.pk }}</h1>
+  <div><span class="page-eyebrow">سفارش‌ها</span><h1>جزئیات سفارش #{{ order.pk }}</h1><p class="page-description">اطلاعات ثبت‌شده سفارش را در این بخش ببین.</p></div>
   <a href="{% url 'catalog:product_detail' order.product.pk %}" class="btn btn-secondary">مشاهده کالا</a>
 </div>
 

@@ -4,8 +4,8 @@
 
 {% block content %}
 <div class="page-header">
-  <h1>{{ product.title }}</h1>
-  <div style="display: flex; gap: 8px;">
+  <div><span class="page-eyebrow">جزئیات کالا</span><h1>{{ product.title }}</h1><p class="page-description">اطلاعات و شرایط عرضه را پیش از انتخاب بررسی کن.</p></div>
+  <div class="header-actions">
     <a href="{% url 'catalog:product_list' %}" class="btn btn-secondary">بازگشت به فهرست</a>
     {% if is_owner %}
       <a href="{% url 'catalog:product_edit' product.pk %}" class="btn btn-secondary">ویرایش کالا</a>
@@ -18,7 +18,7 @@
     {% if product.image %}
       <img src="{{ product.image.url }}" alt="{{ product.title }}" class="detail-image">
     {% else %}
-      <div class="product-thumb" style="height: 260px; border-radius: 8px;">بدون تصویر</div>
+      <div class="product-thumb detail-placeholder">بدون تصویر</div>
     {% endif %}
   </div>
 
@@ -34,9 +34,10 @@
       <span>تاریخ ثبت (شمسی): {{ product.created_at|jalali_datetime }}</span>
     </div>
 
-    <p>{{ product.description|linebreaksbr }}</p>
+    <h2 class="detail-heading">درباره این کالا</h2>
+    <p class="detail-description">{{ product.description|linebreaksbr }}</p>
 
-    <div class="card" style="background: var(--bg);">
+    <div class="card purchase-panel">
       {% if product.sale_type == "DIRECT" %}
         <div class="price" style="margin-bottom: 10px;">قیمت ثابت: {{ product.price|toman }}</div>
         {% if product.is_available and not order %}

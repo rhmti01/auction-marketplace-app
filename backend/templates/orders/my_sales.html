@@ -4,12 +4,12 @@
 
 {% block content %}
 <div class="page-header">
-  <h1>سفارش‌های فروش من</h1>
+  <div><span class="page-eyebrow">فضای فروشنده</span><h1>فروش‌های من</h1><p class="page-description">سفارش‌های ثبت‌شده برای کالاهایت را اینجا ببین.</p></div>
 </div>
 
 <div class="card">
   {% if orders %}
-    <table>
+    <table class="data-table">
       <thead>
         <tr>
           <th>شماره سفارش</th>
@@ -38,7 +38,7 @@
       </tbody>
     </table>
   {% else %}
-    <p class="muted" style="margin: 0;">هنوز فروشی برای کالاهای شما ثبت نشده است.</p>
+    <div class="empty-state"><span class="empty-icon" aria-hidden="true">⌑</span><h3>هنوز سفارشی ثبت نشده</h3><p class="muted">سفارش‌های کالاهای تو پس از ثبت در این بخش نمایش داده می‌شوند.</p><a class="btn btn-secondary" href="{% url 'catalog:my_products' %}">کالاهای من</a></div>
   {% endif %}
 </div>
 {% endblock %}

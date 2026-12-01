@@ -4,13 +4,13 @@
 
 {% block content %}
 <div class="page-header">
-  <h1>کالاهای ثبت‌شده من</h1>
+  <div><span class="page-eyebrow">فضای فروشنده</span><h1>کالاهای من</h1><p class="page-description">کالاهای ثبت‌شده و وضعیت فروش آن‌ها را اینجا ببین.</p></div>
   <a href="{% url 'catalog:product_create' %}" class="btn btn-primary">+ ثبت کالای جدید</a>
 </div>
 
 <div class="card">
   {% if items %}
-    <table>
+    <table class="data-table">
       <thead>
         <tr>
           <th>عنوان</th>
@@ -50,7 +50,7 @@
       </tbody>
     </table>
   {% else %}
-    <p class="muted" style="margin: 0;">شما هنوز کالایی ثبت نکرده‌اید.</p>
+    <div class="empty-state"><span class="empty-icon" aria-hidden="true">⌑</span><h3>هنوز کالایی ثبت نکرده‌ای</h3><p class="muted">اولین کالایت را برای فروش مستقیم یا مزایده ثبت کن.</p><a class="btn btn-primary" href="{% url 'catalog:product_create' %}">ثبت کالا</a></div>
   {% endif %}
 </div>
 {% endblock %}

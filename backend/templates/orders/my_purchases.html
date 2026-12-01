@@ -4,12 +4,12 @@
 
 {% block content %}
 <div class="page-header">
-  <h1>سفارش‌های خرید من</h1>
+  <div><span class="page-eyebrow">حساب کاربری</span><h1>خریدهای من</h1><p class="page-description">جزئیات سفارش‌هایی که ثبت کرده‌ای را مرور کن.</p></div>
 </div>
 
 <div class="card">
   {% if orders %}
-    <table>
+    <table class="data-table">
       <thead>
         <tr>
           <th>شماره سفارش</th>
@@ -38,7 +38,7 @@
       </tbody>
     </table>
   {% else %}
-    <p class="muted" style="margin: 0;">هنوز سفارشی ثبت نکرده‌اید.</p>
+    <div class="empty-state"><span class="empty-icon" aria-hidden="true">⌑</span><h3>هنوز خریدی ثبت نکرده‌ای</h3><p class="muted">کالاها را ببین و انتخاب دلخواهت را پیدا کن.</p><a class="btn btn-secondary" href="{% url 'catalog:product_list' %}">مشاهده کالاها</a></div>
   {% endif %}
 </div>
 {% endblock %}
