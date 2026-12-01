@@ -7,6 +7,7 @@ layers:
   project: project
   adapters:
     antigravity: agents
+    antigravity_runtime: adapters/antigravity
 
 components:
   roles: base/roles
@@ -18,6 +19,8 @@ components:
   project_rules: project/rules
   project_skills: project/skills
   antigravity_agents: agents
+  antigravity_workflow_adapters: adapters/antigravity/workflow-skills
+  antigravity_parity_validator: adapters/antigravity/validate_runtime_adapters.py
   discovery_manifests:
     rules: rules.json
     skills: skills.json

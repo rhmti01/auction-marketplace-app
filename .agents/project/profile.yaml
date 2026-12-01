@@ -49,7 +49,7 @@ forbidden_dependencies:
 verification_entrypoints:
   backend: django-verify
   schema: model-change-check
-  frontend: null  # Deferred to M4A/M4B suites
+  frontend: frontend-verify
 
 handoff_policy:
   storage_mechanism: github_issue_comment_or_ephemeral_artifact

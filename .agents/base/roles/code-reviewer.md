@@ -88,6 +88,8 @@ An invocation of `code-reviewer` requires:
   - Receives completed change + implementer check summary cleanly.
   - Routes unresolved decision/contract/scope-containment violations to `contract-auditor` and human owners.
   - Publishes review handoffs via `profile.yaml:handoff_policy` without leaving transient handoff files in Git working state.
+- **Workflow Participation (`components.workflow_specs`):**
+  - Serves as the Stage 4 technical reviewer and verification executor across [feature-lifecycle.md](../workflow-specs/feature-lifecycle.md), [bugfix-lifecycle.md](../workflow-specs/bugfix-lifecycle.md), [schema-change-lifecycle.md](../workflow-specs/schema-change-lifecycle.md), [contract-change-lifecycle.md](../workflow-specs/contract-change-lifecycle.md), and [design-to-ui-lifecycle.md](../workflow-specs/design-to-ui-lifecycle.md).
 
 ## 11. Dependency Handling
 
