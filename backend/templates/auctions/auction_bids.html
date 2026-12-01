@@ -32,7 +32,15 @@
     </div>
   {% elif state.code == "ENDED_PENDING" %}
     <div class="alert alert-info" style="margin-top: 12px;">
-      مهلت مزایده پایان یافته و در انتظار نهایی‌سازی سرور است.
+      مهلت مزایده پایان یافته و نتیجه هنوز نهایی نشده است.
+      {% if can_finalize %}
+        <form method="post" action="{% url 'auctions:finalize' auction.pk %}" class="inline-form" style="margin-top: 8px;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary btn-sm">نهایی‌سازی مزایده و ثبت برنده</button>
+        </form>
+      {% else %}
+        <div class="help-text" style="margin-top: 6px;">نتیجه توسط فروشنده یا مدیر نهایی می‌شود.</div>
+      {% endif %}
     </div>
   {% endif %}
 </div>

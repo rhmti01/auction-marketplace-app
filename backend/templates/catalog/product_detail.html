@@ -100,6 +100,18 @@
             {% else %}
               <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary">برای ثبت پیشنهاد وارد شوید</a>
             {% endif %}
+          {% elif auction_state.code == "ENDED_PENDING" %}
+            <div class="alert alert-info" style="margin-top: 10px;">
+              مهلت مزایده پایان یافته و نتیجه هنوز نهایی نشده است.
+              {% if can_finalize %}
+                <form method="post" action="{% url 'auctions:finalize' auction.pk %}" class="inline-form" style="margin-top: 8px;">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-primary btn-sm">نهایی‌سازی مزایده و ثبت برنده</button>
+                </form>
+              {% else %}
+                <div class="help-text" style="margin-top: 6px;">نتیجه توسط فروشنده یا مدیر نهایی می‌شود.</div>
+              {% endif %}
+            </div>
           {% elif auction_state.code == "FINISHED_WITH_WINNER" and order %}
             <div class="alert alert-success" style="margin-top: 10px;">
               نتیجه مزایده: برنده مشخص شد — مبلغ نهایی: <strong>{{ order.amount|toman }}</strong>

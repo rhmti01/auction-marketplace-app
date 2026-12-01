@@ -11,6 +11,12 @@ class AuctionAdmin(admin.ModelAdmin):
     search_fields = ["product__title"]
     actions = ["finalize_selected_auctions"]
 
+    def has_delete_permission(self, request, obj=None):
+        # Deleting only the Auction row would leave an AUCTION Product without
+        # its required Auction.  Remove the product through the seller flow or
+        # an explicit data migration instead.
+        return False
+
     @admin.action(description="نهایی‌سازی مزایده‌های سررسیدشده انتخاب‌شده")
     def finalize_selected_auctions(self, request, queryset):
         settled = 0

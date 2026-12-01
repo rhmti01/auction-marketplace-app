@@ -28,6 +28,37 @@ def get_highest_bid(auction: Auction) -> Bid | None:
     return auction.bids.select_related("bidder").order_by("-amount", "created_at", "id").first()
 
 
+def _lock_product_and_auction(*, auction_id: int) -> tuple[Auction, Product]:
+    """Lock Product first, then Auction.
+
+    All write paths (edit, bid, finalize) use this order.  Locking the product
+    row first prevents the classic deadlock where a seller edit locks
+    Product -> Auction while a bid/finalize locks Auction -> Product.
+    """
+    product_id = (
+        Auction.objects.filter(pk=auction_id)
+        .values_list("product_id", flat=True)
+        .first()
+    )
+    if product_id is None:
+        raise AuctionDomainError("مزایده مورد نظر یافت نشد.")
+
+    product = Product.objects.select_for_update().filter(pk=product_id).first()
+    if product is None:
+        raise AuctionDomainError("کالای مربوط به این مزایده یافت نشد.")
+
+    auction = (
+        Auction.objects.select_for_update()
+        .select_related("product", "product__seller")
+        .filter(pk=auction_id)
+        .first()
+    )
+    if auction is None:
+        raise AuctionDomainError("مزایده مورد نظر یافت نشد.")
+    auction.product = product
+    return auction, product
+
+
 def get_auction_state(auction: Auction, *, now=None) -> AuctionStateInfo:
     """Compute the logical auction state dynamically from server time and DB state."""
     current_time = now or timezone.now()
@@ -75,16 +106,7 @@ def place_bid(*, auction_id: int, bidder, amount: Decimal) -> Bid:
         raise AuctionDomainError("برای ثبت پیشنهاد ابتدا وارد حساب کاربری خود شوید.")
 
     with transaction.atomic():
-        auction = (
-            Auction.objects.select_for_update()
-            .select_related("product", "product__seller")
-            .filter(pk=auction_id)
-            .first()
-        )
-        if auction is None:
-            raise AuctionDomainError("مزایده مورد نظر یافت نشد.")
-
-        product = Product.objects.select_for_update().get(pk=auction.product_id)
+        auction, product = _lock_product_and_auction(auction_id=auction_id)
         if product.sale_type != Product.SaleType.AUCTION:
             raise AuctionDomainError("این کالا برای مزایده عرضه نشده است.")
         if product.seller_id == bidder.id:
@@ -120,16 +142,7 @@ def place_bid(*, auction_id: int, bidder, amount: Decimal) -> Bid:
 def finalize_auction(*, auction_id: int) -> tuple[Auction, Order | None]:
     """Atomically and idempotently finalize a due auction."""
     with transaction.atomic():
-        auction = (
-            Auction.objects.select_for_update()
-            .select_related("product")
-            .filter(pk=auction_id)
-            .first()
-        )
-        if auction is None:
-            raise AuctionDomainError("مزایده مورد نظر یافت نشد.")
-
-        product = Product.objects.select_for_update().get(pk=auction.product_id)
+        auction, product = _lock_product_and_auction(auction_id=auction_id)
         if product.sale_type != Product.SaleType.AUCTION:
             raise AuctionDomainError("این کالا از نوع مزایده نیست.")
 
@@ -161,6 +174,23 @@ def finalize_auction(*, auction_id: int) -> tuple[Auction, Order | None]:
         auction.finalized_at = now
         auction.save(update_fields=["finalized_at"])
         return auction, order
+
+
+def finalize_if_due(auction: Auction) -> tuple[Auction, Order | None]:
+    """Finalize a due auction on read, without requiring an operator step.
+
+    Safe to call on every page view: ``finalize_auction`` is idempotent and
+    serialized with the same Product -> Auction lock order as bids/edit.
+    """
+    if auction.finalized_at is not None:
+        return auction, Order.objects.filter(product_id=auction.product_id).first()
+    if get_auction_state(auction).code != "ENDED_PENDING":
+        return auction, Order.objects.filter(product_id=auction.product_id).first()
+    try:
+        return finalize_auction(auction_id=auction.pk)
+    except AuctionDomainError:
+        auction.refresh_from_db(fields=["finalized_at"])
+        return auction, Order.objects.filter(product_id=auction.product_id).first()
 
 
 def finalize_due_auctions() -> list[tuple[Auction, Order | None]]:

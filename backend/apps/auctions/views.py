@@ -1,12 +1,46 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Max
+from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .forms import BidForm
 from .models import Auction
-from .services import AuctionDomainError, get_auction_state, get_highest_bid, place_bid
+from .services import (
+    AuctionDomainError,
+    finalize_auction,
+    finalize_if_due,
+    get_auction_state,
+    get_highest_bid,
+    place_bid,
+)
+
+
+@login_required
+@require_POST
+def finalize_auction_view(request, auction_id):
+    auction = get_object_or_404(
+        Auction.objects.select_related("product", "product__seller"),
+        pk=auction_id,
+    )
+    is_seller = request.user.id == auction.product.seller_id
+    if not (is_seller or request.user.is_staff):
+        return HttpResponseForbidden("تنها فروشنده یا مدیر می‌تواند نتیجه مزایده را نهایی کند.")
+
+    try:
+        auction, order = finalize_auction(auction_id=auction.id)
+    except AuctionDomainError as exc:
+        messages.error(request, str(exc))
+    else:
+        if order is None:
+            messages.success(request, "مزایده بدون برنده نهایی شد و سفارشی ایجاد نشد.")
+        else:
+            messages.success(
+                request,
+                f"مزایده نهایی شد. سفارش #{order.pk} برای برنده ثبت شد.",
+            )
+    return redirect("catalog:product_detail", pk=auction.product_id)
 
 
 @login_required
@@ -56,6 +90,16 @@ def auction_bids_view(request, auction_id):
         Auction.objects.select_related("product", "product__seller", "product__order", "product__order__buyer"),
         pk=auction_id,
     )
+    if (
+        auction.finalized_at is None
+        and get_auction_state(auction).code == "ENDED_PENDING"
+    ):
+        # Result pages finalize due auctions on read, mirroring the product
+        # detail page.  No cron or forgotten operator step is required.
+        finalize_if_due(auction)
+        auction = Auction.objects.select_related(
+            "product", "product__seller", "product__order", "product__order__buyer"
+        ).get(pk=auction_id)
     state = get_auction_state(auction)
     highest_bid = get_highest_bid(auction)
     is_seller = request.user.is_authenticated and request.user.id == auction.product.seller_id
@@ -83,6 +127,11 @@ def auction_bids_view(request, auction_id):
         and request.user.is_authenticated
         and request.user.id in {order.buyer_id, auction.product.seller_id}
     )
+    can_finalize = (
+        request.user.is_authenticated
+        and (is_seller or is_staff)
+        and state.code == "ENDED_PENDING"
+    )
 
     return render(
         request,
@@ -94,6 +143,7 @@ def auction_bids_view(request, auction_id):
             "highest_bid": highest_bid,
             "bids_rows": bids_rows,
             "is_seller": is_seller,
+            "can_finalize": can_finalize,
             "order": order,
             "can_view_order": can_view_order,
         },

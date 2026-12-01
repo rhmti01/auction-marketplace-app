@@ -37,6 +37,12 @@
               <td><span class="badge {{ state.badge_class }}">{{ state.label }}</span></td>
               <td>
                 <a href="{% url 'auctions:auction_bids' auction.pk %}" class="btn btn-secondary btn-sm">پیشنهادها و نتیجه</a>
+                {% if state.code == "ENDED_PENDING" %}
+                  <form method="post" action="{% url 'auctions:finalize' auction.pk %}" class="inline-form" style="margin-top: 6px;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-sm">نهایی‌سازی</button>
+                  </form>
+                {% endif %}
               </td>
             </tr>
           {% endwith %}

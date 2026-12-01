@@ -21,6 +21,9 @@ class ProductSearchForm(forms.Form):
         queryset=Category.objects.all(),
         required=False,
         empty_label="همه دسته‌بندی‌ها",
+        error_messages={
+            "invalid_choice": "دسته‌بندی انتخاب‌شده معتبر نیست. لطفاً یکی از گزینه‌های فهرست را انتخاب کنید.",
+        },
     )
 
 
@@ -54,16 +57,38 @@ class ProductForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.parsed_start_at = None
         self.parsed_end_at = None
+        self._auction = None
+        self._initial_start_raw = None
+        self._initial_end_raw = None
 
         if self.instance and self.instance.pk:
             auction = getattr(self.instance, "auction", None)
             if auction is not None:
-                self.fields["start_at_jalali"].initial = format_jalali_datetime(auction.start_at)
-                self.fields["end_at_jalali"].initial = format_jalali_datetime(auction.end_at)
+                self._auction = auction
+                self._initial_start_raw = format_jalali_datetime(auction.start_at)
+                self._initial_end_raw = format_jalali_datetime(auction.end_at)
+                self.fields["start_at_jalali"].initial = self._initial_start_raw
+                self.fields["end_at_jalali"].initial = self._initial_end_raw
         elif not self.is_bound:
             now = timezone.now()
             self.fields["start_at_jalali"].initial = format_jalali_datetime(now)
             self.fields["end_at_jalali"].initial = format_jalali_datetime(now + timedelta(days=2))
+
+    def _parse_or_preserve(self, *, raw_value: str, initial_raw: str | None, stored_value, field_name: str):
+        """Parse a submitted Jalali value, preserving the stored instant when unchanged.
+
+        The visible format only contains minutes.  If the seller only edits another
+        field, re-parsing that display value would silently truncate seconds and
+        microseconds.  Preserving the stored datetime in that case avoids both the
+        unwanted mutation and the false "time changed after a bid" validation error.
+        """
+        if stored_value is not None and initial_raw is not None and raw_value == initial_raw:
+            return stored_value
+        try:
+            return parse_jalali_datetime(raw_value)
+        except ValueError as exc:
+            self.add_error(field_name, str(exc))
+            return None
 
     def clean(self):
         cleaned_data = super().clean()
@@ -76,15 +101,19 @@ class ProductForm(forms.ModelForm):
             if not raw_end:
                 self.add_error("end_at_jalali", "برای کالای مزایده‌ای وارد کردن زمان پایان الزامی است.")
             if raw_start:
-                try:
-                    self.parsed_start_at = parse_jalali_datetime(raw_start)
-                except ValueError as exc:
-                    self.add_error("start_at_jalali", str(exc))
+                self.parsed_start_at = self._parse_or_preserve(
+                    raw_value=raw_start,
+                    initial_raw=self._initial_start_raw,
+                    stored_value=self._auction.start_at if self._auction is not None else None,
+                    field_name="start_at_jalali",
+                )
             if raw_end:
-                try:
-                    self.parsed_end_at = parse_jalali_datetime(raw_end)
-                except ValueError as exc:
-                    self.add_error("end_at_jalali", str(exc))
+                self.parsed_end_at = self._parse_or_preserve(
+                    raw_value=raw_end,
+                    initial_raw=self._initial_end_raw,
+                    stored_value=self._auction.end_at if self._auction is not None else None,
+                    field_name="end_at_jalali",
+                )
             if self.parsed_start_at and self.parsed_end_at and self.parsed_start_at >= self.parsed_end_at:
                 self.add_error("end_at_jalali", "زمان پایان مزایده باید بعد از زمان شروع باشد.")
         return cleaned_data
@@ -101,12 +130,16 @@ class ProductForm(forms.ModelForm):
             raise
 
         if auction is not None:
-            try:
-                auction.full_clean()
-            except ValidationError as exc:
-                field_map = {"start_at": "start_at_jalali", "end_at": "end_at_jalali"}
-                for field, msgs in exc.message_dict.items():
-                    target = field_map.get(field)
-                    for msg in msgs:
-                        self.add_error(target, msg)
-                raise
+            self.validate_auction(auction)
+
+    def validate_auction(self, auction: Auction) -> None:
+        """Validate Auction rules and map its field errors onto form fields."""
+        try:
+            auction.full_clean()
+        except ValidationError as exc:
+            field_map = {"start_at": "start_at_jalali", "end_at": "end_at_jalali"}
+            for field, msgs in exc.message_dict.items():
+                target = field_map.get(field)
+                for msg in msgs:
+                    self.add_error(target, msg)
+            raise
