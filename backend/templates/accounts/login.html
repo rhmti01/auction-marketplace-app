@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}ورود با ایمیل | بازارچه فروش و مزایده{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 480px; margin: 0 auto;">
+  <div class="page-header">
+    <h1>ورود به حساب کاربری</h1>
+  </div>
+  <form method="post" class="form-grid" novalidate>
+    {% csrf_token %}
+    {% if next %}
+      <input type="hidden" name="next" value="{{ next }}">
+    {% endif %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-error">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+      <div class="form-row">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div>
+      <button type="submit" class="btn btn-primary">ورود</button>
+      <a href="{% url 'accounts:register' %}" class="btn btn-secondary">ثبت‌نام</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

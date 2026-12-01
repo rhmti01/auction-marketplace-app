@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load jalali_tags %}
+{% block title %}پروفایل من | بازارچه فروش و مزایده{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="page-header">
+    <h1>اطلاعات حساب کاربری</h1>
+  </div>
+  <table>
+    <tbody>
+      <tr>
+        <th>نام کاربری</th>
+        <td>{{ account_user.username }}</td>
+      </tr>
+      <tr>
+        <th>ایمیل</th>
+        <td class="ltr">{{ account_user.email }}</td>
+      </tr>
+      <tr>
+        <th>نام و نام خانوادگی</th>
+        <td>{{ account_user.get_full_name|default:"—" }}</td>
+      </tr>
+      <tr>
+        <th>شماره تماس</th>
+        <td class="ltr">{{ account_user.phone_number|default:"—" }}</td>
+      </tr>
+      <tr>
+        <th>تاریخ عضویت (شمسی)</th>
+        <td>{{ account_user.date_joined|jalali_datetime }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px;">
+    <a href="{% url 'catalog:my_products' %}" class="btn btn-secondary">کالاهای من</a>
+    <a href="{% url 'auctions:my_auctions' %}" class="btn btn-secondary">مزایده‌های من</a>
+    <a href="{% url 'orders:my_purchases' %}" class="btn btn-secondary">خریدهای من</a>
+    <a href="{% url 'orders:my_sales' %}" class="btn btn-secondary">فروش‌های من</a>
+  </div>
+</div>
+{% endblock %}

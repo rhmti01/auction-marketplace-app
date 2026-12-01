@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}ثبت‌نام | بازارچه فروش و مزایده{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 560px; margin: 0 auto;">
+  <div class="page-header">
+    <h1>ثبت‌نام کاربر جدید</h1>
+  </div>
+  <form method="post" class="form-grid" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-error">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+      <div class="form-row">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}
+          <span class="help-text">{{ field.help_text }}</span>
+        {% endif %}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div>
+      <button type="submit" class="btn btn-primary">ثبت‌نام</button>
+      <a href="{% url 'accounts:login' %}" class="btn btn-secondary">حساب دارید؟ ورود</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
