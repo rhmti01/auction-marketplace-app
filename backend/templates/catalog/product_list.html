@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load jalali_tags %}
+{% block title %}فهرست کالاها | بازارچه فروش و مزایده{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>فهرست کالاها و مزایده‌ها</h1>
+  {% if user.is_authenticated %}
+    <a href="{% url 'catalog:product_create' %}" class="btn btn-primary">+ ثبت کالای جدید</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <form method="get" class="filter-bar">
+    {% for field in search_form %}
+      <div class="form-row">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+      </div>
+    {% endfor %}
+    <div>
+      <button type="submit" class="btn btn-primary">جستجو و فیلتر</button>
+      <a href="{% url 'catalog:product_list' %}" class="btn btn-secondary">پاک‌سازی</a>
+    </div>
+  </form>
+</div>
+
+{% if items %}
+  <div class="grid">
+    {% for item in items %}
+      {% with product=item.product state=item.auction_state %}
+        <article class="product-card">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.title }}" class="product-thumb">
+          {% else %}
+            <div class="product-thumb">بدون تصویر</div>
+          {% endif %}
+          <div class="product-body">
+            <div class="meta-row">
+              {% if product.sale_type == "DIRECT" %}
+                <span class="badge badge-direct">فروش مستقیم</span>
+              {% else %}
+                <span class="badge badge-auction">مزایده</span>
+              {% endif %}
+              {% if product.category %}
+                <span>{{ product.category.name }}</span>
+              {% endif %}
+            </div>
+
+            <h2 class="product-title">
+              <a href="{% url 'catalog:product_detail' product.pk %}">{{ product.title }}</a>
+            </h2>
+
+            <div class="price">
+              {% if product.sale_type == "DIRECT" %}
+                قیمت ثابت: {{ product.price|toman }}
+              {% else %}
+                قیمت پایه: {{ product.price|toman }}
+              {% endif %}
+            </div>
+
+            <div class="meta-row">
+              {% if product.sale_type == "DIRECT" %}
+                {% if product.is_available %}
+                  <span class="badge badge-success">موجود برای خرید</span>
+                {% elif product.order %}
+                  <span class="badge badge-muted">فروخته شده</span>
+                {% else %}
+                  <span class="badge badge-muted">ناموجود</span>
+                {% endif %}
+              {% elif state %}
+                <span class="badge {{ state.badge_class }}">{{ state.label }}</span>
+              {% endif %}
+            </div>
+
+            {% if product.sale_type == "AUCTION" and product.auction %}
+              <div class="help-text">
+                پایان (شمسی): {{ product.auction.end_at|jalali_datetime }}
+              </div>
+              {% if product.highest_bid %}
+                <div class="help-text">بالاترین پیشنهاد: {{ product.highest_bid|toman }}</div>
+              {% endif %}
+            {% endif %}
+
+            <div style="margin-top: auto; padding-top: 8px;">
+              <a href="{% url 'catalog:product_detail' product.pk %}" class="btn btn-secondary btn-sm">مشاهده جزئیات</a>
+            </div>
+          </div>
+        </article>
+      {% endwith %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <p class="muted" style="margin: 0;">هیچ کالایی مطابق با جستجوی شما پیدا نشد.</p>
+  </div>
+{% endif %}
+{% endblock %}

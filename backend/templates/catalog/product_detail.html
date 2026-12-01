@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load jalali_tags %}
+{% block title %}{{ product.title }} | جزئیات کالا{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ product.title }}</h1>
+  <div style="display: flex; gap: 8px;">
+    <a href="{% url 'catalog:product_list' %}" class="btn btn-secondary">بازگشت به فهرست</a>
+    {% if is_owner %}
+      <a href="{% url 'catalog:product_edit' product.pk %}" class="btn btn-secondary">ویرایش کالا</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card detail-layout">
+  <div>
+    {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.title }}" class="detail-image">
+    {% else %}
+      <div class="product-thumb" style="height: 260px; border-radius: 8px;">بدون تصویر</div>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="meta-row" style="margin-bottom: 10px;">
+      {% if product.sale_type == "DIRECT" %}
+        <span class="badge badge-direct">فروش مستقیم</span>
+      {% else %}
+        <span class="badge badge-auction">مزایده</span>
+      {% endif %}
+      <span>دسته‌بندی: {{ product.category.name|default:"بدون دسته‌بندی" }}</span>
+      <span>فروشنده: <strong>{{ product.seller.username }}</strong></span>
+      <span>تاریخ ثبت (شمسی): {{ product.created_at|jalali_datetime }}</span>
+    </div>
+
+    <p>{{ product.description|linebreaksbr }}</p>
+
+    <div class="card" style="background: var(--bg);">
+      {% if product.sale_type == "DIRECT" %}
+        <div class="price" style="margin-bottom: 10px;">قیمت ثابت: {{ product.price|toman }}</div>
+        {% if product.is_available and not order %}
+          {% if can_direct_purchase %}
+            <a href="{% url 'orders:direct_purchase' product.pk %}" class="btn btn-primary">خرید مستقیم کالا</a>
+          {% elif is_owner %}
+            <span class="badge badge-muted">این کالا متعلق به خودتان است (خرید مجاز نیست).</span>
+          {% else %}
+            <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary">برای خرید وارد شوید</a>
+          {% endif %}
+        {% else %}
+          <span class="badge badge-muted">
+            {% if order %}این کالا فروخته شده است (سفارش ثبت شده).{% else %}کالا در دسترس نیست.{% endif %}
+          </span>
+          {% if can_view_order %}
+            <div style="margin-top: 10px;">
+              <a href="{% url 'orders:order_detail' order.pk %}" class="btn btn-secondary btn-sm">مشاهده جزئیات سفارش #{{ order.pk }}</a>
+            </div>
+          {% endif %}
+        {% endif %}
+
+      {% elif auction %}
+        <div class="price">قیمت پایه: {{ product.price|toman }}</div>
+        <div style="margin: 8px 0;">
+          وضعیت مزایده: <span class="badge {{ auction_state.badge_class }}">{{ auction_state.label }}</span>
+        </div>
+        <div class="help-text">زمان شروع (شمسی): {{ auction.start_at|jalali_datetime }}</div>
+        <div class="help-text">زمان پایان (شمسی): {{ auction.end_at|jalali_datetime }}</div>
+        {% if auction.finalized_at %}
+          <div class="help-text">زمان نهایی‌سازی (شمسی): {{ auction.finalized_at|jalali_datetime }}</div>
+        {% endif %}
+
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 12px 0;">
+
+        <div>
+          <strong>بالاترین پیشنهاد ثبت‌شده:</strong>
+          {% if highest_bid %}
+            <span class="price">{{ highest_bid.amount|toman }}</span>
+            <span class="muted">(تعداد کل پیشنهادها: {{ bid_count }})</span>
+          {% else %}
+            <span class="muted">هنوز پیشنهادی ثبت نشده است</span>
+          {% endif %}
+        </div>
+
+        <div style="margin-top: 12px;">
+          {% if auction_state.code == "ACTIVE" %}
+            {% if can_bid and bid_form %}
+              <form method="post" action="{% url 'auctions:place_bid' auction.pk %}" class="form-grid" novalidate>
+                {% csrf_token %}
+                <div class="form-row">
+                  <label for="{{ bid_form.amount.id_for_label }}">{{ bid_form.amount.label }}</label>
+                  {{ bid_form.amount }}
+                  {{ bid_form.amount.errors }}
+                </div>
+                <div>
+                  <button type="submit" class="btn btn-primary">ثبت پیشنهاد قیمت</button>
+                </div>
+              </form>
+            {% elif is_owner %}
+              <span class="badge badge-muted">شما فروشنده این کالا هستید و امکان ثبت پیشنهاد ندارید.</span>
+            {% else %}
+              <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary">برای ثبت پیشنهاد وارد شوید</a>
+            {% endif %}
+          {% elif auction_state.code == "FINISHED_WITH_WINNER" and order %}
+            <div class="alert alert-success" style="margin-top: 10px;">
+              نتیجه مزایده: برنده مشخص شد — مبلغ نهایی: <strong>{{ order.amount|toman }}</strong>
+              {% if is_owner or order.buyer_id == user.id %}
+                | برنده: <strong>{{ order.buyer.username }}</strong>
+                <div style="margin-top: 8px;">
+                  <a href="{% url 'orders:order_detail' order.pk %}" class="btn btn-secondary btn-sm">مشاهده سفارش #{{ order.pk }}</a>
+                </div>
+              {% endif %}
+            </div>
+          {% elif auction_state.code == "FINISHED_NO_WINNER" %}
+            <div class="alert alert-warning" style="margin-top: 10px;">
+              پایان مزایده بدون برنده (هیچ پیشنهادی ثبت نشد؛ کالا فروخته نشده است).
+            </div>
+          {% endif %}
+        </div>
+
+        <div style="margin-top: 12px;">
+          <a href="{% url 'auctions:auction_bids' auction.pk %}" class="btn btn-secondary btn-sm">مشاهده پیشنهادها و نتیجه مزایده</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

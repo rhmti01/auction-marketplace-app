@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load jalali_tags %}
+{% block title %}کالاهای من | بازارچه فروش و مزایده{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>کالاهای ثبت‌شده من</h1>
+  <a href="{% url 'catalog:product_create' %}" class="btn btn-primary">+ ثبت کالای جدید</a>
+</div>
+
+<div class="card">
+  {% if items %}
+    <table>
+      <thead>
+        <tr>
+          <th>عنوان</th>
+          <th>نوع عرضه</th>
+          <th>قیمت</th>
+          <th>وضعیت</th>
+          <th>تاریخ ثبت (شمسی)</th>
+          <th>اقدام</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          {% with product=item.product state=item.auction_state %}
+            <tr>
+              <td><a href="{% url 'catalog:product_detail' product.pk %}">{{ product.title }}</a></td>
+              <td>{{ product.get_sale_type_display }}</td>
+              <td>{{ product.price|toman }}</td>
+              <td>
+                {% if product.sale_type == "DIRECT" %}
+                  {% if product.is_available %}
+                    <span class="badge badge-success">موجود</span>
+                  {% else %}
+                    <span class="badge badge-muted">فروخته‌شده / بسته</span>
+                  {% endif %}
+                {% elif state %}
+                  <span class="badge {{ state.badge_class }}">{{ state.label }}</span>
+                {% endif %}
+              </td>
+              <td>{{ product.created_at|jalali_datetime }}</td>
+              <td>
+                <a href="{% url 'catalog:product_detail' product.pk %}" class="btn btn-secondary btn-sm">جزئیات</a>
+                <a href="{% url 'catalog:product_edit' product.pk %}" class="btn btn-secondary btn-sm">ویرایش</a>
+              </td>
+            </tr>
+          {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted" style="margin: 0;">شما هنوز کالایی ثبت نکرده‌اید.</p>
+  {% endif %}
+</div>
+{% endblock %}
