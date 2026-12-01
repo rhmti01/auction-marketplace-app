@@ -37,6 +37,9 @@ class JalaliHelperTests(TestCase):
     def test_parse_jalali_datetime_with_persian_digits_and_invalid_input(self):
         dt = parse_jalali_datetime("۱۴۰۵/۰۹/۱۰ ۱۴:۳۰")
         self.assertEqual(format_jalali_datetime(dt), "1405/09/10 14:30")
+        self.assertEqual(parse_jalali_datetime("1405/09/10 14:30"), dt)
+        with self.assertRaises(ValueError):
+            parse_jalali_datetime("1405/09/10 24:60")
         with self.assertRaises(ValueError):
             parse_jalali_datetime("1404/12/30 12:00")  # 1404 is not a Jalali leap year
         with self.assertRaises(ValueError):
@@ -124,7 +127,7 @@ class CatalogOrdersAuctionsDemoTests(TestCase):
                 "title": "موس گیمینگ",
                 "category": self.cat_tech.pk,
                 "sale_type": Product.SaleType.DIRECT,
-                "price": "1500000.00",
+                "price": "1500000",
                 "description": "موس دقیق",
             },
         )
@@ -137,7 +140,7 @@ class CatalogOrdersAuctionsDemoTests(TestCase):
                 "title": "تابلو خطاطی",
                 "category": self.cat_art.pk,
                 "sale_type": Product.SaleType.AUCTION,
-                "price": "2000000.00",
+                "price": "2000000",
                 "description": "اثر هنری",
                 "start_at_jalali": start_str,
                 "end_at_jalali": end_str,
@@ -220,7 +223,7 @@ class CatalogOrdersAuctionsDemoTests(TestCase):
         self.client.force_login(self.buyer)
         bid_resp = self.client.post(
             reverse("auctions:place_bid", args=[auction.pk]),
-            {"amount": "5000000.00"},
+            {"amount": "5000000"},
         )
         self.assertRedirects(bid_resp, reverse("catalog:product_detail", args=[win_prod.pk]))
         self.assertEqual(auction.bids.count(), 1)

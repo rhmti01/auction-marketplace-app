@@ -2,15 +2,18 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
+from django.contrib.messages import get_messages
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connection, transaction
 from django.db.models.deletion import ProtectedError
 from django.test import TestCase
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.auctions.models import Auction, Bid
 from apps.catalog.models import Product
 from apps.orders.models import Order
+from apps.orders.services import OrderDomainError, create_direct_purchase_order
 
 User = get_user_model()
 
@@ -44,6 +47,18 @@ class OrderModelConstraintTests(TestCase):
             price=price,
             sale_type=Product.SaleType.DIRECT,
         )
+
+    def test_repeat_purchase_reports_sold_to_both_buyers(self):
+        product = self._create_direct_product()
+        create_direct_purchase_order(product_id=product.pk, buyer=self.buyer)
+        for buyer in (self.buyer, self.other_buyer):
+            with self.subTest(buyer=buyer.username):
+                with self.assertRaisesMessage(OrderDomainError, "این کالا فروخته شده است"):
+                    create_direct_purchase_order(product_id=product.pk, buyer=buyer)
+                self.client.force_login(buyer)
+                response = self.client.get(reverse("orders:direct_purchase", args=[product.pk]))
+                self.assertIn("این کالا فروخته شده است.", [str(message) for message in get_messages(response.wsgi_request)])
+        self.assertEqual(Order.objects.filter(product=product).count(), 1)
 
     def _create_auction_with_bid(
         self,

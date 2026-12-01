@@ -28,7 +28,9 @@ def create_direct_purchase_order(*, product_id: int, buyer) -> Order:
                 raise OrderDomainError("امکان خرید کالای متعلق به خودتان وجود ندارد.")
             if product.sale_type != Product.SaleType.DIRECT:
                 raise OrderDomainError("این کالا برای فروش مستقیم عرضه نشده است.")
-            if not product.is_available or Order.objects.filter(product_id=product.id).exists():
+            if Order.objects.filter(product_id=product.id).exists():
+                raise OrderDomainError("این کالا فروخته شده است.")
+            if not product.is_available:
                 raise OrderDomainError("این کالا دیگر برای خرید در دسترس نیست.")
 
             order = Order(

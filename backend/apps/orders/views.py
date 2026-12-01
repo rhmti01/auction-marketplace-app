@@ -31,7 +31,10 @@ def direct_purchase_view(request, product_id):
         if product.seller_id == request.user.id:
             messages.error(request, "امکان خرید کالای متعلق به خودتان وجود ندارد.")
             return redirect("catalog:product_detail", pk=product.pk)
-        if product.sale_type != Product.SaleType.DIRECT or not product.is_available or hasattr(product, "order"):
+        if hasattr(product, "order"):
+            messages.error(request, "این کالا فروخته شده است.")
+            return redirect("catalog:product_detail", pk=product.pk)
+        if product.sale_type != Product.SaleType.DIRECT or not product.is_available:
             messages.error(request, "این کالا در حال حاضر برای خرید مستقیم در دسترس نیست.")
             return redirect("catalog:product_detail", pk=product.pk)
         form = DirectPurchaseConfirmForm()

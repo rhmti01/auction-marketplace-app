@@ -17,6 +17,15 @@
       <div class="form-row">
         <label for="{{ field.id_for_label }}">{{ field.label }}</label>
         {{ field }}
+        {% if field.name == 'start_at_jalali' or field.name == 'end_at_jalali' %}
+          <div class="jalali-picker" data-target="{{ field.id_for_label }}" hidden>
+            <label>سال شمسی <select class="jalali-year" aria-label="سال شمسی"></select></label>
+            <label>ماه شمسی <select class="jalali-month" aria-label="ماه شمسی"></select></label>
+            <label>روز شمسی <select class="jalali-day" aria-label="روز شمسی"></select></label>
+            <label>ساعت و دقیقه <input class="jalali-time" type="time" aria-label="ساعت و دقیقه"></label>
+            <button type="button" class="jalali-apply">انتخاب تاریخ و ساعت</button>
+          </div>
+        {% endif %}
         {% if field.help_text %}
           <span class="help-text">{{ field.help_text }}</span>
         {% endif %}
@@ -31,4 +40,36 @@
     </div>
   </form>
 </div>
+{{ form.media }}
+<script>
+document.querySelectorAll('.jalali-picker').forEach((picker) => {
+  const target = document.getElementById(picker.dataset.target);
+  const year = picker.querySelector('.jalali-year');
+  const month = picker.querySelector('.jalali-month');
+  const day = picker.querySelector('.jalali-day');
+  const time = picker.querySelector('.jalali-time');
+  const names = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+  const addOption = (select, value, label) => select.add(new Option(label, value));
+  for (let value = 1300; value <= 1500; value++) addOption(year, value, value);
+  names.forEach((name, index) => addOption(month, index + 1, name));
+  for (let value = 1; value <= 31; value++) addOption(day, value, value);
+  const normalize = (value) => value.replace(/[۰-۹٠-٩]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(digit) % 10);
+  const sync = () => {
+    const match = normalize(target.value).match(/^\s*(\d{4})[/-](\d{1,2})[/-](\d{1,2})\s+(\d{1,2}):(\d{1,2})\s*$/);
+    if (match) {
+      year.value = match[1]; month.value = Number(match[2]); day.value = Number(match[3]);
+      time.value = `${match[4].padStart(2, '0')}:${match[5].padStart(2, '0')}`;
+    }
+  };
+  sync();
+  target.addEventListener('change', sync);
+  picker.querySelector('.jalali-apply').addEventListener('click', () => {
+    if (!time.value) { time.reportValidity(); return; }
+    target.value = `${year.value}/${month.value.padStart(2, '0')}/${day.value.padStart(2, '0')} ${time.value}`;
+    target.dispatchEvent(new Event('change', {bubbles: true}));
+  });
+  time.required = true;
+  picker.hidden = false;
+});
+</script>
 {% endblock %}

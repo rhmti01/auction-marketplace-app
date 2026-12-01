@@ -62,7 +62,7 @@ class DemoFlowTestBase(TestCase):
             "title": product.title,
             "category": product.category_id or "",
             "sale_type": product.sale_type,
-            "price": str(product.price),
+            "price": str(int(product.price)),
             "description": product.description,
         }
         start = timezone.now() + timedelta(hours=1)
@@ -350,7 +350,7 @@ class AdminAuctionGuardTests(DemoFlowTestBase):
             "category": self.category.pk,
             "title": "کالای ادمین",
             "description": "توضیح",
-            "price": "1000000.00",
+            "price": "1000000",
             "sale_type": Product.SaleType.DIRECT,
             "is_available": "on",
         }
@@ -432,7 +432,7 @@ class AdminAuctionGuardTests(DemoFlowTestBase):
                 "title": "مزایده سالم فروشنده",
                 "category": self.category.pk,
                 "sale_type": Product.SaleType.AUCTION,
-                "price": "2000000.00",
+                "price": "2000000",
                 "description": "توضیح",
                 "start_at_jalali": format_jalali_datetime(
                     timezone.now() + timedelta(minutes=10)
@@ -1052,7 +1052,7 @@ class ImageUploadTests(TestCase):
                 "title": "کالای دارای تصویر",
                 "category": "",
                 "sale_type": Product.SaleType.DIRECT,
-                "price": "123000.00",
+                "price": "123000",
                 "description": "تصویر تست",
                 "image": upload,
             },
@@ -1108,7 +1108,7 @@ class FullDemoScenarioTests(TestCase):
                 "title": "کالای مستقیم سناریو",
                 "category": "",
                 "sale_type": Product.SaleType.DIRECT,
-                "price": "750000.00",
+                "price": "750000",
                 "description": "توضیح",
             },
         )
@@ -1141,7 +1141,7 @@ class FullDemoScenarioTests(TestCase):
                 "title": "کالای مزایده سناریو",
                 "category": "",
                 "sale_type": Product.SaleType.AUCTION,
-                "price": "900000.00",
+                "price": "900000",
                 "description": "توضیح",
                 "start_at_jalali": format_jalali_datetime(
                     timezone.now() - timedelta(minutes=5)
@@ -1162,7 +1162,7 @@ class FullDemoScenarioTests(TestCase):
         )
         self.client.post(
             reverse("auctions:place_bid", args=[auction.pk]),
-            {"amount": "900000.00"},
+            {"amount": "900000"},
         )
         self.assertEqual(auction.bids.count(), 1)
 

@@ -2,6 +2,8 @@ from django import forms
 from django.contrib import admin
 from django.core.exceptions import ValidationError
 
+from apps.core.fields import TomanField
+
 from .models import Category, Product
 
 
@@ -21,6 +23,8 @@ class ProductAdminForm(forms.ModelForm):
     remain editable, but their sale_type cannot be flipped to DIRECT while an
     auction record exists.
     """
+
+    price = TomanField(label="قیمت پایه / فروش مستقیم")
 
     class Meta:
         model = Product

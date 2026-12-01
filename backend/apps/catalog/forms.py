@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from apps.auctions.models import Auction
+from apps.core.fields import TomanField
 from apps.core.jalali import format_jalali_datetime, parse_jalali_datetime
 
 from .models import Category, Product
@@ -28,6 +29,7 @@ class ProductSearchForm(forms.Form):
 
 
 class ProductForm(forms.ModelForm):
+    price = TomanField(label="قیمت ثابت / قیمت پایه (تومان)")
     start_at_jalali = forms.CharField(
         label="زمان شروع مزایده (شمسی)",
         required=False,
