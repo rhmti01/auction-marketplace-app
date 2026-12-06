@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.db import connection
+from django.db import IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.test import TransactionTestCase
 
@@ -111,3 +111,44 @@ class OrderIntegrityMigrationTests(TransactionTestCase):
             MigrationExecutor(connection).migrate(self.migrate_to)
         Order.objects.filter(pk=order.pk).delete()
         MigrationExecutor(connection).migrate(self.migrate_to)
+
+
+class UserIdentityMigrationTests(TransactionTestCase):
+    migrate_from = [("accounts", "0002_alter_user_email")]
+    migrate_to = [("accounts", "0004_user_check_user_phone_number_format_and_more")]
+
+    def setUp(self):
+        super().setUp()
+        executor = MigrationExecutor(connection)
+        executor.migrate(self.migrate_from)
+        self.old_apps = executor.loader.project_state(self.migrate_from).apps
+
+    def tearDown(self):
+        MigrationExecutor(connection).migrate(self.migrate_to)
+        super().tearDown()
+
+    def test_forward_migration_preserves_legacy_null_phone_and_enforces_constraints(self):
+        OldUser = self.old_apps.get_model("accounts", "User")
+        legacy_user = OldUser.objects.create(
+            username="legacy_mig_user",
+            email="legacy_mig@example.com",
+            phone_number=None,
+            password="StrongPassword123!",
+        )
+
+        executor = MigrationExecutor(connection)
+        executor.migrate(self.migrate_to)
+        new_apps = executor.loader.project_state(self.migrate_to).apps
+        NewUser = new_apps.get_model("accounts", "User")
+
+        preserved = NewUser.objects.get(pk=legacy_user.pk)
+        self.assertIsNone(preserved.phone_number)
+        self.assertEqual(preserved.email, "legacy_mig@example.com")
+
+        for bad_phone in ("", "123", "۰۹۱۲۰۰۰۰۰۰۱", "0912000000a"):
+            with self.subTest(bad_phone=bad_phone):
+                with self.assertRaises(IntegrityError), transaction.atomic():
+                    NewUser.objects.filter(pk=preserved.pk).update(phone_number=bad_phone)
+
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            NewUser.objects.filter(pk=preserved.pk).update(email="UPPER@EXAMPLE.COM")

@@ -1,6 +1,8 @@
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import Q
+from django.db.models.functions import Lower
 
 from .managers import (
     CustomUserManager,
@@ -30,6 +32,16 @@ class User(AbstractUser):
     class Meta:
         verbose_name = "کاربر"
         verbose_name_plural = "کاربران"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(phone_number__isnull=True) | Q(phone_number__regex=r"^[0-9]{11}$"),
+                name="check_user_phone_number_format",
+            ),
+            models.CheckConstraint(
+                condition=Q(email=Lower("email")),
+                name="check_user_email_normalized",
+            ),
+        ]
 
     def clean(self):
         """Enforce DEC-03, DEC-21, and DEC-22 identity validation rules."""
