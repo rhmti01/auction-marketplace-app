@@ -1,9 +1,12 @@
+import json
+from unittest.mock import patch
+
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 
 from .admin import CustomUserAdmin
@@ -331,3 +334,198 @@ class CustomUserAdminTests(TestCase):
         list_get = self.client.get(changelist_url)
         self.assertEqual(list_get.status_code, 200)
         self.assertContains(list_get, "new.adminuser@example.com")
+
+
+class RegisterApiTests(TestCase):
+    """OP-ACC-02 (POST /api/v1/auth/register/) tests with enforce_csrf_checks=True."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.existing_user = User.objects.create_user(
+            email="existing.api@example.com",
+            phone_number="09120000801",
+            first_name="Existing",
+            last_name="User",
+            password="StrongPassword!94",
+        )
+        cls.register_url = reverse("accounts:register")
+
+    def setUp(self):
+        super().setUp()
+        self.csrf_client = Client(enforce_csrf_checks=True)
+        # Obtain a valid CSRF cookie via a safe GET request.
+        self.csrf_client.get("/admin/login/")
+        self.csrf_token = self.csrf_client.cookies["csrftoken"].value
+
+    def _post_register(self, payload, *, include_csrf=True):
+        headers = {"HTTP_X_CSRFTOKEN": self.csrf_token} if include_csrf else {}
+        return self.csrf_client.post(
+            self.register_url,
+            data=json.dumps(payload),
+            content_type="application/json",
+            **headers,
+        )
+
+    def test_register_requires_csrf_token(self):
+        response = self._post_register(
+            {
+                "first_name": "Sara",
+                "last_name": "Ahmadi",
+                "email": "sara.nocsrf@example.com",
+                "phone_number": "09123456780",
+                "password": "StrongPassword!94",
+                "password_confirmation": "StrongPassword!94",
+            },
+            include_csrf=False,
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(User.objects.filter(email="sara.nocsrf@example.com").exists())
+
+    def test_register_success_returns_201_safe_user_without_auto_login(self):
+        response = self._post_register(
+            {
+                "first_name": "  Sara  ",
+                "last_name": "  Ahmadi  ",
+                "email": "  Sara.Ahmadi@Example.COM ",
+                "phone_number": "09123456789",
+                "password": "StrongPassword!94",
+                "password_confirmation": "StrongPassword!94",
+            }
+        )
+        self.assertEqual(response.status_code, 201)
+        body = response.json()
+        self.assertIsNone(body["meta"])
+        self.assertIsNone(body["error"])
+        data = body["data"]
+        self.assertEqual(data["first_name"], "Sara")
+        self.assertEqual(data["last_name"], "Ahmadi")
+        self.assertEqual(data["email"], "sara.ahmadi@example.com")
+        self.assertEqual(data["phone_number"], "09123456789")
+        self.assertIn("id", data)
+        self.assertIn("date_joined", data)
+        self.assertNotIn("username", data)
+        self.assertNotIn("password", data)
+
+        # DEC-02: No auto-login after registration.
+        self.assertNotIn("_auth_user_id", self.csrf_client.session)
+
+        created = User.objects.get(pk=data["id"])
+        self.assertTrue(created.username.startswith("u_"))
+        self.assertTrue(created.check_password("StrongPassword!94"))
+
+    def test_register_rejects_invalid_json_and_invalid_fields_without_partial_rows(self):
+        initial_count = User.objects.count()
+
+        bad_json = self.csrf_client.post(
+            self.register_url,
+            data="{not-json",
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(bad_json.status_code, 400)
+        self.assertEqual(bad_json.json()["error"]["code"], "FIELD_INVALID")
+
+        invalid_cases = [
+            (
+                "blank_names",
+                {
+                    "first_name": "   ",
+                    "last_name": "",
+                    "email": "valid1@example.com",
+                    "phone_number": "09123456781",
+                    "password": "StrongPassword!94",
+                    "password_confirmation": "StrongPassword!94",
+                },
+                ("first_name", "last_name"),
+            ),
+            (
+                "non_ascii_phone",
+                {
+                    "first_name": "Ali",
+                    "last_name": "Karimi",
+                    "email": "valid2@example.com",
+                    "phone_number": "۰۹۱۲۳۴۵۶۷۸۹",
+                    "password": "StrongPassword!94",
+                    "password_confirmation": "StrongPassword!94",
+                },
+                ("phone_number",),
+            ),
+            (
+                "phone_with_whitespace",
+                {
+                    "first_name": "Ali",
+                    "last_name": "Karimi",
+                    "email": "valid3@example.com",
+                    "phone_number": " 0912345678",
+                    "password": "StrongPassword!94",
+                    "password_confirmation": "StrongPassword!94",
+                },
+                ("phone_number",),
+            ),
+            (
+                "password_mismatch",
+                {
+                    "first_name": "Ali",
+                    "last_name": "Karimi",
+                    "email": "valid4@example.com",
+                    "phone_number": "09123456782",
+                    "password": "StrongPassword!94",
+                    "password_confirmation": "DifferentPassword!94",
+                },
+                ("password_confirmation",),
+            ),
+            (
+                "numeric_only_password_validator",
+                {
+                    "first_name": "Ali",
+                    "last_name": "Karimi",
+                    "email": "valid5@example.com",
+                    "phone_number": "09123456783",
+                    "password": "1234567890",
+                    "password_confirmation": "1234567890",
+                },
+                ("password",),
+            ),
+            (
+                "duplicate_email_and_phone",
+                {
+                    "first_name": "Ali",
+                    "last_name": "Karimi",
+                    "email": "EXISTING.API@EXAMPLE.COM",
+                    "phone_number": "09120000801",
+                    "password": "StrongPassword!94",
+                    "password_confirmation": "StrongPassword!94",
+                },
+                ("email", "phone_number"),
+            ),
+        ]
+
+        for label, payload, expected_fields in invalid_cases:
+            with self.subTest(case=label):
+                res = self._post_register(payload)
+                self.assertEqual(res.status_code, 400)
+                body = res.json()
+                self.assertIsNone(body["data"])
+                self.assertEqual(body["error"]["code"], "FIELD_INVALID")
+                for field in expected_fields:
+                    self.assertIn(field, body["field_errors"])
+
+        self.assertEqual(User.objects.count(), initial_count)
+
+    def test_register_handles_integrity_error_as_409_conflict(self):
+        with patch.object(User.objects, "create_user", side_effect=IntegrityError("duplicate")):
+            res = self._post_register(
+                {
+                    "first_name": "Race",
+                    "last_name": "Condition",
+                    "email": "race@example.com",
+                    "phone_number": "09123456788",
+                    "password": "StrongPassword!94",
+                    "password_confirmation": "StrongPassword!94",
+                }
+            )
+        self.assertEqual(res.status_code, 409)
+        body = res.json()
+        self.assertIsNone(body["data"])
+        self.assertEqual(body["error"]["code"], "CONCURRENT_CONFLICT")
+        self.assertEqual(body["field_errors"], {})
