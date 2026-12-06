@@ -11,33 +11,31 @@ import {
 } from "@/components/ui/card";
 
 const FOUNDATION_MODULES = [
-  "React + Vite + Strict TypeScript",
-  "React Router v8 Shell Routing",
-  "Tailwind CSS + shadcn/ui Base Config",
-  "React Hook Form Integration Ready",
-  "Native Fetch Transport Adapter Ready",
-  "Vitest + RTL + Playwright Configured",
+  "React + Vite + TypeScript سخت‌گیرانه",
+  "مسیریابی با React Router v8",
+  "پیکربندی پایه Tailwind CSS + shadcn/ui",
+  "آماده‌سازی یکپارچه React Hook Form",
+  "آداپتور ارتباطی Native Fetch",
+  "پیکربندی تست Vitest + RTL + Playwright",
 ] as const;
 
 /**
- * Initial root view confirming the SPA renders cleanly before feature routes,
- * API contracts (P2-06), or Figma design tokens (P2-07) are finalized.
+ * نمای اولیه صفحه اصلی تا پیش از اتصال کامل صفحه کاتالوگ کالا (CAT-P01).
  */
 export function FoundationShellPage() {
   return (
     <section className="space-y-6" aria-labelledby="foundation-heading">
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline">ADR-001 Compliant</Badge>
-          <Badge variant="outline">Zero Invented Endpoints</Badge>
+          <Badge variant="outline">منطبق با ADR-001</Badge>
+          <Badge variant="outline">پراکسی /api/v1 فعال (DEC-33)</Badge>
         </div>
         <h1 id="foundation-heading" className="text-2xl font-semibold tracking-tight">
-          Frontend Foundation Ready
+          زیرساخت فرانت‌اند آماده است
         </h1>
         <p className="text-muted-foreground max-w-2xl text-sm">
-          This minimal application shell verifies monorepo React rendering, routing, styling,
-          type checking, and test harnesses ahead of Agent Kit milestones, API contract handoff,
-          and Design System integration.
+          این پوسته پایه، رندر React، مسیریابی، استایل‌دهی راست‌به‌چپ، بررسی نوع و ابزارهای تست
+          اسپرینت ۱ را در ساختار Monorepo تایید می‌کند.
         </p>
       </div>
 
@@ -45,11 +43,11 @@ export function FoundationShellPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <ShieldCheck className="size-4" aria-hidden="true" />
-            <span>Initialized Baseline Capabilities</span>
+            <span>قابلیت‌های پایه راه‌اندازی‌شده</span>
           </CardTitle>
           <CardDescription>
-            Product routes, authentication flows, DTO schemas, and Figma theme tokens remain
-            intentionally deferred to their authorized milestones.
+            مسیرهای اسپرینت ۱ (ورود، ثبت‌نام، پروفایل) در ناوبری ثبت شده‌اند و در تسک‌های بعدی
+            تکمیل می‌شوند.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -62,7 +60,7 @@ export function FoundationShellPage() {
           </ul>
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Button type="button" variant="secondary" disabled>
-              Feature Routes Pending DEC-28 / P2-06
+              کاتالوگ کالا در اسپرینت ۲ متصل می‌شود
             </Button>
           </div>
         </CardContent>

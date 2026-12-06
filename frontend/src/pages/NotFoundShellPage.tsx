@@ -9,23 +9,22 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-/** Neutral catch-all fallback until product routes are approved under DEC-28. */
+/** صفحه پیش‌فرض برای مسیرهای نامعتبر یا پیکربندی‌نشده (DEC-28). */
 export function NotFoundShellPage() {
   return (
     <section aria-labelledby="not-found-heading">
       <Card className="max-w-lg">
         <CardHeader>
           <CardTitle>
-            <h1 id="not-found-heading">Route Not Configured</h1>
+            <h1 id="not-found-heading">صفحه مورد نظر یافت نشد</h1>
           </CardTitle>
           <CardDescription>
-            Application routes beyond the P2-04 foundation shell remain pending DEC-28 and P2-06
-            contract approval.
+            مسیر درخواستی در ساختار فعلی برنامه تعریف نشده یا هنوز پیاده‌سازی نشده است.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Button asChild variant="outline">
-            <Link to="/">Return to Foundation Shell</Link>
+            <Link to="/">بازگشت به صفحه اصلی</Link>
           </Button>
         </CardContent>
       </Card>
