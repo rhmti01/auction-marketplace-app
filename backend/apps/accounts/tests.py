@@ -709,3 +709,109 @@ class CsrfAndAuthInfraTests(TestCase):
         auth_res = protected_view(auth_req)
         self.assertEqual(auth_res.status_code, 200)
         self.assertEqual(json.loads(auth_res.content)["data"], {"ok": True})
+
+
+class LoginApiTests(TestCase):
+    """OP-ACC-03 (POST /api/v1/auth/login/) tests with enforce_csrf_checks=True."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.active_user = User.objects.create_user(
+            email="login.user@example.com",
+            phone_number="09120000501",
+            first_name="Login",
+            last_name="Tester",
+            password="StrongPassword!94",
+        )
+        cls.inactive_user = User.objects.create_user(
+            email="inactive.login@example.com",
+            phone_number="09120000502",
+            first_name="Inactive",
+            last_name="Tester",
+            password="StrongPassword!94",
+            is_active=False,
+        )
+        cls.csrf_url = reverse("accounts:csrf")
+        cls.login_url = reverse("accounts:login")
+
+    def setUp(self):
+        super().setUp()
+        self.client = Client(enforce_csrf_checks=True)
+        self.client.get(self.csrf_url)
+        self.csrf_token = self.client.cookies["csrftoken"].value
+
+    def _post_login(self, payload, *, include_csrf=True):
+        headers = {"HTTP_X_CSRFTOKEN": self.csrf_token} if include_csrf else {}
+        return self.client.post(
+            self.login_url,
+            data=json.dumps(payload),
+            content_type="application/json",
+            **headers,
+        )
+
+    def test_login_requires_csrf_token(self):
+        res = self._post_login(
+            {"identifier": "login.user@example.com", "password": "StrongPassword!94"},
+            include_csrf=False,
+        )
+        self.assertEqual(res.status_code, 403)
+        self.assertEqual(res.json()["error"]["code"], "PERMISSION_DENIED")
+
+    def test_login_with_email_sets_session_rotates_csrf_and_returns_safe_user(self):
+        old_csrf = self.csrf_token
+        res = self._post_login(
+            {"identifier": "  Login.User@Example.COM ", "password": "StrongPassword!94"}
+        )
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertIsNone(body["meta"])
+        self.assertIsNone(body["error"])
+        self.assertEqual(body["data"]["email"], "login.user@example.com")
+        self.assertEqual(body["data"]["phone_number"], "09120000501")
+        self.assertNotIn("username", body["data"])
+        self.assertNotIn("password", body["data"])
+        self.assertIn("sessionid", self.client.cookies)
+        self.assertEqual(str(self.active_user.pk), self.client.session["_auth_user_id"])
+        self.assertIn("csrftoken", self.client.cookies)
+        self.assertNotEqual(self.client.cookies["csrftoken"].value, old_csrf)
+
+    def test_login_with_11_digit_phone_succeeds(self):
+        res = self._post_login(
+            {"identifier": "09120000501", "password": "StrongPassword!94"}
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["data"]["id"], self.active_user.id)
+        self.assertIn("sessionid", self.client.cookies)
+
+    def test_login_rejects_invalid_payload_with_400(self):
+        res = self._post_login({"identifier": "   ", "password": ""})
+        self.assertEqual(res.status_code, 400)
+        body = res.json()
+        self.assertIsNone(body["data"])
+        self.assertEqual(body["error"]["code"], "FIELD_INVALID")
+        self.assertIn("identifier", body["field_errors"])
+        self.assertIn("password", body["field_errors"])
+
+    def test_login_returns_neutral_401_for_invalid_credentials_and_inactive_user(self):
+        cases = [
+            ("wrong_password", "login.user@example.com", "WrongPassword!94"),
+            ("unknown_identifier", "nobody@example.com", "StrongPassword!94"),
+            ("inactive_user", "inactive.login@example.com", "StrongPassword!94"),
+            ("internal_username", self.active_user.username, "StrongPassword!94"),
+        ]
+        for label, identifier, password in cases:
+            with self.subTest(case=label):
+                res = self._post_login({"identifier": identifier, "password": password})
+                self.assertEqual(res.status_code, 401)
+                self.assertEqual(
+                    res.json(),
+                    {
+                        "data": None,
+                        "error": {
+                            "code": "AUTH_INVALID",
+                            "message": "Invalid login credentials.",
+                        },
+                        "field_errors": {},
+                    },
+                )
+                self.assertNotIn("sessionid", self.client.cookies)

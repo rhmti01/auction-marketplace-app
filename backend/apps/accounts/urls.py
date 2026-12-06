@@ -1,10 +1,11 @@
 from django.urls import path
 
-from .views import csrf_view, register_view
+from .views import csrf_view, login_view, register_view
 
 app_name = "accounts"
 
 urlpatterns = [
     path("csrf/", csrf_view, name="csrf"),
     path("register/", register_view, name="register"),
+    path("login/", login_view, name="login"),
 ]
