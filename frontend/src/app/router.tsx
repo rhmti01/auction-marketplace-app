@@ -3,11 +3,11 @@ import { createBrowserRouter, type RouteObject } from "react-router";
 import { AppShell } from "@/components/layout/AppShell";
 import { FoundationShellPage } from "@/pages/FoundationShellPage";
 import { NotFoundShellPage } from "@/pages/NotFoundShellPage";
+import { RegisterPage } from "@/pages/RegisterPage";
 
 /**
  * پیکربندی مسیرهای اسپرینت ۱ منطبق با مسیرهای محصول در DEC-28.
- * صفحات ویژگی (/login، /register، /profile) تا زمان تکمیل تسک‌های اختصاصی
- * به‌صورت موقت نمایش داده می‌شوند.
+ * صفحات ورود و پروفایل تا زمان تکمیل تسک‌های اختصاصی به‌صورت موقت نمایش داده می‌شوند.
  */
 export const appRoutes: RouteObject[] = [
   {
@@ -31,14 +31,7 @@ export const appRoutes: RouteObject[] = [
       },
       {
         path: "register",
-        element: (
-          <section className="space-y-2" aria-label="ایجاد حساب کاربری">
-            <h1 className="text-2xl font-semibold tracking-tight">ایجاد حساب کاربری</h1>
-            <p className="text-muted-foreground text-sm">
-              صفحه ثبت‌نام (ACC-P01) در تسک S1-PB01-FE-01 پیاده‌سازی می‌شود.
-            </p>
-          </section>
-        ),
+        element: <RegisterPage />,
       },
       {
         path: "profile",
