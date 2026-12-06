@@ -111,3 +111,47 @@ class ProfileUpdateForm(forms.Form):
         if not value:
             raise ValidationError("نام خانوادگی الزامی است.", code="required")
         return value
+
+
+class PasswordChangeApiForm(forms.Form):
+    """Validation form for OP-ACC-07 authenticated password change (DEC-04 / DEC-PWD-01)."""
+
+    current_password = forms.CharField(min_length=1, required=True, strip=False)
+    new_password = forms.CharField(min_length=8, required=True, strip=False)
+    new_password_confirmation = forms.CharField(min_length=8, required=True, strip=False)
+
+    def __init__(self, user, *args, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def clean_current_password(self):
+        current_password = self.cleaned_data.get("current_password") or ""
+        if not self.user.check_password(current_password):
+            raise ValidationError("رمز عبور فعلی نادرست است.", code="invalid_password")
+        return current_password
+
+    def clean(self):
+        cleaned_data = super().clean()
+        new_password = cleaned_data.get("new_password")
+        new_password_confirmation = cleaned_data.get("new_password_confirmation")
+
+        if (
+            new_password
+            and new_password_confirmation
+            and new_password != new_password_confirmation
+        ):
+            self.add_error(
+                "new_password_confirmation",
+                ValidationError(
+                    "تکرار رمز عبور جدید با رمز عبور جدید مطابقت ندارد.",
+                    code="password_mismatch",
+                ),
+            )
+
+        if new_password:
+            try:
+                validate_password(new_password, user=self.user)
+            except ValidationError as exc:
+                self.add_error("new_password", exc)
+
+        return cleaned_data
