@@ -1029,3 +1029,152 @@ class ProfileApiTests(TestCase):
         self.assertEqual(body["error"]["code"], "FIELD_INVALID")
         self.assertIn("first_name", body["field_errors"])
         self.assertIn("last_name", body["field_errors"])
+
+
+class PasswordChangeApiTests(TestCase):
+    """OP-ACC-07 (POST /api/v1/auth/password/change/) tests."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user(
+            email="pwchange.user@example.com",
+            phone_number="09120000201",
+            first_name="Pw",
+            last_name="Changer",
+            password="StrongPassword!94",
+        )
+        cls.csrf_url = reverse("accounts:csrf")
+        cls.login_url = reverse("accounts:login")
+        cls.me_url = reverse("accounts:me")
+        cls.pw_change_url = reverse("accounts:password_change")
+
+    def setUp(self):
+        super().setUp()
+        self.client = Client(enforce_csrf_checks=True)
+        self.client.get(self.csrf_url)
+        self.csrf_token = self.client.cookies["csrftoken"].value
+
+    def _login_user(self):
+        res = self.client.post(
+            self.login_url,
+            data=json.dumps(
+                {"identifier": "pwchange.user@example.com", "password": "StrongPassword!94"}
+            ),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(res.status_code, 200)
+        self.csrf_token = self.client.cookies["csrftoken"].value
+
+    def test_guest_and_csrf_and_method_enforcement(self):
+        guest_res = self.client.post(
+            self.pw_change_url,
+            data=json.dumps(
+                {
+                    "current_password": "StrongPassword!94",
+                    "new_password": "NewStrongPassword!99",
+                    "new_password_confirmation": "NewStrongPassword!99",
+                }
+            ),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(guest_res.status_code, 401)
+        self.assertEqual(guest_res.json()["error"]["code"], "AUTH_REQUIRED")
+
+        self._login_user()
+        no_csrf = self.client.post(
+            self.pw_change_url,
+            data=json.dumps({}),
+            content_type="application/json",
+        )
+        self.assertEqual(no_csrf.status_code, 403)
+        self.assertEqual(no_csrf.json()["error"]["code"], "PERMISSION_DENIED")
+
+        get_res = self.client.get(self.pw_change_url)
+        self.assertEqual(get_res.status_code, 405)
+
+    def test_wrong_current_password_or_weak_or_mismatched_new_password_returns_400(self):
+        self._login_user()
+
+        invalid_cases = [
+            (
+                "wrong_current_password",
+                {
+                    "current_password": "WrongPassword!94",
+                    "new_password": "NewStrongPassword!99",
+                    "new_password_confirmation": "NewStrongPassword!99",
+                },
+                "current_password",
+            ),
+            (
+                "mismatch_confirmation",
+                {
+                    "current_password": "StrongPassword!94",
+                    "new_password": "NewStrongPassword!99",
+                    "new_password_confirmation": "DifferentPassword!99",
+                },
+                "new_password_confirmation",
+            ),
+            (
+                "numeric_only_new_password",
+                {
+                    "current_password": "StrongPassword!94",
+                    "new_password": "1234567890",
+                    "new_password_confirmation": "1234567890",
+                },
+                "new_password",
+            ),
+        ]
+
+        for label, payload, expected_field in invalid_cases:
+            with self.subTest(case=label):
+                res = self.client.post(
+                    self.pw_change_url,
+                    data=json.dumps(payload),
+                    content_type="application/json",
+                    HTTP_X_CSRFTOKEN=self.csrf_token,
+                )
+                self.assertEqual(res.status_code, 400)
+                body = res.json()
+                self.assertEqual(body["error"]["code"], "FIELD_INVALID")
+                self.assertIn(expected_field, body["field_errors"])
+
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("StrongPassword!94"))
+
+    def test_valid_password_change_keeps_session_and_rotates_csrf(self):
+        self._login_user()
+        old_csrf = self.csrf_token
+
+        res = self.client.post(
+            self.pw_change_url,
+            data=json.dumps(
+                {
+                    "current_password": "StrongPassword!94",
+                    "new_password": "NewStrongPassword!99",
+                    "new_password_confirmation": "NewStrongPassword!99",
+                }
+            ),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=old_csrf,
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(
+            res.json(),
+            {
+                "data": {"password_changed": True},
+                "meta": None,
+                "error": None,
+            },
+        )
+        self.assertNotEqual(self.client.cookies["csrftoken"].value, old_csrf)
+
+        # Session hash updated: authenticated /me/ still works without re-login.
+        me_res = self.client.get(self.me_url)
+        self.assertEqual(me_res.status_code, 200)
+        self.assertEqual(me_res.json()["data"]["email"], "pwchange.user@example.com")
+
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("NewStrongPassword!99"))
+        self.assertFalse(self.user.check_password("StrongPassword!94"))
