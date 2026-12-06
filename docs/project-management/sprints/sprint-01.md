@@ -45,6 +45,7 @@
 - **Assigned Sprint:** Sprint 1
 - **Workstream:** Infrastructure
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi` (`sanichi`)
 - **Contract / Operation Refs:** `NO-HTTP-API` *(UI shell & `ROOT-P01` only; isolated from `DEC-33` API/CSRF wiring per `M4A`)*
 - **Status:** `Ready`
@@ -72,6 +73,7 @@
 - **Assigned Sprint:** Sprint 1
 - **Workstream:** Integration
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi` *(Mandatory Co-Signoff per `contract-change.yml`)*
 - **Contract / Operation Refs:** Global Layer 2 + `OP-ACC-01`–`OP-ACC-06` (`DEC-36` **`APPROVED`** -> [docs/contracts/openapi.yaml](../../contracts/openapi.yaml))
 - **Status:** `Ready`
@@ -98,6 +100,7 @@
 - **Assigned Sprint:** Sprint 1
 - **Workstream:** Integration
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi` (`sanichi`) *(Independent Tester & PR Reviewer; Backend fixtures, PostgreSQL test logs & Co-Verification)*
 - **Contract / Operation Refs:** `OP-ACC-01`–`OP-ACC-06` live verification
 - **Status:** `Ready`
@@ -127,6 +130,7 @@
 - **Assigned Sprint:** Sprint 1
 - **Workstream:** Frontend
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-ACC-01`, `OP-ACC-02` (`ACC-P01`)
 - **Status:** `Ready`
@@ -153,6 +157,7 @@
 - **Assigned Sprint:** Sprint 1
 - **Workstream:** Frontend
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-ACC-01`, `OP-ACC-03` (`ACC-P02`)
 - **Status:** `Ready`
@@ -179,6 +184,7 @@
 - **Assigned Sprint:** Sprint 1
 - **Workstream:** Frontend
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-ACC-04` (`ACC-P05`)
 - **Status:** `Ready`
@@ -203,6 +209,7 @@
 - **Assigned Sprint:** Sprint 1
 - **Workstream:** Frontend
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-ACC-05`, `OP-ACC-06` (`ACC-P03`, `ACC-P04`)
 - **Status:** `Ready`
@@ -232,6 +239,7 @@
 - **Assigned Sprint:** Sprint 1
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-ACC-02`
 - **Status:** `Ready`
@@ -258,6 +266,7 @@
 - **Assigned Sprint:** Sprint 1
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-ACC-01`, `OP-ACC-03` (+ global API Auth/CSRF JSON boundary)
 - **Status:** `Ready`
@@ -285,6 +294,7 @@
 - **Assigned Sprint:** Sprint 1
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-ACC-04`
 - **Status:** `Ready`
@@ -309,6 +319,7 @@
 - **Assigned Sprint:** Sprint 1
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-ACC-05`, `OP-ACC-06`
 - **Status:** `Ready`
@@ -334,6 +345,7 @@
 - **Assigned Sprint:** Sprint 1
 - **Workstream:** Testing
 - **Responsible Person:** Abolfazl Rahmati (`rhmti01`) *(Independent Tester for Sana's Backend implementation)*
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi` (`sanichi`)
 - **Contract / Operation Refs:** `OP-ACC-01`–`OP-ACC-07`
 - **Status:** `Ready`
