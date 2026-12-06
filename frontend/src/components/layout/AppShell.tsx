@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { Layers, Menu, X } from "lucide-react";
+import { Layers, LogOut, Menu, X } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router";
 
+import { useAuth } from "@/app/auth-context";
 import { Button } from "@/components/ui/button";
+import { logoutSession } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -13,11 +15,29 @@ const NAV_ITEMS = [
 ] as const;
 
 /**
- * پوسته واکنش‌گرای برنامه برای ناوبری اسپرینت ۱ (DEC-28).
+ * پوسته واکنش‌گرای برنامه برای ناوبری اسپرینت ۱ (DEC-28) و عملیات خروج (ACC-P05).
  * شامل ناوبری خطی دسکتاپ و منوی بازشونده موبایل با چیدمان راست‌به‌چپ.
  */
 export function AppShell() {
+  const { isAuthenticated, clearSession } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    if (loggingOut) {
+      return;
+    }
+    setLoggingOut(true);
+    try {
+      await logoutSession();
+      clearSession();
+      setMobileMenuOpen(false);
+    } catch {
+      // در صورت خطای 401، http.ts نشست کلاینت را پاک می‌کند
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   return (
     <div dir="rtl" lang="fa" className="bg-background text-foreground flex min-h-screen flex-col">
@@ -49,6 +69,20 @@ export function AppShell() {
                 {item.label}
               </NavLink>
             ))}
+
+            {isAuthenticated ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mr-2 gap-1.5"
+                disabled={loggingOut}
+                onClick={handleLogout}
+              >
+                <LogOut className="size-4" aria-hidden="true" />
+                <span>{loggingOut ? "در حال خروج..." : "خروج"}</span>
+              </Button>
+            ) : null}
           </nav>
 
           <Button
@@ -94,6 +128,20 @@ export function AppShell() {
                   {item.label}
                 </NavLink>
               ))}
+
+              {isAuthenticated ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-2 justify-start gap-1.5"
+                  disabled={loggingOut}
+                  onClick={handleLogout}
+                >
+                  <LogOut className="size-4" aria-hidden="true" />
+                  <span>{loggingOut ? "در حال خروج..." : "خروج"}</span>
+                </Button>
+              ) : null}
             </div>
           </nav>
         ) : null}
