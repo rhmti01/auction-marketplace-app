@@ -92,3 +92,22 @@ class LoginForm(forms.Form):
         if not value.strip():
             raise ValidationError("ایمیل یا شماره تماس الزامی است.", code="required")
         return value
+
+
+class ProfileUpdateForm(forms.Form):
+    """Validation form for OP-ACC-06 profile update (DEC-03: first_name/last_name only)."""
+
+    first_name = forms.CharField(max_length=150, required=True)
+    last_name = forms.CharField(max_length=150, required=True)
+
+    def clean_first_name(self):
+        value = (self.cleaned_data.get("first_name") or "").strip()
+        if not value:
+            raise ValidationError("نام الزامی است.", code="required")
+        return value
+
+    def clean_last_name(self):
+        value = (self.cleaned_data.get("last_name") or "").strip()
+        if not value:
+            raise ValidationError("نام خانوادگی الزامی است.", code="required")
+        return value
