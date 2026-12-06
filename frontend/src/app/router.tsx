@@ -5,6 +5,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { FoundationShellPage } from "@/pages/FoundationShellPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundShellPage } from "@/pages/NotFoundShellPage";
+import { ProfilePage } from "@/pages/ProfilePage";
 import { RegisterPage } from "@/pages/RegisterPage";
 
 /**
@@ -37,14 +38,7 @@ export const appRoutes: RouteObject[] = [
         children: [
           {
             path: "profile",
-            element: (
-              <section className="space-y-2" aria-label="پروفایل کاربری">
-                <h1 className="text-2xl font-semibold tracking-tight">پروفایل کاربری</h1>
-                <p className="text-muted-foreground text-sm">
-                  صفحه پروفایل (ACC-P03 / ACC-P04) در تسک S1-PB04-FE-01 پیاده‌سازی می‌شود.
-                </p>
-              </section>
-            ),
+            element: <ProfilePage />,
           },
         ],
       },
