@@ -3,8 +3,8 @@
 **Duration:** 2 Weeks (Weeks 7–8 of 8)
 **Sprint Goal:** Auction Settlement, Order History, and Administration — deliver atomic/idempotent server-side Auction Finalization & Scheduler (`PB14`), role-scoped Order History & Outcomes (`PB15`), hardened Admin permissions + `SEED-01..15` data + `GATE-PHASE2` Playwright E2E (`PB16`).
 **Approved PB Scope (Immutable):** `PB14`, `PB15`, `PB16`
-**Total Workload:** 9 Tasks | **30 Provisional Story Points** *(BACKEND CONSOLIDATION CRUNCH — `15` pts on `Sana Salimi` + `5` pts PG Testing [`TBD`])*
-**Pre-Sprint Contract Readiness:** **`BLOCKED`** — Requires `S4-PB14-INT-01` (`DEC-12, 17..19, 26, 29, 30`, `AUD-06`), `OQ-TEAM-01C` (PG Testing `TBD`), + Sprint 3 completion (`S3-PB10-BE-01`, `S3-PB12-BE-01`).
+**Total Workload:** 9 Tasks | **30 Provisional Story Points** *(`15` pts Backend on `Sana Salimi` [`sanichi`] + `15` pts Integration/FE/Testing on `Abolfazl Rahmati` [`rhmti01`])*
+**Pre-Sprint Contract Readiness:** **`BLOCKED`** — Requires `S4-PB14-INT-01` (`DEC-12, 17..19, 26, 29, 30`, `AUD-06`) + Sprint 3 completion (`S3-PB10-BE-01`, `S3-PB12-BE-01`).
 
 ---
 
@@ -23,13 +23,11 @@
 ### Abolfazl Rahmati *(Confirmed Frontend, Contract & E2E DRI — 10 Provisional Pts)*
 - **Integration (1 task, 2 pts — Mandatory Peer Co-Review: `Sana Salimi`):** `S4-PB14-INT-01`
 - **Frontend (1 task, 5 pts):** `S4-PB15-FE-01`
-- **Testing — Playwright Browser E2E (`GATE-PHASE2`) (1 task, 3 pts — Backend Support/Review: `Sana Salimi [Backend] / TBD [Testing]`):** `S4-PB16-TEST-01`
+- **Testing — Playwright Browser E2E (`GATE-PHASE2`) (1 task, 3 pts — Independent Tester & PR Reviewer: `Sana Salimi` [`sanichi`]):** `S4-PB16-TEST-01`
+- **Testing — Independent PG Finalize Concurrency (1 task, 5 pts — PR Reviewer: `Sana Salimi` [`sanichi`]):** `S4-PB14-TEST-01`
 
-### Sana Salimi *(Confirmed Backend DRI — 15 Provisional Pts)*
+### Sana Salimi (`sanichi`) *(Confirmed Backend DRI — 15 Provisional Pts; Independent Tester & PR Reviewer: `rhmti01`)*
 - **Backend (5 tasks, 15 pts):** `S4-PB14-BE-01`, `S4-PB14-BE-02`, `S4-PB15-BE-01`, `S4-PB16-BE-01`, `S4-PB16-BE-02`
-
-### `TBD` *(Unconfirmed Dedicated PG Concurrency Testing DRI — Pending `OQ-TEAM-01C` — 5 Provisional Pts)*
-- **Testing (1 task, 5 pts):** `S4-PB14-TEST-01`
 
 *(Zero React Admin UI or manual React Finalize trigger tasks are created per `ADR-001` & `10-cross-app-contracts.md` `C4`.)*
 
@@ -96,9 +94,9 @@
 - **Assigned Sprint:** Sprint 4
 - **Workstream:** Testing
 - **Responsible Person:** Abolfazl Rahmati
-- **Peer Reviewer / Collaborator:** `Sana Salimi (Backend) / TBD (Testing)` *(PostgreSQL seed execution, Admin `AC-24`, Backend CI verification)*
+- **Peer Reviewer / Collaborator:** `Sana Salimi` (`sanichi`) *(Independent Tester & PR Reviewer; PostgreSQL seed execution, Admin `AC-24`, Backend CI verification)*
 - **Contract / Operation Refs:** End-to-End validation across all `OP-*` + `/admin/` + `SEED-01..15`
-- **Status:** `Blocked (Owner TBD & Open DEC)`
+- **Status:** `Blocked (Open DEC)`
 - **Estimate:** `3` *(Provisional)*
 - **Priority:** `Critical`
 - **Dependencies:** `S1-PB04-INT-02`, `S2-PB09-TEST-01`, `S3-PB10-TEST-01`, `S3-PB12-TEST-01`, `S4-PB14-TEST-01`, `S4-PB15-FE-01`, `S4-PB16-BE-01`, `S4-PB16-BE-02`
@@ -111,12 +109,12 @@
 - **Test Plan & Acceptance Criteria:**
   1. All `AC-01`–`AC-25` scenarios, 47 baseline tests, `DB-G08` concurrency proofs, FE checks, and Playwright E2E pass on PostgreSQL 17 with zero skipped assertions.
   2. Transparently logs `CON-05` Instructor/TA status without false compliance claims.
-- **Definition of Ready Gate:** Blocked until all upstream S1–S4 tasks & `SEED-01..15` merge and `OQ-TEAM-01C` (Testing owner) closes.
+- **Definition of Ready Gate:** Blocked until all upstream S1–S4 tasks & `SEED-01..15` merge.
 - **Definition of Done:** Full CI & E2E outputs verified post-final edit; dual peer review approved (`GATE-PHASE2`).
 
 ---
 
-### Group B — Sana Salimi *(Confirmed Backend DRI)* & `TBD` *(Dedicated PG Concurrency Testing DRI — Pending `OQ-TEAM-01C`)*
+### Group B — Sana Salimi (`sanichi`) *(Backend DRI)* & Independent PG Testing (`rhmti01`)
 
 #### `S4-PB14-BE-01` — Implement Internal ORD-07 Order Factory & Atomic/Idempotent Finalize Service (C4)
 - **Unique Task ID:** `S4-PB14-BE-01`
@@ -173,10 +171,10 @@
 - **Parent Product Backlog ID:** `PB14`
 - **Assigned Sprint:** Sprint 4
 - **Workstream:** Testing
-- **Responsible Person:** TBD
-- **Peer Reviewer / Collaborator:** Abolfazl Rahmati & Sana Salimi
+- **Responsible Person:** Abolfazl Rahmati (`rhmti01`) *(Independent Tester for Sana's Backend implementation)*
+- **Peer Reviewer / Collaborator:** `Sana Salimi` (`sanichi`)
 - **Contract / Operation Refs:** **`NO-HTTP-API`** *(Internal `C4` / `ORD-07` / `C3` Lock Parity — `DB-G08` Proof)*
-- **Status:** `Blocked (Owner TBD & Open DEC)`
+- **Status:** `Blocked (Open DEC)`
 - **Estimate:** `5` *(Provisional)*
 - **Priority:** `Critical`
 - **Dependencies:** `S4-PB14-BE-01`, `S4-PB14-BE-02`
@@ -188,7 +186,7 @@
 - **Test Plan & Acceptance Criteria:**
   1. Concurrent finalizations and boundary bid-vs-finalize threads on PostgreSQL 17 produce `<= 1` consistent `Order` deterministically (`AC-20..22`, `BR-39`).
   2. Rollback check proves zero partial `finalized_at` without `Order`.
-- **Definition of Ready Gate:** Blocked on `OQ-TEAM-01C` (unconfirmed Testing owner) and `S4-PB14-BE-01/02`.
+- **Definition of Ready Gate:** Blocked on Sprint 4 `DEC-*` gates and `S4-PB14-BE-01/02`.
 - **Definition of Done:** Runs in `PostgreSQL Backend Checks` CI (`--verbosity 2`, zero skips); PR merged.
 
 #### `S4-PB15-BE-01` — Implement Buyer Purchases, Seller Sales, Order Detail & Outcome APIs (AC-23,25)
@@ -270,7 +268,7 @@
 
 - **Inbound Dependencies:** Relies on Sprint 3 `S3-PB10-*`, `S3-PB11-*`, `S3-PB12-*`, `S3-PB13-*`.
 - **Sprint 4 Risks:**
-  - **Backend Crunch (`15` pts on `Sana Salimi` + `5` pts PG Testing [`TBD`]):** `C4` settlement + scheduler + bid-race tests + Order APIs + Admin + `SEED-01..15` compress behind `S3-PB12-BE-01`. Any Sprint 3 slip directly squeezes `S4-PB16-TEST-01`.
+  - **Backend Crunch (`15` pts on `Sana Salimi` + `5` pts PG Concurrency Testing on `Abolfazl Rahmati`):** `C4` settlement + scheduler + bid-race tests + Order APIs + Admin + `SEED-01..15` compress behind `S3-PB12-BE-01`. Any Sprint 3 slip directly squeezes `S4-PB16-TEST-01`.
   - **Academic Compliance Risk (`CON-05`):** Pursue explicit Instructor/TA approval on React SPA prior to grading submission.
 - **Review Checkpoints:**
   - *Day 2:* `S4-PB14-INT-01` OpenAPI order/outcome specs locked; `S4-PB14-BE-01` & `S4-PB15-FE-01` started in parallel.

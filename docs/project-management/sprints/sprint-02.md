@@ -4,7 +4,7 @@
 **Sprint Goal:** Product Catalog and Product Management — deliver public category listing, seller product creation/management (`DIRECT` end-to-end + `AUCTION` hooks for Sprint 3 `PB11`), catalog listing/search/filtering, and product detail views (`PB05`–`PB09`).
 **Approved PB Scope (Immutable):** `PB05`, `PB06`, `PB07`, `PB08`, `PB09`
 **Total Workload:** 11 Tasks | **31 Provisional Story Points** *(OVERLOAD RISK — 5 PBs in 2 weeks; provisional Fibonacci estimates)*
-**Pre-Sprint Contract Readiness:** **`BLOCKED`** — Awaiting `S2-PB06-INT-01` closure of `DEC-05..09, 13, 20, 24, 27` + `OQ-PM-01` (`PB06`/`PB11` split) and dedicated Testing ownership (`S2-PB09-TEST-01` = `TBD`, `OQ-TEAM-01C`; Sana Salimi confirmed Backend DRI).
+**Pre-Sprint Contract Readiness:** **`BLOCKED`** — Awaiting `S2-PB06-INT-01` closure of `DEC-05..09, 13, 20, 24, 27` + `OQ-PM-01` (`PB06`/`PB11` split). *(Team ownership `OQ-TEAM-01A/B/C` is resolved: `rhmti01` <-> `sanichi` reciprocal cross-testing).*
 
 ---
 
@@ -32,8 +32,8 @@
 ### Sana Salimi *(Confirmed Backend DRI — 13 Provisional Pts)*
 - **Backend (5 tasks, 13 pts):** `S2-PB05-BE-01`, `S2-PB06-BE-01`, `S2-PB07-BE-01`, `S2-PB08-BE-01`, `S2-PB09-BE-01`
 
-### `TBD` *(Unconfirmed Dedicated Testing DRI — Pending `OQ-TEAM-01C` — 3 Provisional Pts)*
-- **Testing (1 task, 3 pts):** `S2-PB09-TEST-01`
+### Independent Testing Assignment (`rhmti01` <-> `sanichi`)
+- **Testing (1 task, 3 pts — Independent Tester: `Abolfazl Rahmati` [`rhmti01`], PR Reviewer: `Sana Salimi` [`sanichi`]):** `S2-PB09-TEST-01`
 
 *(Note: No Frontend Admin Category CRUD task is created for `PB05` because `CAT-P06` uses Django Admin `/admin/` outside React SPA.)*
 
@@ -168,7 +168,7 @@
 
 ---
 
-### Group B — Sana Salimi *(Confirmed Backend DRI)* & `TBD` *(Dedicated Testing DRI — Pending `OQ-TEAM-01C`)*
+### Group B — Sana Salimi (`sanichi`) *(Backend DRI)* & Independent Testing (`rhmti01`)
 
 #### `S2-PB05-BE-01` — Harden CategoryAdmin Permissions, Public Categories Read Endpoint & Tests
 - **Unique Task ID:** `S2-PB05-BE-01`
@@ -299,10 +299,10 @@
 - **Parent Product Backlog ID:** `PB09`
 - **Assigned Sprint:** Sprint 2
 - **Workstream:** Testing
-- **Responsible Person:** TBD
-- **Peer Reviewer / Collaborator:** Abolfazl Rahmati & Sana Salimi
+- **Responsible Person:** Abolfazl Rahmati (`rhmti01`) *(Independent Tester for Sana's Backend implementation)*
+- **Peer Reviewer / Collaborator:** `Sana Salimi` (`sanichi`)
 - **Contract / Operation Refs:** `OP-CAT-01`–`OP-CAT-06`
-- **Status:** `Blocked (Owner TBD & Open DEC)`
+- **Status:** `Blocked (Open DEC)`
 - **Estimate:** `3` *(Provisional)*
 - **Priority:** `High`
 - **Dependencies:** `S2-PB05-BE-01`, `S2-PB06-BE-01`, `S2-PB07-BE-01`, `S2-PB08-BE-01`, `S2-PB09-BE-01`
@@ -314,7 +314,7 @@
 - **Test Plan & Acceptance Criteria:**
   1. `AC-06`, `AC-09`, `PB07` edit locks, and `PB05` Admin CRUD assertions 100% pass on PostgreSQL 17.
   2. Temporary uploaded images never pollute tracked repo or `backend/media/`.
-- **Definition of Ready Gate:** Blocked on `OQ-TEAM-01C` (unconfirmed Testing owner) and upstream `S2-PB05..09-BE-01`.
+- **Definition of Ready Gate:** Blocked on Sprint 2 `DEC-*` gates and upstream `S2-PB05..09-BE-01`.
 - **Definition of Done:** `PostgreSQL Backend Checks` CI green (`--verbosity 2`, zero skipped assertions); PR merged.
 
 ---
@@ -324,7 +324,7 @@
 - **Inbound Dependencies:** Relies on Sprint 1 `S1-PB01-INFRA-01`, `S1-PB01-INT-01`, `S1-PB02-BE-01`, and `S1-PB02-FE-01`.
 - **Outbound Sprint Dependencies:** `S2-PB06-BE-01/FE-01`, `S2-PB07-FE-01`, and `S2-PB09-BE-01/FE-01` unlock Sprint 3 `PB10` (Direct Purchase) and `PB11` (Auction Config).
 - **Sprint 2 Risks:**
-  - **OVERLOADED SPRINT (`5` PBs, `31` pts):** Five full catalog PBs (`13` `Sana Salimi` Backend pts + `3` `TBD` Testing pts + `15` `Abolfazl` pts) leave zero buffer if `S2-PB06-INT-01` slips past Day 2.
+  - **OVERLOADED SPRINT (`5` PBs, `31` pts):** Five full catalog PBs (`13` `Sana Salimi` Backend pts + `18` `Abolfazl` Frontend/Integration/Testing pts) leave zero buffer if `S2-PB06-INT-01` slips past Day 2.
   - **Sprint 2 ↔ Sprint 3 Auction Coupling (`OQ-PM-01`):** Rejecting orphan `Product(AUCTION)` creation in Sprint 2 preserves DB integrity until `S3-PB11-BE-01` lands.
 - **Review Checkpoints:**
   - *Day 2:* `S2-PB06-INT-01` OpenAPI Catalog schema locked; `S2-PB05-BE-01` reviewed.

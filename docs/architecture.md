@@ -125,11 +125,11 @@
   * پنل مدیریت: Django Admin با حفظ موتور داخلی `DjangoTemplates`
   * پایگاه داده فعال پروژه: PostgreSQL (نسخه 17.12 تأییدشده؛ پیکربندی‌شده در `backend/config/settings.py` با `psycopg[binary]==3.3.9` و `python-dotenv==1.2.4`، پایگاه توسعه `auction_marketplace_db` و پایگاه آزمون مجزا `test_auction_marketplace_db`).
   * SQLite کنار گذاشته شده است و در معماری فعال هیچ fallback برای SQLite وجود ندارد (فایل قدیمی و غیرردیابی‌شده `db.sqlite3` در جریان مهاجرت `P2-02` پاک‌سازی شده است).
-* **فرانت‌اند (`frontend/` در ساختار هدف Monorepo — هنوز ایجاد نشده است):**
+* **فرانت‌اند (`frontend/` — اسکلت پایه ادغام‌شده در `main` در `P2-04`):**
   * رابط کاربری انحصاری فروشگاه: React، Vite، TypeScript، React Router، Tailwind CSS، shadcn/ui، React Hook Form، Native Fetch API و state/hookهای سبک React (بدون Next.js، Redux، Zustand و TanStack Query)
   * تست فرانت‌اند: Vitest، React Testing Library و Playwright
   * طراحی بصری و دیزاین سیستم: Figma و Design System موجود با ابزار Figwright MCP در Antigravity
-* **مدیریت سورس‌کد و کار تیمی:** Git & GitHub (GitHub Issues و GitHub Projects به‌عنوان مرجع تسک‌ها، branchهای ویژگی و Pull Request به `main` با بازبینی انسانی، و کیت عامل برنامه‌ریزی‌شده Antigravity — معماری مرجع در بسته `P2-03B` / `PR #3` `b219b9d` و `PR #4` `2f73b26` ثبت شده و فایل‌های زمان‌اجرای آن هنوز ایجاد نشده‌اند)
+* **مدیریت سورس‌کد و کار تیمی:** Git & GitHub (GitHub Issues و GitHub Projects به‌عنوان مرجع تسک‌ها، ساختار دو نفره `rhmti01` و `sanichi` با آزمون متقابل `IMPLEMENTER != INDEPENDENT TESTER`، قالب‌ها و CI در `.github/` و کیت عامل Antigravity در `AGENTS.md` و `.agents/` ادغام‌شده در `main`)
 
 ---
 
@@ -149,5 +149,5 @@
   - `backend/config/`
   - `backend/manage.py` (به همراه `backend/requirements.txt` و `backend/.env.example`)
   - importهای پایتونی از داخل `backend/` به‌صورت `apps.*` (مانند `apps.catalog` و `apps.core`) هستند؛ برچسب اپلیکیشن‌های جنگو (`app_label`: `catalog`، `accounts`، `auctions`، `orders`، `core`)، رشته‌های رابطه مانند `catalog.Product`، تاریخچه ۳۴ مهاجرت و ۴۷ تست PostgreSQL بدون تغییر حفظ شده‌اند.
-- **ساختار آینده (هنوز پیاده‌سازی نشده):** برنامه React در `frontend/` و سایر زیرساخت‌های مشترک ریشه مخزن (`.github/` و Agent Kit) در گام‌های بعدی ایجاد می‌شوند؛ مستندات ریشه (`README.md`، `docs/`)، `.gitignore` و `.vscode/` در ریشه مخزن قرار دارند.
+- **ساختار تکمیل‌شده زیرساختی و گام‌های آتی:** اسکلت پایه `frontend/`، `.github/` و `.agents/` در `main` ادغام شده‌اند و قرارداد Sprint 1 در [openapi.yaml](contracts/openapi.yaml) قفل شده است؛ مستندات ریشه (`README.md`، `docs/`)، `.gitignore` و `.vscode/` در ریشه مخزن قرار دارند و پیاده‌سازی Viewها/Formهای `backend/` (`MCR-001` استراتژی A)، صفحات `frontend/` و بستن تصمیم‌های باز Sprint 2–4 گام‌های اجرایی آتی هستند.
 - **حفظ یکپارچگی اپ‌ها:** اپلیکیشن زیرساختی `apps.core` محل کدهای مشترک مستقل از دامنه است و نباید به اپلیکیشن‌های دامنه وابسته باشد. مدل abstract به نام `TimeStampedModel` فیلدهای `created_at` و `updated_at` را در اختیار مدل‌های نیازمند هر دو فیلد قرار می‌دهد و جدول مستقلی ندارد.

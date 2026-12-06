@@ -2,7 +2,7 @@
 
 - **Document ID:** `P2-03B.1-ROADMAP`
 - **Revision:** `P2-03B.2.0` (`M2` Documentation Synchronization — `M0`, `M0.5`, `M1` Completed; `DEC-AG-01..04`, `DEC-AG-10..12` `ACCEPTED`)
-- **Status:** `PARTIALLY AUTHORIZED` (`M0`, `M0.5`, `M1` `COMPLETED` on `main`; `DEC-AG-01..04`, `DEC-AG-06`, `DEC-AG-08`, `DEC-AG-10..12` `ACCEPTED` on `2026-11-30`; `M2` `AUTHORIZED TO START`; `M3`–`M6` Pending)
+- **Status:** `M2 COMPLETED & MERGED` (`M0`, `M0.5`, `M1`, `M2` `COMPLETED` on `main` via `P2-05` / `3896faa`; Stage 1 Decision Lock `4a5d399` merged; `DEC-AG-05`, `DEC-AG-07`, `DEC-AG-09` remain `PROPOSED`; `M3`–`M6` Pending)
 - **Companion Documents:** [Architecture Blueprint](./architecture.md) | [Decision Register](./decision-register.md)
 - **Project Implementation Context:** Aligns with Gate 0 (`P2-03`) and Phase 2 vertical delivery gates (`accounts -> catalog -> orders -> auctions`) in [15-implementation-roadmap.md](../../phase2/15-implementation-roadmap.md) and [ADR-001](../../adr/ADR-001-monorepo-react-django-architecture.md).
 
@@ -14,19 +14,19 @@
 2. **Milestone-Scoped `DEC-AG` Approval:** Each `DEC-AG-*` decision requires explicit approval by Project Lead (`rhmti01`) **before its first dependent milestone** (as of **`2026-11-30`**, **`DEC-AG-01`–`DEC-AG-04`**, **`DEC-AG-06`**, **`DEC-AG-08`**, and **`DEC-AG-10`–`DEC-AG-12`** are **`ACCEPTED`**; **`DEC-AG-05`**, **`DEC-AG-07`**, and **`DEC-AG-09`** remain **`PROPOSED`**):
    - **Before `M0.5`:** `DEC-AG-08` — **`ACCEPTED`** (`2026-11-30`, Option A) -> **`M0.5` `COMPLETED`** (PR #5, merge `1cc9b45`, source `1d10d73`)
    - **Before `M1`:** `DEC-AG-06` — **`ACCEPTED`** (`2026-11-30`, Option A) -> **`M1` `COMPLETED`** (PR #7, merge `8260408`, source `c3483a3`)
-   - **Before `M2`:** `DEC-AG-01`, `DEC-AG-02`, `DEC-AG-03`, `DEC-AG-04`, `DEC-AG-10`, `DEC-AG-11`, `DEC-AG-12` — **`ACCEPTED`** (`2026-11-30`, Option A) -> **`M2` `AUTHORIZED TO START`** (`M0`, `M0.5`, `M1` merged; `NOT COMPLETED`)
+   - **Before `M2`:** `DEC-AG-01`, `DEC-AG-02`, `DEC-AG-03`, `DEC-AG-04`, `DEC-AG-10`, `DEC-AG-11`, `DEC-AG-12` — **`ACCEPTED`** (`2026-11-30`, Option A) -> **`M2` `COMPLETED & MERGED`** (`P2-05` / `PR #13` `3896faa`)
    - **Before `M3`:** `DEC-AG-05`, `DEC-AG-07`, `DEC-AG-09` — **`PROPOSED`**
    - **Before `M5`:** `DEC-AG-07` *(first required before `M3`; also governs `M5`)* — **`PROPOSED`**
    - **Before `M6`:** `DEC-AG-11`, `DEC-AG-12` *(first required before `M2`; also govern `M6`)* — **`ACCEPTED`** (`2026-11-30`, Option A; `M6` remains **`DEFERRED / PROPOSED`** pending `M2`, `M3`, `M5`, and Phase 2 gates)
 3. **Clean Documentation & CI Foundation Before Agent Kit Deployment:** `M0.5` (PR #5) resolved post-`P2-02` documentation drift *before* `M2`, and `M1` (PR #7) landed `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/`, and PostgreSQL 17 CI (complemented by external GitHub branch ruleset `protect-main`) *before* `M2` introduces `pr-preflight` (eliminating the M1/M2 dependency mismatch).
-4. **UI Foundation (`M4A`) Separated from API Contract Integration (`M4B`):** `DEC-33` stays `OPEN` until `M4B`; `M4A` must never implement or assume unapproved Fetch/CSRF/CORS/Vite proxy wiring.
+4. **UI Foundation (`M4A`) Separated from API Contract Integration (`M4B`):** `M4A` (`frontend/` foundation) merged cleanly in `P2-04`; subsequently `DEC-33` (`APPROVED` `2026-12-06`) and Sprint 1 OpenAPI (`docs/contracts/openapi.yaml`) unlocked `M4B` Sprint 1 API integration.
 5. **Staged Universal Base Extraction (`M6`):** Extracting `.agents/base/` is a staged future capability once Phase 2 proves the parameterized Core Skills—requiring no second repository during Phase 2.
 
 ```mermaid
 flowchart LR
     M0["M0 (P2-03B): Architecture Blueprint & Closeout [COMPLETED: PR #3, PR #4]"] --> M05["M0.5: Docs Alignment Sync [COMPLETED: PR #5]"]
     M0 --> M1["M1 (P2-03A): GitHub Templates & PG17 CI [COMPLETED: PR #7]"]
-    M05 --> M2["M2 (P2-03B.2): 3-Layer Core + Profile + Antigravity Adapter [DEC-AG-01..04,10..12 ACCEPTED -> Authorized]"]
+    M05 --> M2["M2 (P2-05): 3-Layer Core + Profile + Antigravity Adapter [COMPLETED: PR #13]"]
     M1 --> M2
     M2 --> M3["M3 (P2-03B.3): Fail-Safe Hooks & CI Validation [DEC-AG-05,07,09 PROPOSED]"]
     M3 --> M4A["M4A: Frontend UI Foundation & Figwright (No API/CSRF)"]
@@ -102,7 +102,7 @@ flowchart LR
 
 ### Milestone M2 (`P2-03B.2`): Three-Layer Core, Project Profile & Antigravity Runtime Adapter
 
-- **Authorization Status:** **`AUTHORIZED TO START`** (**not completed**; all `M2` dependencies are merged into `main` and all seven required `DEC-AG` approvals are satisfied as of `2026-11-30`).
+- **Authorization Status:** **`COMPLETED & MERGED`** via `P2-05` (`PR #13` `3896faa`; historically `AUTHORIZED TO START` on `2026-11-30` once `M2` dependencies and the seven `DEC-AG` approvals were satisfied).
 - **Dependencies:** `M0` (PR #3 `b219b9d`, PR #4 `2f73b26`), **`M0.5`** (PR #5 `1cc9b45`), and **`M1`** (PR #7 `8260408`) merged into `main` — **all `M2` dependencies satisfied** (ensuring `docs/` consistency and `.github/pull_request_template.md` + PostgreSQL 17 CI exist before `pr-preflight` lands).
 - **Required `DEC-AG` Approvals Before Starting:** **`DEC-AG-01`, `DEC-AG-02`, `DEC-AG-03`, `DEC-AG-04`, `DEC-AG-10`, `DEC-AG-11`, `DEC-AG-12`** — **all 7 `ACCEPTED`** (Option A, approved by `rhmti01` on `2026-11-30`).
 - **Owners:** `rhmti01` (Author); Backend Dev (Review upon onboarding).
@@ -127,7 +127,7 @@ flowchart LR
 ### Milestone M3 (`P2-03B.3`): Cross-Platform Lifecycle Hooks & CI Static Validation
 
 - **Authorization Status:** **`PROPOSED / NOT AUTHORIZED`** (blocked on `M2` completion/merge and `DEC-AG-05`, `DEC-AG-07`, `DEC-AG-09` approvals; `M1` is completed and merged).
-- **Dependencies:** `M1` is completed and merged via PR #7 (`8260408`). `M2` is `AUTHORIZED TO START` but not completed or merged; `M3` requires `M2` completion and merge into `main` before it can start.
+- **Dependencies:** `M1` is completed and merged via PR #7 (`8260408`), and **`M2` is `COMPLETED & MERGED` via `P2-05` (`3896faa`)**. `M3` remains blocked on `DEC-AG-05`, `DEC-AG-07`, and `DEC-AG-09` (`PROPOSED`).
 - **Required `DEC-AG` Approvals Before Starting:** **`DEC-AG-05`, `DEC-AG-07`, `DEC-AG-09`** *(currently **`PROPOSED`** — must be approved by `rhmti01` before starting)*.
 - **Owners:** `rhmti01` (Implementation & Windows live test); Backend Dev (Cross-review).
 - **Deliverables:**
@@ -228,7 +228,7 @@ flowchart LR
 
 | Phase 2 Gate ([15-implementation-roadmap.md](../../phase2/15-implementation-roadmap.md)) | Required Agent System Milestones & Blocking `DEC` Prerequisites |
 |---|---|
-| **Pre-Gate 1 (`frontend/` + Layer 2 Specs)** | `M0`, `M0.5`, and `M1` are completed and merged to `main`; `M2` (currently only `AUTHORIZED TO START`, not completed) and `M3` (currently `PROPOSED / NOT AUTHORIZED`) must also be completed and merged to `main` before Pre-Gate 1 is satisfied; Backend Dev onboarded; `M4A` ready with `frontend/` + `DEC-15` + Figma; `M4B` ready once `DEC-14,16,27,28,31..33,35` close. |
+| **Pre-Gate 1 (`frontend/` + Layer 2 Specs)** | `M0`, `M0.5`, `M1`, and **`M2` (`P2-05` / `3896faa`)** are completed and merged to `main`; `M3` remains `PROPOSED / NOT AUTHORIZED` (`DEC-AG-05`, `DEC-AG-07`, `DEC-AG-09` `PROPOSED`); `P2-04` (`frontend/`) merged; Sprint 1 `DEC-*` (`DEC-01..04, 14, 15, 21, 22, 28, 31..33`) `APPROVED` (`4a5d399`); `M4B` Sprint 2–3 still awaits `DEC-16, 27, 35`. |
 | **`GATE-ACC` (`accounts`)** | `M4A` + `M4B` active (for concurrent frontend); `DEC-01..04,21,22` closed; `pre-task-gate`, `django-verify`, `pr-preflight`, and `api-contract-align` active. |
 | **`GATE-CAT` (`catalog`)** | `DEC-05..09,13,20,24` closed; `figma-to-react` verified for `CAT-P01..05`; `C1` atomic `Product+Auction` audited by `contract-auditor`. |
 | **`GATE-ORD` (`orders`)** | `DEC-11,20,26,35` closed; PostgreSQL `select_for_update()` concurrency tests (`DB-G08`) verified via `django-verify` + CI. |

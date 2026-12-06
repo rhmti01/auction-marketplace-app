@@ -8,7 +8,7 @@
 
 ## ۲. توالی اجباری پیش از هر تسک
 
-1. [ADR-001](../adr/ADR-001-monorepo-react-django-architecture.md)، `docs/phase2/README.md`، `00-master-spec.md` و `01-feature-inventory.md` را بخوان (و در آینده پس از ایجاد فایل‌های زمان‌اجرای Agent Kit مطابق معماری `P2-03B`، ابتدا سند نقطه‌ورود مشترک ریشه و Rules/Skills فعال را مرور کن).
+1. [ADR-001](../adr/ADR-001-monorepo-react-django-architecture.md)، [AGENTS.md](../../AGENTS.md)، [source-of-truth.md](../governance/source-of-truth.md)، `docs/phase2/README.md`، `00-master-spec.md` و `01-feature-inventory.md` را بخوان و Rules/Skills فعال در `.agents/` را مرور کن.
 2. Feature ID، BR ID، owner app، FR/PB و AC و شماره GitHub Issue مرتبط را پیدا کن.
 3. `04-open-decisions.md` را برای تصمیم‌های موثر بررسی کن؛ اگر OPEN است `BLOCKED_BY_DECISION` اعلام و کد را تغییر نده.
 4. گیت قبلی در `15` و پیش‌نیازهای ساختاری Monorepo باید PASS باشند.
@@ -19,7 +19,7 @@
 ## ۳. قالب استاندارد تسک اجرایی آینده
 
 ```yaml
-Task-ID: P2-<LAYER-OR-APP>-<NNN>
+Task-ID: <S<sprint>-PB<nn>-<WS>-<seq> (e.g. S1-PB01-BE-01) | Legacy: P2-<LAYER-OR-APP>-<NNN>
 GitHub-Issue: "#<issue-number>"
 Title: <عنوان دقیق>
 Phase: 2
@@ -67,7 +67,7 @@ Owner-Approval: REQUIRED
 | موضوع | مرجع اصلی |
 |---|---|
 | تصمیم معماری Monorepo + React + Django | [ADR-001](../adr/ADR-001-monorepo-react-django-architecture.md) |
-| هدایت اجرایی Agentها و مرز مخزن (آینده) | معماری پیشنهادی Agent Kit در `../engineering/agent-system/` (`P2-03B`: نقطه‌ورود ریشه تحت `DEC-AG-01` `PROPOSED`، Rules، Agent Skills، Workflow Specs قابل‌حمل، آداپتورهای Antigravity و مانیفست‌های کشف — *فایل‌های زمان‌اجرا هنوز ایجاد نشده‌اند و صرفاً به مراجع حقیقت ارجاع می‌دهند*) |
+| هدایت اجرایی Agentها و مرز مخزن | فایل‌های عملیاتی در [AGENTS.md](../../AGENTS.md) و `.agents/` (`MANIFEST.yaml`, `profile.yaml`, Rules, Skills, Workflow Specs و آداپتورهای Antigravity)؛ مستندات طراحی در `../engineering/agent-system/` |
 | مدیریت و اولویت تسک‌ها | GitHub Issues و GitHub Projects |
 | فازهای استاد | PDF استاد و نگاشت `00-master-spec.md` |
 | نیازمندی عملکردی | IEEE 830 + `00/01` و تصمیمات مصوب |
@@ -79,7 +79,7 @@ Owner-Approval: REQUIRED
 | نام API/مسیرهای React/فرم‌ها پس از طراحی | نسخه `APPROVED` آینده از `11` و طراحی فنی لایه دوم |
 | معیار پذیرش | `14-acceptance-criteria.md` |
 
-رابطه با Agent Kit آینده: فایل‌های زمان‌اجرای Agent Kit بر اساس معماری `P2-03B` (شامل نقطه‌ورود پیشنهادی ریشه، Rules، Agent Skills، Workflow Specs قابل‌حمل — متمایز از `.agents/workflows/` منسوخ و Antigravity Dynamic Workflows — و آداپتورهای Antigravity که در گام‌های مجزا پس از تصویب تصمیم‌های `DEC-AG-*` آماده می‌شوند و اکنون نباید ساخته شوند) لایه راهبری عملیاتی Antigravity برای هر دو توسعه‌دهنده (`rhmti01` و توسعه‌دهنده بک‌اند) خواهند بود؛ آن فایل‌ها باید به `ADR-001` و `docs/phase2/*` ارجاع دهند و حق تناقض یا دورزدن قفل‌های `04-open-decisions.md` را ندارند.
+رابطه با Agent Kit عملیاتی: فایل‌های زمان‌اجرای `AGENTS.md` و `.agents/` لایه راهبری عملیاتی Antigravity برای هر دو عضو تیم (`rhmti01` و `sanichi`) هستند و باید به `ADR-001`، `source-of-truth.md` و `04-open-decisions.md` ارجاع دهند بدون دورزدن قفل‌های `OPEN` (`DEC-AG-05/07/09` همچنان `PROPOSED` هستند).
 
 در صورت تناقض باید **منبع، متن دو ادعا و اثر تصمیم** گزارش شود؛ هرگز یکی را در سکوت نادیده نگیر.
 
@@ -102,11 +102,11 @@ Owner-Approval: REQUIRED
 
 | بخش / مرحله | فقط مسئولیت این بخش | نیازمند قرارداد مشترک |
 |---|---|---|
-| `backend/accounts` | User/Django Forms/Session Auth/CSRF/profile JSON Views | قرارداد پاکت خطا/API و سیاست `DEC-01..04,21,22,31..33` |
+| `backend/accounts` | User (`MCR-001`)/Django Forms/Session Auth/CSRF/profile JSON Views | قفل‌شده در `openapi.yaml` (`DEC-01..04,21,22,31..33,DEC-PWD-01,MCR-001` `APPROVED`) |
 | `backend/catalog` | Product/Category/Django Forms/JSON Views | ایجاد اتمیک Auction در عملیات ترکیبی، بدون کد تکراری |
 | `backend/orders` | خرید مستقیم/Order JSON Views و نمایش سوابق | قرارداد Order(AUCTION) برای Finalize |
 | `backend/auctions` | Bid/Finalize/Scheduler و JSON Views | تعامل اتمیک با Order و Product |
-| `frontend/` (`rhmti01` / UI) | صفحات React Router، کامپوننت‌های Tailwind/shadcn/ui منطبق با Figma (Figwright MCP)، React Hook Form، Fetch (`credentials`, CSRF) | قرارداد `APPROVED` لایه دوم از API، خطاها (`DEC-14/31`) و مسیرها (`DEC-28/32`) |
+| `frontend/` (`rhmti01` / UI) | صفحات React Router، کامپوننت‌های Tailwind/shadcn/ui منطبق با Figma (Figwright MCP)، React Hook Form، Fetch (`credentials`, CSRF) | اسپرینت ۱ در `openapi.yaml` قفل شده؛ اسپرینت ۲–۴ منتظر بسته‌شدن تصمیم‌های `OPEN` مرتبط |
 
 توسعه‌دهنده اول (`rhmti01`) پیش از پیوستن توسعه‌دهنده دوم به بک‌اند، آماده‌سازی ساختار Monorepo، اسناد معماری و قراردادهای پایه را پیش می‌برد؛ طراحی و تغییر هم‌زمان دو سوی قرارداد بدون تسک مشترک ممنوع است.
 
@@ -139,4 +139,4 @@ Owner-Approval: REQUIRED
 
 ## ۱۱. تاریخچه `P2-01` / `P2-02` و وضعیت پیش از کدنویسی ویژگی‌ها
 
-فاز اول روی PostgreSQL 17.12 در کمیت تاریخی `71f4d3f` بسته و تایید شده است. هم‌ترازی مستندات لایه اول (`P2-01A` `fcc85f5`، `P2-01B.1` `cc26446`، `P2-01B.2` `4759fa4` و `P2-01C`) در `PR #1` (`9df6432`)، مهاجرت کنترل‌شده Django به `backend/` (`P2-02`) در `PR #2` (`46df0c6`) و بسته معماری Agent System (`P2-03B`) در `PR #3` (`b219b9d`) و `PR #4` (`2f73b26`) به `main` ادغام شده‌اند. در وضعیت فعلی، ساختار `backend/` روی `main` مستقر است اما ساخت `frontend/`، راه‌اندازی `.github/` CI و قالب‌ها، پیاده‌سازی فایل‌های زمان‌اجرای Agent Kit (منوط به تصویب‌های `DEC-AG` باقی‌مانده)، بسته‌شدن تصمیم‌های مسدودکننده در `04-open-decisions.md` و تصویب قراردادهای فنی لایه دوم هنوز انجام نشده‌اند. ترتیب مجاز بعدی پیش از شروع توسعه عمودی `accounts → catalog → orders → auctions` عبارت است از: تکمیل زیرساخت CI/قالب‌های GitHub و استقرار زمان‌اجرای Agent Kit (پس از تصویب‌های مربوط) ← بستن تصمیم‌های مسدودکننده در `04-open-decisions.md`، راه‌اندازی `frontend/` و تصویب قراردادهای فنی لایه دوم ← ورود کنترل‌شده به گیت‌های توسعه ویژگی. بدون گذر از گیت مربوط، هیچ Agent نباید وارد تغییر کد فاز دوم شود.
+فاز اول روی PostgreSQL 17.12 در کمیت تاریخی `71f4d3f` بسته و تایید شده است. هم‌ترازی مستندات لایه اول (`P2-01A` `fcc85f5`، `P2-01B.1` `cc26446`، `P2-01B.2` `4759fa4` و `P2-01C`) در `PR #1` (`9df6432`)، مهاجرت کنترل‌شده Django به `backend/` (`P2-02`) در `PR #2` (`46df0c6`) و بسته معماری Agent System (`P2-03B`) در `PR #3` (`b219b9d`) و `PR #4` (`2f73b26`) به `main` ادغام شده‌اند. در وضعیت فعلی، `backend/`، `.github/`، `frontend/` و `.agents/` روی `main` مستقر هستند، تصمیم‌های اسپرینت ۱ و `MCR-001` استراتژی A در Stage 1 (`4a5d399`) تصویب شده‌اند و قرارداد HTTP اسپرینت ۱ در [openapi.yaml](../contracts/openapi.yaml) قفل شده است. پیاده‌سازی کد فیچرها (`accounts → catalog → orders → auctions`) با رعایت گیت‌های باقیمانده Sprint 2–4 در `04-open-decisions.md` انجام می‌شود.

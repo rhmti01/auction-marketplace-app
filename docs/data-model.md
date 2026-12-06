@@ -11,17 +11,17 @@
 
 #### مدل `User`
 * **جدول دیتابیس:** `accounts_user`
-* **توضیحات:** مبتنی بر `AbstractUser` جنگو به عنوان مدل اختصاصی کاربر. هر کاربر می‌تواند هم در نقش فروشنده و هم خریدار/پیشنهاددهنده فعالیت کند.
+* **توضیحات:** مبتنی بر `AbstractUser` جنگو به عنوان مدل اختصاصی کاربر. هر کاربر می‌تواند هم در نقش فروشنده و هم خریدار/پیشنهاددهنده فعالیت کند. *(در خط مبنای فاز اول `username` فعال بود؛ طبق مصوبه `MCR-001` استراتژی A در [MCR-001-user-identity.md](phase2/change-requests/MCR-001-user-identity.md)، `USERNAME_FIELD = "email"` است، `username` صرفاً داخلی و خودکار تولید می‌شود و هرگز در API/UI نمایش داده نمی‌شود، و `first_name`، `last_name`، `email` و `phone_number` ۱۱ رقمی `^[0-9]{11}$` در ثبت‌نام اجباری هستند.)*
 * **فیلدهای کلیدی:**
   * `id` (BigAutoField, PK)
-  * `username` (CharField, Unique)
-  * `email` (EmailField, Unique)
+  * `username` (CharField, Unique — **داخلی و خودکار در `MCR-001` استراتژی A؛ غیرقابل‌نمایش در UI/API**)
+  * `email` (EmailField, Unique, `USERNAME_FIELD` در `MCR-001`، نرمال‌سازی lowercase `DEC-21`)
   * `password` (CharField)
-  * `first_name` (CharField)
-  * `last_name` (CharField)
+  * `first_name` (CharField — **اجباری و غیرخالی در `MCR-001`/`DEC-03`**)
+  * `last_name` (CharField — **اجباری و غیرخالی در `MCR-001`/`DEC-03`**)
   * `is_active` (BooleanField, Default=True)
   * `date_joined` (DateTimeField, default=timezone.now)
-  * `phone_number` (CharField, unique=True, null=True, blank=True)
+  * `phone_number` (CharField, unique=True؛ **در `MCR-001`/`DEC-22` اجباری و ۱۱ رقم ASCII با الگوی `^[0-9]{11}$` پس از مهاجرت پیش‌رو `0003`**)
 
 ---
 
@@ -122,9 +122,11 @@ erDiagram
 
     User {
         bigint id PK
-        string username UK
-        string email UK
-        string phone_number UK
+        string username UK "internal-only (MCR-001)"
+        string email UK "USERNAME_FIELD (MCR-001)"
+        string first_name "required"
+        string last_name "required"
+        string phone_number UK "11 ASCII digits (DEC-22)"
         string password
         boolean is_active
         datetime date_joined

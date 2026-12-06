@@ -3,8 +3,8 @@
 **Duration:** 2 Weeks (Weeks 5–6 of 8)
 **Sprint Goal:** Direct Transactions and Auction Participation — deliver atomic concurrency-safe Direct Purchase (`PB10`), atomic `Product+Auction` setup & status (`PB11`), row-locked Bid Submission (`PB12`), and role-scoped Bid History (`PB13`).
 **Approved PB Scope (Immutable):** `PB10`, `PB11`, `PB12`, `PB13`
-**Total Workload:** 12 Tasks | **39 Provisional Story Points** *(CRITICAL BACKEND / CONCURRENCY OVERLOAD — `16` pts on `Sana Salimi` + `8` pts PG Testing [`TBD`])*
-**Pre-Sprint Contract Readiness:** **`BLOCKED`** — Requires `S3-PB10-INT-01` (`DEC-11, 35`), `S3-PB11-INT-01` (`DEC-09, 10, 16, 23, 25`), `OQ-TEAM-01C` (PG Testing `TBD`), + Sprint 2 completion.
+**Total Workload:** 12 Tasks | **39 Provisional Story Points** *(`16` pts Backend on `Sana Salimi` [`sanichi`] + `23` pts Frontend/Integration/PG-Testing on `Abolfazl Rahmati` [`rhmti01`])*
+**Pre-Sprint Contract Readiness:** **`BLOCKED`** — Requires `S3-PB10-INT-01` (`DEC-11, 35`), `S3-PB11-INT-01` (`DEC-09, 10, 16, 23, 25`), + Sprint 2 completion.
 
 ---
 
@@ -28,8 +28,8 @@
 ### Sana Salimi *(Confirmed Backend DRI — 16 Provisional Pts)*
 - **Backend (4 tasks, 16 pts):** `S3-PB10-BE-01`, `S3-PB11-BE-01`, `S3-PB12-BE-01`, `S3-PB13-BE-01`
 
-### `TBD` *(Unconfirmed Dedicated PG Concurrency Testing DRI — Pending `OQ-TEAM-01C` — 8 Provisional Pts)*
-- **Testing (2 tasks, 8 pts):** `S3-PB10-TEST-01`, `S3-PB12-TEST-01`
+### Independent PG Concurrency Testing (`rhmti01` <-> `sanichi`)
+- **Testing (2 tasks, 8 pts — Independent Tester: `Abolfazl Rahmati` [`rhmti01`], PR Reviewer: `Sana Salimi` [`sanichi`]):** `S3-PB10-TEST-01`, `S3-PB12-TEST-01`
 
 ---
 
@@ -188,7 +188,7 @@
 
 ---
 
-### Group B — Sana Salimi *(Confirmed Backend DRI)* & `TBD` *(Dedicated PG Concurrency Testing DRI — Pending `OQ-TEAM-01C`)*
+### Group B — Sana Salimi (`sanichi`) *(Backend DRI)* & Independent PG Testing (`rhmti01`)
 
 #### `S3-PB10-BE-01` — Implement Row-Locked Atomic Direct Purchase Service & JSON API (C2)
 - **Unique Task ID:** `S3-PB10-BE-01`
@@ -221,10 +221,10 @@
 - **Parent Product Backlog ID:** `PB10`
 - **Assigned Sprint:** Sprint 3
 - **Workstream:** Testing
-- **Responsible Person:** TBD
-- **Peer Reviewer / Collaborator:** Abolfazl Rahmati & Sana Salimi
+- **Responsible Person:** Abolfazl Rahmati (`rhmti01`) *(Independent Tester for Sana's Backend implementation)*
+- **Peer Reviewer / Collaborator:** `Sana Salimi` (`sanichi`)
 - **Contract / Operation Refs:** `OP-ORD-01` (`DB-G08` PostgreSQL Proof)
-- **Status:** `Blocked (Owner TBD & Open DEC)`
+- **Status:** `Blocked (Open DEC)`
 - **Estimate:** `3` *(Provisional)*
 - **Priority:** `Critical`
 - **Dependencies:** `S3-PB10-BE-01`
@@ -236,7 +236,7 @@
 - **Test Plan & Acceptance Criteria:**
   1. Parallel buyers on PostgreSQL 17 produce deterministically `<= 1` `Order` across repeated race iterations (`AC-12`).
   2. Forced DB exception between `Order` save and `is_available=False` leaves `0` `Order` and `is_available=True`.
-- **Definition of Ready Gate:** Blocked on `OQ-TEAM-01C` (unconfirmed Testing owner) and `S3-PB10-BE-01`.
+- **Definition of Ready Gate:** Blocked on Sprint 3 `DEC-*` gates and `S3-PB10-BE-01`.
 - **Definition of Done:** Passes reliably on PostgreSQL 17 CI (`--verbosity 2`, zero skips); PR merged.
 
 #### `S3-PB11-BE-01` — Implement Atomic Product-Auction Creation (C1) & Auction State Engine (INT-04)
@@ -295,10 +295,10 @@
 - **Parent Product Backlog ID:** `PB12`
 - **Assigned Sprint:** Sprint 3
 - **Workstream:** Testing
-- **Responsible Person:** TBD
-- **Peer Reviewer / Collaborator:** Abolfazl Rahmati & Sana Salimi
+- **Responsible Person:** Abolfazl Rahmati (`rhmti01`) *(Independent Tester for Sana's Backend implementation)*
+- **Peer Reviewer / Collaborator:** `Sana Salimi` (`sanichi`)
 - **Contract / Operation Refs:** `OP-AUC-01`, `OP-AUC-02` (`DB-G08` PostgreSQL Proof)
-- **Status:** `Blocked (Owner TBD & Open DEC)`
+- **Status:** `Blocked (Open DEC)`
 - **Estimate:** `5` *(Provisional)*
 - **Priority:** `Critical`
 - **Dependencies:** `S3-PB11-BE-01`, `S3-PB12-BE-01`
@@ -310,7 +310,7 @@
 - **Test Plan & Acceptance Criteria:**
   1. All `AC-07`, `AC-08`, `AC-13`–`AC-19` assertions pass on PostgreSQL 17 across repeated runs.
   2. Concurrent competing bid test proves `<= 1` bid succeeds per price increment.
-- **Definition of Ready Gate:** Blocked on `OQ-TEAM-01C` (unconfirmed Testing owner) and `S3-PB11/12-BE-01`.
+- **Definition of Ready Gate:** Blocked on Sprint 3 `DEC-*` gates and `S3-PB11/12-BE-01`.
 - **Definition of Done:** Runs in `PostgreSQL Backend Checks` CI (`--verbosity 2`, zero skips); PR merged.
 
 #### `S3-PB13-BE-01` — Implement Role-Scoped Bid History & Seller My-Auctions JSON APIs (AUC-06,07)
@@ -345,7 +345,7 @@
 - **Inbound Dependencies:** Relies on Sprint 2 `S2-PB06-INT-01`, `S2-PB06-BE-01/FE-01`, `S2-PB07-FE-01`, and `S2-PB09-BE-01/FE-01`.
 - **Outbound Sprint Dependencies:** `S3-PB10-BE-01`, `S3-PB12-BE-01`, `S3-PB10-INT-01`, `S3-PB11-INT-01`, `S3-PB10-FE-01`, and `S3-PB13-FE-01` gate Sprint 4 Finalization (`PB14`), Order History (`PB15`), and Seed/E2E (`PB16`).
 - **Sprint 3 Risks:**
-  - **CRITICAL BACKEND & CONCURRENCY OVERLOAD (`39` pts total; `16` pts on `Sana Salimi` + `8` pts PG Testing [`TBD`] = `24` backend-domain pts):** Packing `C2` Direct Purchase (`5`), `C1` Product+Auction (`3`), `C3` Concurrent Bid (`5`), Bid History (`3`), and TWO `DB-G08` PostgreSQL concurrency suites (`3` + `5`) into 10 working days on 1 Backend developer creates the highest bottleneck of the project.
+  - **CRITICAL BACKEND & CONCURRENCY OVERLOAD (`39` pts total; `16` pts Backend on `Sana Salimi` + `8` pts PG Concurrency Testing on `Abolfazl Rahmati` = `24` backend-domain pts):** Packing `C2` Direct Purchase (`5`), `C1` Product+Auction (`3`), `C3` Concurrent Bid (`5`), Bid History (`3`), and TWO `DB-G08` PostgreSQL concurrency suites (`3` + `5`) into 10 working days on 1 Backend developer creates the highest bottleneck of the project.
   - *Mitigations:* Close `S3-PB10-INT-01` & `S3-PB11-INT-01` during late Sprint 2; keep `PB10` (`orders`) decoupled in Week 1; offload read-serializer fixture authoring or FE E2E scaffolding cleanly to Abolfazl if his FE queue finishes early.
 - **Review Checkpoints:**
   - *Day 2:* `S3-PB10-INT-01` and `S3-PB11-INT-01` OpenAPI schemas merged; `C2` & `C1` started.

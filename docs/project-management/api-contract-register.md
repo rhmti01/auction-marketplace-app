@@ -1,8 +1,8 @@
 # API Contract Register, OpenAPI 3.1 Architecture & Readiness Matrix
 
 **Authoritative Baseline Specs:** [ADR-001](../adr/ADR-001-monorepo-react-django-architecture.md), [02-business-rules.md](../phase2/02-business-rules.md), [03-roles-permissions.md](../phase2/03-roles-permissions.md), [04-open-decisions.md](../phase2/04-open-decisions.md), [10-cross-app-contracts.md](../phase2/10-cross-app-contracts.md), [11-pages-forms-routes.md](../phase2/11-pages-forms-routes.md), [12-validation-errors.md](../phase2/12-validation-errors.md)
-**Audit Baseline Commit:** `5d1003f` (`feat/p2-03b2-core-agent-kit-impl`)
-**Overall HTTP Contract Readiness Verdict:** **`BLOCKED`** — Zero HTTP API routes (`backend/config/urls.py` exposes `/admin/` only), Forms, Services, `frontend/` files, or approved Layer 2 JSON contracts exist, and **5 global transport/format decisions (`DEC-14`, `DEC-28`, `DEC-31`, `DEC-32`, `DEC-33`) + 29 domain decisions remain `OPEN`**.
+**Baseline Commit:** `4a5d399` (`main` — Stage 1 Decision Lock merged; `backend/`, `frontend/`, `.github/`, `.agents/` foundations merged)
+**Overall HTTP Contract Readiness Verdict:** **Sprint 1 (`OP-ACC-01`..`OP-ACC-07`): `LOCKED IN OPENAPI 3.1` (`DEC-01..04, 14, 15, 21, 22, 28, 31..33, 36, DEC-PWD-01, MCR-001` `APPROVED`; runtime `backend/` views not yet implemented)** | **Sprint 2–4 (`OP-CAT-*`, `OP-ORD-*`, `OP-AUC-*`): `BLOCKED` on remaining `OPEN` domain decisions**.
 
 ---
 
@@ -19,22 +19,21 @@
 | **Native Session + CSRF Support** | **COMPATIBLE** | Once `DEC-33` approves exact cookie/header names and origin topology, OpenAPI 3.1 `components.securitySchemes` models Session + CSRF cleanly without guessing details prematurely. |
 | **JSON + `multipart/form-data`** | **COMPATIBLE** | Models JSON payloads alongside multipart image uploads (`OP-CAT-03` / `OP-CAT-06`) once `DEC-13`/`DEC-31` close. |
 | **Nullable & Polymorphic Shapes** | **COMPATIBLE** | Native JSON Schema 2020-12 models nullable optional fields (`image?`, `category?`, `phone_number?`, `finalized_at?`, `winning_bid?`) and `DIRECT` vs `AUCTION` shapes (`oneOf`). |
-| **No Competing Contract SSoT** | **ENFORCED** | Maintain **exact split ownership**: [10-cross-app-contracts.md](../phase2/10-cross-app-contracts.md) owns **transactional mechanics, locking (`select_for_update`), & internal domain rules (`C1`–`C4`, `ORD-07`)** (zero HTTP schemas duplicated there); [docs/contracts/openapi.yaml](../contracts/openapi.yaml) owns **exact HTTP endpoints, headers, schemas, HTTP status codes, and JSON envelopes** once `DEC-*` gates close. |
-| **Decision Gate Status** | **`DEC-36: APPROVED`** | Project Lead approved static OpenAPI 3.1 at [docs/contracts/openapi.yaml](../contracts/openapi.yaml) as canonical HTTP contract SSoT. Initialized minimal valid scaffold (`paths: {}`) with **zero invented endpoints, servers, security schemes, envelopes, DTOs, or status codes**. |
+| **No Competing Contract SSoT** | **ENFORCED** | Maintain **exact split ownership**: [10-cross-app-contracts.md](../phase2/10-cross-app-contracts.md) owns **transactional mechanics, locking (`select_for_update`), & internal domain rules (`C1`–`C4`, `ORD-07`)**; [docs/contracts/openapi.yaml](../contracts/openapi.yaml) is the **sole canonical HTTP contract SSoT** for exact endpoints, headers, schemas, HTTP status codes, and JSON envelopes. |
+| **Decision Gate Status** | **`DEC-36: APPROVED`** | Static OpenAPI 3.1 at [docs/contracts/openapi.yaml](../contracts/openapi.yaml) is populated and validated for **Sprint 1 (`OP-ACC-01`..`OP-ACC-07`)** under approved Stage 1 decisions. Sprint 2–4 endpoints remain deferred until their `DEC-*` gates close. |
 
-### 1.3. Canonical OpenAPI 3.1 Scaffold (`docs/contracts/openapi.yaml`)
-The repository now holds the minimal approved OpenAPI 3.1 scaffold (`openapi: 3.1.0`, `info`, `paths: {}`). Per `DEC-36`, actual `servers`, `components.securitySchemes`, `components.schemas`, and `paths` entries MUST only be populated after their corresponding `DEC-*` gates (`DEC-14, 28, 31, 32, 33` + domain `DEC`s) receive explicit Project Lead approval.
+### 1.3. Canonical OpenAPI 3.1 Contract (`docs/contracts/openapi.yaml`)
+[docs/contracts/openapi.yaml](../contracts/openapi.yaml) (`openapi: 3.1.0`) defines `OP-ACC-01` through `OP-ACC-07` (`GET /api/v1/auth/csrf/`, `POST /api/v1/auth/register/`, `POST /api/v1/auth/login/`, `POST /api/v1/auth/logout/`, `GET /api/v1/auth/me/`, `PATCH /api/v1/auth/me/`, `POST /api/v1/auth/password/change/`). Runtime implementation in `backend/` and `frontend/` remains pending Sprint 1 coding tasks.
 
 ---
 
-## 2. Global HTTP & Auth Contract Readiness (`BLOCKED`)
+## 2. Global HTTP & Auth Contract Readiness (`APPROVED` for Sprint 1; `DEC-16`/`DEC-20` `OPEN` for Sprint 2–4)
 
-Before **any** operation in `PB01`–`PB15` can enter `Ready`, these 5 shared HTTP contracts must close under `S1-PB01-INT-01`:
-1. **`DEC-32` (URL Routing & Slash Policy):** Root API prefix (e.g., `/api/` vs `/api/v1/`), trailing slash enforcement (`APPEND_SLASH` impact on `POST`/`PATCH` Fetch), zero collision with `/admin/` and `/media/`.
-2. **`DEC-31` (JsonResponse Envelopes):** Exact success payload shape, paginated list wrapper (`DEC-27`), and standardized Django Form `errors.get_json_data()` error mapping.
-3. **`DEC-14` (HTTP Status Matrix):** Exact HTTP status codes for `AUTH_REQUIRED`, `AUTH_INVALID`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `FIELD_INVALID`, `DUPLICATE_VALUE`, `OWN_PRODUCT`, `SALE_TYPE_MISMATCH`, `PRODUCT_UNAVAILABLE`, `AUCTION_*`, `BID_TOO_LOW`, `CONCURRENT_CONFLICT`, and `DATABASE_FAILURE`.
-4. **`DEC-33` (Session Cookie, CSRF & Dev Origin Topology):** Vite dev proxy vs CORS/`CSRF_TRUSTED_ORIGINS`, initial CSRF bootstrap, `SameSite`/`HttpOnly` attributes, and post-login CSRF rotation.
-5. **`DEC-16` & `DEC-20` (Shared Representation Formats):** Timezone-aware `Asia/Tehran` ISO-8601 datetime strings on the wire (`DEC-16`) + currency `Decimal(12,2)` Toman string vs whole-integer validation (`DEC-20`).
+1. **`DEC-32` (`APPROVED`):** `/api/v1/` prefix with trailing slash `/` on all routes (`APPEND_SLASH` safe on `POST`/`PATCH`), isolated from `/admin/` and `/media/`.
+2. **`DEC-31` (`APPROVED`):** Uniform `JsonResponse` envelope `{data, meta, error}` on success and `{data: null, error: {code, message}, field_errors}` on failure (`Form.errors.get_json_data()`).
+3. **`DEC-14` (`APPROVED`):** Standard HTTP statuses (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`) mapped to non-leaking codes (`AUTH_REQUIRED`, `AUTH_INVALID`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `FIELD_INVALID`, `CONCURRENT_CONFLICT`, `DATABASE_FAILURE`).
+4. **`DEC-33` (`APPROVED`):** Same-origin Vite dev proxy (`/api/v1`, `/media` -> Django), explicit `CSRF_TRUSTED_ORIGINS`, `GET /api/v1/auth/csrf/` bootstrap, `sessionid` (`HttpOnly`) + `csrftoken` cookies, and `rotate_token` post-login.
+5. **`DEC-16` & `DEC-20` (`OPEN` — Sprint 2–3):** Timezone-aware `Asia/Tehran` ISO-8601 datetime wire policy (`DEC-16`) and currency `Decimal(12,2)` Toman decimal/integer rule (`DEC-20`) remain `OPEN` for Catalog/Orders/Auctions.
 
 ---
 
@@ -42,10 +41,10 @@ Before **any** operation in `PB01`–`PB15` can enter `Ready`, these 5 shared HT
 
 | PB | Sprint | HTTP API Required? | Operation IDs | Contract Status | Primary Blocking Decisions | Frontend Pages (`11-pages`) |
 |---|---|---|---|---|---|---|
-| `PB01` | Sprint 1 | **Yes** | `OP-ACC-01`, `OP-ACC-02` | `BLOCKED` | `DEC-02, 14, 21, 22, 28, 31, 32, 33` | `ROOT-P01` (`DEC-15`), `ACC-P01` |
-| `PB02` | Sprint 1 | **Yes** | `OP-ACC-01`, `OP-ACC-03` | `BLOCKED` | `DEC-01, 14, 28, 31, 32, 33` | `ACC-P02` |
-| `PB03` | Sprint 1 | **Yes** | `OP-ACC-04` | `BLOCKED` | `DEC-14, 28, 31, 32, 33` | `ACC-P05` (Header Action) |
-| `PB04` | Sprint 1 | **Yes** | `OP-ACC-05`, `OP-ACC-06` | `BLOCKED` | `DEC-03, 04, 14, 21, 22, 28, 31, 32, 33` | `ACC-P03`, `ACC-P04` |
+| `PB01` | Sprint 1 | **Yes** | `OP-ACC-01`, `OP-ACC-02` | **`CONTRACT_LOCKED` (Not Implemented in Code)** | None (`DEC-02,14,15,21,22,28,31..33,DEC-PWD-01,MCR-001` `APPROVED`) | `/` (`CAT-P01` `DEC-15`), `/register` (`ACC-P01`) |
+| `PB02` | Sprint 1 | **Yes** | `OP-ACC-01`, `OP-ACC-03` | **`CONTRACT_LOCKED` (Not Implemented in Code)** | None (`DEC-01,14,28,31..33,MCR-001` `APPROVED`) | `/login` (`ACC-P02`) |
+| `PB03` | Sprint 1 | **Yes** | `OP-ACC-04` | **`CONTRACT_LOCKED` (Not Implemented in Code)** | None (`DEC-14,28,31..33` `APPROVED`) | `ACC-P05` (Header Action) |
+| `PB04` | Sprint 1 | **Yes** | `OP-ACC-05`, `OP-ACC-06`, `OP-ACC-07` | **`CONTRACT_LOCKED` (Not Implemented in Code)** | None (`DEC-03,04,14,21,22,28,31..33,DEC-PWD-01` `APPROVED`) | `/profile` (`ACC-P03`, `ACC-P04`) |
 | `PB05` | Sprint 2 | **Partial (`GET` Public Only; Write via `/admin/`)** | `OP-CAT-01` *(Admin CRUD: `NO-HTTP-API`)* | `BLOCKED` | `DEC-17, 24, 28, 31, 32` | `CAT-P06` (`/admin/`), dropdown in `CAT-P01/P03` |
 | `PB06` | Sprint 2 | **Yes** | `OP-CAT-03` *(shares `C1` hook w/ `OP-AUC-01`)* | `BLOCKED` | `DEC-09, 13, 14, 16, 20, 28, 31, 32, 33` + `OQ-PM-01` | `CAT-P03` |
 | `PB07` | Sprint 2 | **Yes** | `OP-CAT-04`, `OP-CAT-06` | `BLOCKED` | `DEC-06, 07, 08, 13, 14, 16, 20, 27, 28, 31, 32, 33` | `CAT-P05`, `CAT-P04` |
@@ -65,19 +64,19 @@ Before **any** operation in `PB01`–`PB15` can enter `Ready`, these 5 shared HT
 
 > **Zero-Invention Rule:** Any attribute marked `BLOCKED: DEC-*` MUST NOT be guessed or coded until resolved in `04-open-decisions.md` and locked in `openapi.yaml`. Currency across all financial fields uses `DecimalField(12,2)` (Toman, exact decimal/int policy `DEC-20`). Timestamps use PostgreSQL `TIME_ZONE='Asia/Tehran'`, `USE_TZ=True` (`DEC-16`).
 
-### 4.1. `accounts` Operations (`PB01`–`PB04` — Sprint 1)
+### 4.1. `accounts` Operations (`PB01`–`PB04` — Sprint 1, Canonical Contract in `docs/contracts/openapi.yaml`)
 
-| Spec Dimension | `OP-ACC-01` (Bootstrap / Session Status) | `OP-ACC-02` (Register `PB01`) | `OP-ACC-03` (Login `PB02`) | `OP-ACC-04` (Logout `PB03`) | `OP-ACC-05` (Profile Read `PB04`) | `OP-ACC-06` (Profile Update `PB04`) |
+| Op ID | Method & Path | Owner / Reviewer | Impl Status | Request Fields (`MCR-001` Strategy A) | Success & Error Contract (`DEC-14/31`) | Traceability (`PB`, `FR`, `AC`, Task) |
 |---|---|---|---|---|---|---|
-| **Method & Path** | `GET` / `BLOCKED: DEC-28,32` | `POST` / `BLOCKED: DEC-28,32` | `POST` / `BLOCKED: DEC-28,32` | `POST` *(reject `GET`)* / `BLOCKED: DEC-28,32` | `GET` / `BLOCKED: DEC-28,32` | `PATCH` or `POST` / `BLOCKED: DEC-28,32` |
-| **Auth & Permissions** | Public (`AllowAny`); reads active `request.user` | Guest only (policy `DEC-02/28`); CSRF required | Guest / Unauthenticated; CSRF required | Authenticated `is_active=True` + CSRF required | Authenticated `request.user` only (`BR-05`) | Authenticated `request.user` only + CSRF (`AC-05`) |
-| **Request Headers** | Cookie (`sessionid` if present), `Accept: application/json` | `Content-Type: application/json`, `X-CSRFToken`, Cookie | `Content-Type: application/json`, `X-CSRFToken`, Cookie | `X-CSRFToken`, Cookie (`sessionid`) | Cookie (`sessionid`), `Accept: application/json` | `Content-Type: application/json`, `X-CSRFToken`, Cookie |
-| **Request Schema & Nullability** | None | **Req:** `username` (str), `email` (email), `password` (str), `confirm_password` (str)<br>**Opt/Null:** `phone_number` (str `<=15`, `null` per `DEC-22`); `first_name`/`last_name` `BLOCKED: DEC-03` | **Req:** `credential` (`username` vs email: `BLOCKED: DEC-01`), `password` (str) | Empty body `{}` *(never accepts user_id)* | None *(ignores query/URL user_id)* | Allowed editable whitelist **`BLOCKED: DEC-03`** (`first_name`, `last_name`, `phone_number?`); `DEC-04` password change separate |
-| **Response Schema (`2xx`)** | `{authenticated: bool, user: SafeUser \| null}` (`BLOCKED: DEC-31`) | Created `SafeUser` (`id`, `username`, `email`, `phone_number?`, `first_name`, `last_name`); `DEC-02` login state | `SafeUser` + active session cookie + rotated CSRF (`DEC-33`) | Logout confirmation (`BLOCKED: DEC-31`) | `SafeUser` (`date_joined` per `06`) — never password hash | Updated `SafeUser` (`BLOCKED: DEC-31`) |
-| **HTTP Statuses & App Errors** | `BLOCKED: DEC-14` (`200`) | `BLOCKED: DEC-14`; `FIELD_INVALID`, `DUPLICATE_VALUE`, `PERMISSION_DENIED` (CSRF), `DATABASE_FAILURE` | `BLOCKED: DEC-14`; `AUTH_INVALID` (neutral), `FIELD_INVALID`, `PERMISSION_DENIED` (CSRF) | `BLOCKED: DEC-14`; `AUTH_REQUIRED`, `PERMISSION_DENIED` (CSRF) | `BLOCKED: DEC-14`; `AUTH_REQUIRED` (JSON, never HTTP 302 HTML!) | `BLOCKED: DEC-14`; `AUTH_REQUIRED`, `PERMISSION_DENIED`, `FIELD_INVALID`, `DUPLICATE_VALUE` |
-| **Validation Structure** | N/A | Django Form (`AUTH_PASSWORD_VALIDATORS`, email norm `DEC-21`, blank phone `DEC-22`); `errors.get_json_data()` (`DEC-31`) | Django `AuthenticationForm`; never reveals account existence | Method `POST` + CSRF check only | Server checks `request.user.is_authenticated` | Django `ModelForm` strictly blocking `is_staff`, `is_superuser`, `is_active`, `groups`, `user_permissions` |
-| **Side Effects, Tx & Concurrency** | Sets/ensures CSRF token cookie (`DEC-33`) | Inserts 1 `accounts.User` with hashed password; atomic catch of unique `IntegrityError` | Calls `login()`, creates DB session, rotates CSRF token (`rotate_token`) | Calls `logout()`, flushes server session; zero impact on User/Order/Bid rows | Read-only | Updates `request.user` atomically; handles unique phone race |
-| **Business Rules & Tests** | `10` §4, `DEC-33`; Test CSRF cookie & JSON auth boundary | `FR-01,03`, `CON-02`, `DEC-21,22`; `AC-01`, `AC-02`, `ACC-T01..05,11` | `FR-02`, `BR-01`; `AC-03`, `AC-04`, `ACC-T06,07`, CSRF rotation test | `PB03`, `BR-05`; `ACC-T08`, `GET` reject, post-logout `AUTH_REQUIRED` | `PB04`, `BR-05`; unauth returns JSON `AUTH_REQUIRED` | `PB04`, `BR-05`; `AC-05`, `ACC-T09,10`, privilege-escalation reject |
+| **`OP-ACC-01`** | `GET /api/v1/auth/csrf/` | `sanichi` / `rhmti01` | Not Implemented | None (`csrftoken` cookie set) | `200`: `{data: {authenticated, user: SafeUser\|null}, meta: null, error: null}`; `500` `DATABASE_FAILURE` | `PB01,02`, `DEC-33`, `S1-PB02-BE-01` |
+| **`OP-ACC-02`** | `POST /api/v1/auth/register/` | `sanichi` / `rhmti01` | Not Implemented | **Req:** `first_name`, `last_name` (non-empty), `email` (unique, lowercase), `phone_number` (`^[0-9]{11}$`), `password`, `password_confirmation` (4 Django validators; extra rules `DEFERRED`). No `username`. | `201`: `SafeUser` (`id, first_name, last_name, email, phone_number, date_joined` — no `username`, no auto-login `DEC-02`); `400` `FIELD_INVALID`, `403` `PERMISSION_DENIED`, `409` `CONCURRENT_CONFLICT`, `500` | `PB01`, `FR-01,03`, `AC-01,02`, `S1-PB01-BE-01` |
+| **`OP-ACC-03`** | `POST /api/v1/auth/login/` | `sanichi` / `rhmti01` | Not Implemented | **Req:** `identifier` (email or 11-digit ASCII phone), `password` (`EmailOrPhoneBackend`) | `200`: `SafeUser` + `sessionid` + rotated `csrftoken` (`DEC-33`); `400` `FIELD_INVALID`, `401` `AUTH_INVALID` (neutral), `403` `PERMISSION_DENIED`, `500` | `PB02`, `FR-02`, `BR-01`, `AC-03,04`, `S1-PB02-BE-01` |
+| **`OP-ACC-04`** | `POST /api/v1/auth/logout/` | `sanichi` / `rhmti01` | Not Implemented | Empty (`GET` rejected) + `sessionAuth` + `X-CSRFToken` | `200`: `{data: {logged_out: true}, meta: null, error: null}`; `401` `AUTH_REQUIRED`, `403` `PERMISSION_DENIED`, `500` | `PB03`, `BR-05`, `S1-PB03-BE-01` |
+| **`OP-ACC-05`** | `GET /api/v1/auth/me/` | `sanichi` / `rhmti01` | Not Implemented | None + `sessionAuth` | `200`: `SafeUser` (never `username` or password hash); `401` `AUTH_REQUIRED`, `500` | `PB04`, `BR-05`, `DEC-03`, `S1-PB04-BE-01` |
+| **`OP-ACC-06`** | `PATCH /api/v1/auth/me/` | `sanichi` / `rhmti01` | Not Implemented | **Req:** `first_name`, `last_name` (non-empty `DEC-03`; `email`/`phone_number` read-only) + `sessionAuth` + `X-CSRFToken` | `200`: updated `SafeUser`; `400` `FIELD_INVALID`, `401` `AUTH_REQUIRED`, `403` `PERMISSION_DENIED`, `500` | `PB04`, `FR-03`, `AC-05`, `DEC-03`, `S1-PB04-BE-01` |
+| **`OP-ACC-07`** | `POST /api/v1/auth/password/change/` | `sanichi` / `rhmti01` | Not Implemented | **Req:** `current_password`, `new_password`, `new_password_confirmation` (`DEC-04`, `DEC-PWD-01`) + `sessionAuth` + `X-CSRFToken` | `200`: `{data: {password_changed: true}, meta: null, error: null}`; `400` `FIELD_INVALID`, `401` `AUTH_REQUIRED`, `403` `PERMISSION_DENIED`, `500` | `PB04`, `DEC-04`, `DEC-PWD-01`, `S1-PB04-BE-01` |
+
+*(Deferred Sprint 2–4 endpoints `OP-CAT-*`, `OP-ORD-*`, `OP-AUC-*` are intentionally omitted from `docs/contracts/openapi.yaml` until their respective Sprint 2–4 `DEC-*` gates close.)*
 
 ---
 
@@ -132,10 +131,10 @@ Before **any** operation in `PB01`–`PB15` can enter `Ready`, these 5 shared HT
 | Page ID | Logical UI Route *(BLOCKED: `DEC-28`)* | Auth Gate & Permission UI | Components & Form Fields (`React Hook Form`) | Client Validation UX | API Consumed | States & Navigation / Redirects |
 |---|---|---|---|---|---|---|
 | `ROOT-P01` | `/` *(`DEC-15`)* | Public | `AppShell / NavigationHeader`, homepage/catalog view | N/A | `OP-ACC-01`, `OP-CAT-01/02` | Redirect/render catalog per `DEC-15` |
-| `ACC-P01` | `GuestOnly` | Redirect authenticated users away | `RegisterForm`: `username, email, password, confirm, phone_number?` | Required, email format hint, password match, submit lock | `OP-ACC-02` | Loading -> mapped Django `field_errors` -> navigate per `DEC-02`; no email verification UI (`CON-02`) |
-| `ACC-P02` | `GuestOnly` | Redirect authenticated users | `LoginForm`: `credential`, `password` | Required checks, submit lock | `OP-ACC-03` | Loading -> neutral `AUTH_INVALID` banner -> update `AuthProvider` + rotated CSRF; **zero mutation auto-replay** (`10` §4) |
-| `ACC-P05` | Header Action | Authenticated only | Logout button inside `NavigationHeader` | Double-click disabled | `OP-ACC-04` (`POST`) | Clear `AuthProvider` -> navigate guest home |
-| `ACC-P03` / `ACC-P04` | `Protected` | Unauth redirects to `ACC-P02` | Profile display + RHF editable `DEC-03` fields | Length/phone hints; never render `is_staff`/`is_active` | `OP-ACC-05`, `OP-ACC-06` | Skeleton -> empty optional phone fallback -> success toast / field error map |
+| `ACC-P01` | `/register` (`DEC-28`) | `GuestOnly` | `RegisterForm`: `first_name, last_name, email, phone_number, password, password_confirmation` (no `username`) | Required, email hint, 11 ASCII digits, password match, submit lock | `OP-ACC-01`, `OP-ACC-02` | Loading -> mapped `field_errors` -> navigate `/login` (`DEC-02`); no email verification UI (`CON-02`) |
+| `ACC-P02` | `/login` (`DEC-28`) | `GuestOnly` | `LoginForm`: `identifier` (email or phone), `password` | Required checks, submit lock | `OP-ACC-01`, `OP-ACC-03` | Loading -> neutral `AUTH_INVALID` banner -> update `AuthProvider` + rotated CSRF; **zero mutation auto-replay** (`10` §4) |
+| `ACC-P05` | Header Action | Authenticated only | Logout button inside `NavigationHeader` | Double-click disabled | `OP-ACC-04` (`POST`) | Clear `AuthProvider` -> navigate `/` |
+| `ACC-P03` / `ACC-P04` | `/profile` (`DEC-28`) | `Protected` (unauth -> `/login`) | Profile display + RHF `first_name`, `last_name` (`email`/`phone_number` read-only `DEC-03`) + password change form (`DEC-04`) | Required non-empty names; never render `username`/`is_staff`/`is_active` | `OP-ACC-05`, `OP-ACC-06`, `OP-ACC-07` | Skeleton -> success toast / `field_errors` map |
 | `CAT-P01` / `CAT-P07` | Public | All roles | Search input, Category select, `ProductCard` ("Fixed Price" vs "Starting Price"), Pagination (`DEC-27`), `EmptyState` | Debounce/query sanitize | `OP-CAT-01`, `OP-CAT-02` | Skeletons, empty filter reset CTA, error retry, URL `useSearchParams` sync |
 | `CAT-P02` | Public (Actions role-conditional) | Guest/Buyer sees Login/CTA; Seller sees Manage & never Buy/Bid; closed `!=` Sold | `ProductDetailSection`, `AUC-P01` (`AuctionStatusBadge`), `AUC-P02` Bid Form (`ACTIVE` & non-seller only), `AUC-P03` `BidHistoryTable`, `AUC-P05` Outcome | RHF positive bid hint | `OP-CAT-05`, `OP-AUC-02`, `OP-AUC-03`, `OP-AUC-05` | 404 on missing; `CONCURRENT_CONFLICT` / `BID_TOO_LOW` refetches `OP-CAT-05` automatically; zero countdown timer (`scope`) |
 | `CAT-P03` / `CAT-P04` | `Protected` (Edit owner-checked) | Redirect non-owner on `PERMISSION_DENIED` | RHF `title, description, price, category?, image?, sale_type` + `start_at/end_at` (`PB11`) | Required, positive price, file hint (`DEC-13`), `end > start` UX; disable server-locked fields in `CAT-P04` | `OP-CAT-01`, `OP-CAT-03`, `OP-CAT-05`, `OP-CAT-06` | `multipart/form-data` if image attached; map `FIELD_INVALID` to fields; redirect on create/edit success |

@@ -1,8 +1,7 @@
-# Sprint 1 Project Lead Decision Approval Brief (12 `OPEN` Decisions)
+# Sprint 1 Project Lead Decision Approval Brief *(Historical — Superseded by Stage 1 Lock)*
 
-**Purpose:** Enable Project Lead (**Abolfazl Rahmati / `rhmti01`**) to approve all 12 remaining `OPEN` Sprint 1 decisions in a single review session so `S1-PB01-INT-01` can populate [docs/contracts/openapi.yaml](../contracts/openapi.yaml) (`DEC-36: APPROVED`) and unblock parallel Frontend (`Abolfazl Rahmati`) & Backend (`Sana Salimi`) implementation.
-**Baseline Preserved:** [ADR-001](../adr/ADR-001-monorepo-react-django-architecture.md) (Pure Django + Forms + `JsonResponse` + Session/CSRF on PostgreSQL 17; React + Vite + React Router + RHF + Native Fetch; zero DRF/SQLite/Redux), `PB01`–`PB04`, and existing `accounts.User` schema (`34` migrations).
-**Status Rule:** All 12 items below remain **`OPEN`** until signed off by the Project Lead.
+> [!NOTE]
+> **HISTORICAL / SUPERSEDED (`2026-12-06`):** This brief was prepared prior to Stage 1 (`4a5d399`). All Sprint 1 decisions (`DEC-01`–`04`, `14`, `15`, `21`, `22`, `28`, `31`–`33`, `36`, `37`, `DEC-PWD-01`, `MCR-001` Strategy A) have now been formally **`APPROVED`** in [04-open-decisions.md](../phase2/04-open-decisions.md) (the sole canonical technical decision register) and locked in [openapi.yaml](../contracts/openapi.yaml). Where earlier recommendations in this brief differ from Stage 1 (e.g., `MCR-001` Strategy A eliminates user-facing `username` and mandates 11-digit ASCII `phone_number`, and `DEC-31` uses `{data, meta, error}` / `{data: null, error, field_errors}`), **[04-open-decisions.md](../phase2/04-open-decisions.md) prevails**.
 
 ---
 

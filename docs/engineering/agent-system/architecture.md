@@ -2,16 +2,16 @@
 
 - **Document ID:** `P2-03B.1-ARCH`
 - **Revision:** `P2-03B.2.0` (`M2` Authorization Synchronization — `M0`, `M0.5`, `M1` Merged; `DEC-AG-01..04`, `DEC-AG-06`, `DEC-AG-08`, `DEC-AG-10..12` `ACCEPTED`)
-- **Status:** `PARTIALLY APPROVED` (`M0`, `M0.5`, `M1` `COMPLETED` on `main`; `DEC-AG-01..04`, `DEC-AG-06`, `DEC-AG-08`, `DEC-AG-10..12` `ACCEPTED` on `2026-11-30`; `M2` `AUTHORIZED TO START`; `DEC-AG-05`, `DEC-AG-07`, `DEC-AG-09` remain `PROPOSED`)
+- **Status:** `M2 COMPLETED & MERGED` (`M0`, `M0.5`, `M1`, `M2` `COMPLETED` on `main` via `P2-05` / `PR #13` `3896faa`; Stage 1 Decision Lock `4a5d399` merged; `DEC-AG-05`, `DEC-AG-07`, `DEC-AG-09` remain `PROPOSED`)
 - **Target Repository:** `rhmti01/auction-marketplace-app`
 - **Primary Project Runtime:** Google Antigravity (`Antigravity App v2.35.0`, `Antigravity CLI agy v1.5.19`, `Antigravity IDE` verified locally on `2026-11-29`)
 - **Canonical Architecture:** Three-Layer Universal Agent Architecture (`Universal Base` -> `Project Profile` -> `Runtime Adapters`; Antigravity adapter active, Codex / Claude Code / Cursor adapters deferred under `DEC-AG-11`)
 - **Primary Author / Owner:** Abolfazl Rahmati (`rhmti01`) — Project Lead, Frontend & Design System
-- **Co-Owner (Upcoming):** Second Developer — Backend, Django, PostgreSQL & Services
+- **Backend DRI & Reciprocal Reviewer:** Sana Salimi (`sanichi`) — Backend, Django, PostgreSQL & Services
 - **Sibling Deliverables:** [Implementation Roadmap](./roadmap.md) | [Decision Register](./decision-register.md)
 
 > [!IMPORTANT]
-> **Architecture & Synchronization Scope:** This document specifies the target Engineering Agent System for `auction-marketplace-app`. During `P2-03B.1` (`M0`, PR #3 `b219b9d` / PR #4 `2f73b26`), only the architecture package was created; subsequently, `M0.5` (PR #5 `1cc9b45`) synchronized existing architecture/Phase 2 docs and `M1` (PR #7 `8260408`) merged `.github/` governance templates and PostgreSQL 17 CI into `main`. As of `M2.01` documentation synchronization on `feat/p2-03b2-core-agent-kit`, no runtime Agent Kit files (`.agents/`, `AGENTS.md`, `GEMINI.md`, hooks, custom agents, or workspace MCP configs) have been created yet, and no existing backend code, models, migrations, settings, tests, ADRs, `README.md`, or `docs/phase2/` specifications are modified in this step.
+> **Architecture & Synchronization Scope:** This document specifies the target Engineering Agent System for `auction-marketplace-app`. During `P2-03B.1` (`M0`, PR #3 `b219b9d` / PR #4 `2f73b26`), only the architecture package was created; subsequently, `M0.5` (PR #5 `1cc9b45`) synchronized existing architecture/Phase 2 docs and `M1` (PR #7 `8260408`) merged `.github/` governance templates and PostgreSQL 17 CI into `main`. Subsequently, `P2-04` (`frontend/` foundation) and `P2-05` (`M2` runtime Agent Kit: `AGENTS.md` and `.agents/` without duplicate `GEMINI.md` or legacy `.agents/workflows/`) were merged to `main` (`3896faa`), and Stage 1 Decision Lock (`4a5d399`) approved Sprint 1 decisions and `MCR-001` Strategy A.
 
 ---
 
@@ -44,7 +44,7 @@ Direct repository inspection on commit `46df0c6` (historical `P2-02` verificatio
 - **Planned / Not Yet Implemented:**
   - `frontend/` (React, Vite, TypeScript, React Router, Tailwind CSS, shadcn/ui, React Hook Form, Native Fetch API, Vitest, React Testing Library, Playwright).
   - Layer 2 technical API/UI specifications and resolution of `34` `OPEN` `DEC-*` items plus `AUD-06` and academic compliance conflict `CON-05` in [04-open-decisions.md](../../phase2/04-open-decisions.md).
-  - Runtime Agent Kit (`AGENTS.md`, `.agents/`) — `M2` is `AUTHORIZED TO START` (not yet created in `M2.01`); `M3` hooks/static CI and `M5` behavioral evals remain pending.
+  - Runtime Agent Kit (`AGENTS.md`, `.agents/`) — `M2` **`COMPLETED & MERGED`** via `P2-05` (`3896faa`); `M3` hooks/static CI (`DEC-AG-05`, `DEC-AG-07`, `DEC-AG-09` remain `PROPOSED`) and `M5` behavioral evals remain pending.
   - Optional `.github/CODEOWNERS` (remains optional and has not been created; external `protect-main` ruleset is already active on GitHub).
 
 ### 1.2. Historical Pre-`M0.5` Documentation Drift (Resolved via `M0.5` PR #5)
