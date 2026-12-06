@@ -140,8 +140,11 @@ MAILERS = {
     },
 }
 
-# Custom User Model
+# Custom User Model & Authentication Backend (MCR-001 / DEC-01)
 AUTH_USER_MODEL = 'accounts.User'
+AUTHENTICATION_BACKENDS = [
+    'apps.accounts.backends.EmailOrPhoneBackend',
+]
 
 # Use the ID type documented for all domain models.
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

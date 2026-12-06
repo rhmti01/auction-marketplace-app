@@ -2,7 +2,7 @@ import json
 from unittest.mock import patch
 
 from django.contrib import admin
-from django.contrib.auth import get_user_model
+from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
@@ -334,6 +334,66 @@ class CustomUserAdminTests(TestCase):
         list_get = self.client.get(changelist_url)
         self.assertEqual(list_get.status_code, 200)
         self.assertContains(list_get, "new.adminuser@example.com")
+
+
+class EmailOrPhoneBackendTests(TestCase):
+    """Unit tests for EmailOrPhoneBackend (MCR-001 / DEC-01)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.active_user = User.objects.create_user(
+            email="active.user@example.com",
+            phone_number="09120000701",
+            first_name="Active",
+            last_name="User",
+            password="StrongPassword!94",
+        )
+        cls.inactive_user = User.objects.create_user(
+            email="inactive.user@example.com",
+            phone_number="09120000702",
+            first_name="Inactive",
+            last_name="User",
+            password="StrongPassword!94",
+            is_active=False,
+        )
+
+    def test_authenticate_with_normalized_email_succeeds(self):
+        user_by_identifier = authenticate(
+            identifier="  Active.User@Example.COM  ",
+            password="StrongPassword!94",
+        )
+        self.assertEqual(user_by_identifier, self.active_user)
+
+        # Standard Django username kwarg compatibility (e.g., Django Admin login)
+        user_by_username_kwarg = authenticate(
+            username="active.user@example.com",
+            password="StrongPassword!94",
+        )
+        self.assertEqual(user_by_username_kwarg, self.active_user)
+
+    def test_authenticate_with_valid_phone_number_succeeds(self):
+        user = authenticate(
+            identifier="09120000701",
+            password="StrongPassword!94",
+        )
+        self.assertEqual(user, self.active_user)
+
+    def test_authenticate_rejects_inactive_user_wrong_password_and_internal_username(self):
+        cases = [
+            ("inactive_email", "inactive.user@example.com", "StrongPassword!94"),
+            ("inactive_phone", "09120000702", "StrongPassword!94"),
+            ("wrong_password_email", "active.user@example.com", "WrongPassword!94"),
+            ("wrong_password_phone", "09120000701", "WrongPassword!94"),
+            ("internal_username", self.active_user.username, "StrongPassword!94"),
+            ("phone_with_whitespace", " 09120000701 ", "StrongPassword!94"),
+            ("persian_digits_phone", "۰۹۱۲۰۰۰۰۷۰۱", "StrongPassword!94"),
+            ("unknown_email", "missing@example.com", "StrongPassword!94"),
+            ("unknown_phone", "09129999999", "StrongPassword!94"),
+        ]
+        for label, identifier, password in cases:
+            with self.subTest(case=label):
+                self.assertIsNone(authenticate(identifier=identifier, password=password))
+                self.assertIsNone(authenticate(username=identifier, password=password))
 
 
 class RegisterApiTests(TestCase):
