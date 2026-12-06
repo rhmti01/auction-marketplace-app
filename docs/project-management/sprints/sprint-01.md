@@ -3,8 +3,8 @@
 **Duration:** 2 Weeks (Weeks 1–2 of 8)
 **Sprint Goal:** Identity and Account Management — establish the `frontend/` React monorepo foundation, resolve global Layer 2 API/Session/CSRF contracts, and deliver user registration, login, logout, and permitted account management (`PB01`–`PB04`).
 **Approved PB Scope (Immutable):** `PB01`, `PB02`, `PB03`, `PB04`
-**Total Workload:** 12 Tasks | **30 Provisional Story Points** *(OVERLOADED ON `Abolfazl Rahmati` — 19 pts incl. missing `frontend/` setup + 12 `DEC-*` closures + Scrum Master duties)*
-**Pre-Sprint Contract Readiness:** **`BLOCKED`** — `DEC-36` (OpenAPI 3.1 scaffold at [docs/contracts/openapi.yaml](../../contracts/openapi.yaml)) and **Sana Salimi** (`Backend DRI`) are approved; Frontend & Backend still cannot begin feature coding until `S1-PB01-INT-01` closes the 12 Sprint 1 `DEC-*` gates (`DEC-01..04, 14, 15, 21, 22, 28, 31, 32, 33`; prepared in [sprint-01-decision-brief.md](../sprint-01-decision-brief.md)), while `S1-PB04-TEST-01` (`TBD`, `OQ-TEAM-01C`) and Sana's GitHub handle (`OQ-TEAM-01B`) remain open.
+**Total Workload:** 12 Tasks | **30 Provisional Story Points** *(`Abolfazl Rahmati` [`rhmti01`]: 22 pts incl. `S1-PB04-TEST-01` Independent Testing of Sana's Backend; `Sana Salimi` [`sanichi`]: 8 pts Backend)*
+**Pre-Sprint Contract Readiness:** **`READY / CONTRACT LOCKED`** — Stage 1 Decision Lock (`4a5d399`) approved all Sprint 1 `DEC-*` gates (`DEC-01..04, 14, 15, 21, 22, 28, 31..33, 36, 37, DEC-PWD-01, MCR-001`), closed `OQ-TEAM-01A/B/C` (`rhmti01` <-> `sanichi` reciprocal cross-testing), and [docs/contracts/openapi.yaml](../../contracts/openapi.yaml) locks `OP-ACC-01`–`OP-ACC-07`. `frontend/` foundation (`P2-04`) is already merged on `main`.
 
 ---
 
@@ -12,25 +12,23 @@
 
 | PB ID | Title & Approved Scope | IEEE 830 / Spec Links | Contract Ops (`api-contract-register.md`) | Baseline Implementation State |
 |---|---|---|---|---|
-| **PB01** | **User Registration** — Create user account with username, unique email, password, optional phone number. | `FR-01`, `FR-03`, `ACC-01`, `ACC-P01`, `AC-01`, `AC-02` | `OP-ACC-01`, `OP-ACC-02` | `accounts.User` (`email` unique, optional unique `phone_number`) + migrations + 5 tests exist; no Forms/Views/React `frontend/`. |
+| **PB01** | **User Registration (`MCR-001` Strategy A)** — Create account with mandatory `first_name`, `last_name`, unique normalized `email`, mandatory 11-digit ASCII `phone_number`, `password`, and `password_confirmation` (no public `username`). | `FR-01`, `FR-03`, `ACC-01`, `ACC-P01`, `AC-01`, `AC-02`, `MCR-001` | `OP-ACC-01`, `OP-ACC-02` | `accounts.User` Phase 1 baseline + migrations exist; `MCR-001` forward-only `0003`, Forms, Views, and React `/register` pending Sprint 1 tasks. |
 | **PB02** | **User Login** — Authenticate users through the login interface. | `FR-02`, `BR-01`, `ACC-02`, `ACC-P02`, `AC-03`, `AC-04` | `OP-ACC-01`, `OP-ACC-03` | Django `AuthenticationMiddleware` / `SessionMiddleware` / `CsrfViewMiddleware` enabled; no JSON login View or React login UI. |
 | **PB03** | **User Logout** — Securely terminate the active user session. | `PB03` *(no dedicated FR)*, `ACC-03`, `ACC-P05` | `OP-ACC-04` | Built-in `django.contrib.auth.logout` available; no CSRF `POST` View or React action. |
-| **PB04** | **Account Management** — View and edit permitted profile and account information. | `FR-03` *(weak)*, `PB04` (G09-T03 p.17), `BR-05`, `ACC-04`, `ACC-05`, `ACC-P03/04`, `AC-05` | `OP-ACC-05`, `OP-ACC-06` | Model fields exist (`first_name`, `last_name`, `phone_number`, `email`, `username`); no JSON read/edit View or UI. |
+| **PB04** | **Account Management** — View `SafeUser` profile, edit mandatory `first_name`/`last_name` (`email`/`phone_number` read-only `DEC-03`), and change password (`DEC-04`). | `FR-03`, `PB04` (G09-T03 p.17), `BR-05`, `ACC-04`, `ACC-05`, `ACC-P03/04`, `AC-05` | `OP-ACC-05`, `OP-ACC-06`, `OP-ACC-07` | Model fields exist; JSON read/edit/password-change Views & React `/profile` pending Sprint 1 tasks. |
 
 ---
 
 ## 2. Task Summary by Single-DRI Owner & Workstream
 
-### Abolfazl Rahmati *(Confirmed Project Lead, Scrum Master, Frontend & Contract/E2E DRI — 19 Provisional Pts)*
-- **Infrastructure (1 task, 5 pts):** `S1-PB01-INFRA-01`
-- **Integration (2 tasks, 5 pts — Mandatory Peer Co-Review: `Sana Salimi` [`Backend`] / `TBD` [`Testing` on `S1-PB04-INT-02`]):** `S1-PB01-INT-01`, `S1-PB04-INT-02`
-- **Frontend (4 tasks, 9 pts):** `S1-PB01-FE-01`, `S1-PB02-FE-01`, `S1-PB03-FE-01`, `S1-PB04-FE-01`
+### Abolfazl Rahmati (`rhmti01`) *(Project Lead, Frontend, Contract/E2E & Backend Independent Tester — 22 Provisional Pts)*
+- **Infrastructure (1 task, 5 pts — PR Reviewer: `sanichi`):** `S1-PB01-INFRA-01` *(foundation merged in `P2-04`)*
+- **Integration (2 tasks, 5 pts — PR Reviewer / Independent Tester: `sanichi`):** `S1-PB01-INT-01`, `S1-PB04-INT-02`
+- **Frontend (4 tasks, 9 pts — PR Reviewer / Independent Tester: `sanichi`):** `S1-PB01-FE-01`, `S1-PB02-FE-01`, `S1-PB03-FE-01`, `S1-PB04-FE-01`
+- **Testing — Independent Backend Verification (1 task, 3 pts — PR Reviewer: `sanichi`):** `S1-PB04-TEST-01`
 
-### Sana Salimi *(Confirmed Backend DRI — 8 Provisional Pts)*
+### Sana Salimi (`sanichi`) *(Confirmed Backend DRI — 8 Provisional Pts; Independent Tester & PR Reviewer: `rhmti01`)*
 - **Backend (4 tasks, 8 pts):** `S1-PB01-BE-01`, `S1-PB02-BE-01`, `S1-PB03-BE-01`, `S1-PB04-BE-01`
-
-### `TBD` *(Unconfirmed Dedicated Testing DRI — Pending `OQ-TEAM-01C` — 3 Provisional Pts)*
-- **Testing (1 task, 3 pts):** `S1-PB04-TEST-01`
 
 *(Once imported to GitHub Projects, GitHub Issues becomes the sole operational status source of truth.)*
 
@@ -47,7 +45,7 @@
 - **Assigned Sprint:** Sprint 1
 - **Workstream:** Infrastructure
 - **Responsible Person:** Abolfazl Rahmati
-- **Peer Reviewer / Collaborator:** `Sana Salimi` *(pending `OQ-TEAM-01B` GitHub handle)*
+- **Peer Reviewer / Collaborator:** `Sana Salimi` (`sanichi`)
 - **Contract / Operation Refs:** `NO-HTTP-API` *(UI shell & `ROOT-P01` only; isolated from `DEC-33` API/CSRF wiring per `M4A`)*
 - **Status:** `Ready`
 - **Estimate:** `5` *(Provisional)*
@@ -100,9 +98,9 @@
 - **Assigned Sprint:** Sprint 1
 - **Workstream:** Integration
 - **Responsible Person:** Abolfazl Rahmati
-- **Peer Reviewer / Collaborator:** `Sana Salimi (Backend) / TBD (Testing)` *(Backend fixtures, PostgreSQL test logs & Co-Verification)*
+- **Peer Reviewer / Collaborator:** `Sana Salimi` (`sanichi`) *(Independent Tester & PR Reviewer; Backend fixtures, PostgreSQL test logs & Co-Verification)*
 - **Contract / Operation Refs:** `OP-ACC-01`–`OP-ACC-06` live verification
-- **Status:** `Blocked (Owner TBD & Open DEC)`
+- **Status:** `Ready`
 - **Estimate:** `2` *(Provisional)*
 - **Priority:** `High`
 - **Dependencies:** `S1-PB01-FE-01`, `S1-PB02-FE-01`, `S1-PB03-FE-01`, `S1-PB04-FE-01`, `S1-PB04-TEST-01`
@@ -131,13 +129,13 @@
 - **Responsible Person:** Abolfazl Rahmati
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-ACC-01`, `OP-ACC-02` (`ACC-P01`)
-- **Status:** `Blocked (Open DEC)`
+- **Status:** `Ready`
 - **Estimate:** `3` *(Provisional)*
 - **Priority:** `High`
 - **Dependencies:** `S1-PB01-INFRA-01`, `S1-PB01-INT-01`
 - **Technical Description:** Implement guest registration UI (`ACC-P01`) with React Hook Form, Native Fetch API, shadcn/ui, and Figma tokens wired to `OP-ACC-02` (mocked until live integration).
 - **Exact Scope of Work:**
-  - **Pages/Components:** Guest-guarded `ACC-P01` route + `RegisterForm` (`username`, `email`, `password`, `confirm`, `phone_number?`; `first_name`/`last_name` per `DEC-03`).
+  - **Pages/Components:** Guest-guarded `/register` (`ACC-P01`) route + `RegisterForm` (`first_name`, `last_name`, `email`, `phone_number`, `password`, `password_confirmation` — all mandatory, `phone_number` `^[0-9]{11}$`, zero public `username`; matching `OP-ACC-02` in `docs/contracts/openapi.yaml`).
   - **States & API:** Submit lock during Fetch `POST` + CSRF (`OP-ACC-02`), map `DUPLICATE_VALUE`/`FIELD_INVALID` errors onto exact inputs, navigate per `DEC-02`; mobile/desktop responsive UI.
   - **Exclusions:** Zero email/SMS verification UI (`CON-02`), zero Redux/Zustand/TanStack Query.
 - **Expected Deliverable:** `ACC-P01` React page, `OP-ACC-02` Fetch adapter, and Vitest + RTL tests.
@@ -157,7 +155,7 @@
 - **Responsible Person:** Abolfazl Rahmati
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-ACC-01`, `OP-ACC-03` (`ACC-P02`)
-- **Status:** `Blocked (Open DEC)`
+- **Status:** `Ready`
 - **Estimate:** `3` *(Provisional)*
 - **Priority:** `Critical`
 - **Dependencies:** `S1-PB01-INFRA-01`, `S1-PB01-INT-01`
@@ -183,7 +181,7 @@
 - **Responsible Person:** Abolfazl Rahmati
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-ACC-04` (`ACC-P05`)
-- **Status:** `Blocked (Open DEC)`
+- **Status:** `Ready`
 - **Estimate:** `1` *(Provisional)*
 - **Priority:** `High`
 - **Dependencies:** `S1-PB02-FE-01`
@@ -207,13 +205,13 @@
 - **Responsible Person:** Abolfazl Rahmati
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-ACC-05`, `OP-ACC-06` (`ACC-P03`, `ACC-P04`)
-- **Status:** `Blocked (Open DEC)`
+- **Status:** `Ready`
 - **Estimate:** `2` *(Provisional)*
 - **Priority:** `Medium`
 - **Dependencies:** `S1-PB02-FE-01`
 - **Technical Description:** Implement protected account profile view (`ACC-P03`) and permitted field edit page (`ACC-P04`) aligned to `DEC-03` whitelist.
 - **Exact Scope of Work:**
-  - Load current profile via `OP-ACC-05`; render loading skeleton, empty `phone_number` fallback, and RHF `OP-ACC-06` update form exposing ONLY `DEC-03` fields (add password change only if `DEC-04` approves).
+  - Load current profile via `OP-ACC-05` (`SafeUser` without `username`); render loading skeleton, read-only `email`/`phone_number`, RHF `OP-ACC-06` update form (`first_name` and `last_name` mandatory/non-empty per `DEC-03`), and authenticated password change form (`OP-ACC-07` per `DEC-04`).
   - Map `DUPLICATE_VALUE` / `FIELD_INVALID` errors cleanly; never render `is_staff`, `is_superuser`, or `is_active` editors.
   - **Exclusions:** Zero public profile views for other users; zero order/catalog tables here (`INT-08`/`INT-09` live in `PB13`/`PB15`).
 - **Expected Deliverable:** `ACC-P03`/`ACC-P04` React pages and Vitest + RTL tests.
@@ -225,7 +223,7 @@
 
 ---
 
-### Group C — Sana Salimi *(Confirmed Backend DRI)* & `TBD` *(Dedicated Testing DRI — Pending `OQ-TEAM-01C`)*
+### Group C — Sana Salimi (`sanichi`) *(Backend DRI)* & Independent Testing (`rhmti01`)
 
 #### `S1-PB01-BE-01` — Implement User Registration Django Form, View & Email/Phone Normalization
 - **Unique Task ID:** `S1-PB01-BE-01`
@@ -236,21 +234,21 @@
 - **Responsible Person:** Sana Salimi
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-ACC-02`
-- **Status:** `Blocked (Open DEC)`
+- **Status:** `Ready`
 - **Estimate:** `2` *(Provisional)*
 - **Priority:** `High`
 - **Dependencies:** `S1-PB01-INT-01`
 - **Technical Description:** Build Django registration `Form`/`ModelForm` and CSRF-protected `POST` `JsonResponse` View (`OP-ACC-02`) in `backend/apps/accounts/` against `accounts.User`.
 - **Exact Scope of Work:**
-  - Parse JSON securely (zero DRF); bind Django Form running `AUTH_PASSWORD_VALIDATORS`, email normalization (`DEC-21`), and blank `phone_number` -> `None` (`DEC-22`).
-  - Persist `accounts.User` with hashed password without schema/migration edits (`34` baseline untouched); handle unique constraint race safely (`IntegrityError`).
+  - Parse JSON securely (zero DRF); bind Django Form implementing `MCR-001` Strategy A: mandatory non-empty `first_name` and `last_name` (`DEC-03`), trimmed/lowercased unique `email` (`DEC-21`), mandatory unique 11-digit ASCII `phone_number` (`^[0-9]{11}$`, `DEC-22`), `password` + `password_confirmation` (never stored) with all 4 existing Django password validators (`DEC-PWD-01`), and auto-generated internal `username` via `CustomUserManager` (never exposed publicly), paired with `EmailOrPhoneBackend` and preserving Groups, Permissions, and existing foreign keys.
+  - Apply forward-only migration `0003` (never modifying historical migrations `0001` and `0002`; design approved in `MCR-001`, implementation executed in this task); handle unique constraint race safely (`IntegrityError`).
   - **Exclusions:** Zero email verification flow (`CON-02` Phase 4), zero DRF serializers, zero SQLite fallback.
 - **Expected Deliverable:** `accounts` registration Form, View (`OP-ACC-02`), URL pattern, and unit tests.
 - **Test Plan & Acceptance Criteria:**
   1. Valid `POST` creates exact `1` `accounts.User` with hashed password and returns `OP-ACC-02` DTO (`DEC-02`).
-  2. Duplicate normalized email, duplicate username, duplicate phone, or weak password returns contract `DUPLICATE_VALUE`/`FIELD_INVALID` with zero partial rows.
-  3. Multiple users without `phone_number` save cleanly (`DEC-22`).
-- **Definition of Ready Gate:** Blocked on `S1-PB01-INT-01` (`DEC-02,14,21,22,28,31,32,33`; verify Sana Salimi GitHub handle `OQ-TEAM-01B` before GitHub Issue assignment).
+  2. Duplicate normalized email, duplicate phone, invalid/non-ASCII phone (`^[0-9]{11}$`), blank `first_name`/`last_name`, or weak password returns contract `CONCURRENT_CONFLICT`/`FIELD_INVALID` with zero partial rows.
+  3. Internal auto-generated `username` never appears in API responses, forms, or error messages (`MCR-001`).
+- **Definition of Ready Gate:** **Unblocked** — Stage 1 decisions (`DEC-02,14,21,22,28,31..33,DEC-PWD-01,MCR-001`) `APPROVED`, `sanichi` confirmed, and `OP-ACC-02` locked in `openapi.yaml`.
 - **Definition of Done:** Backend `check`, `makemigrations --check`, `PostgreSQL Backend Checks` CI green; 47 baseline tests intact; peer reviewed & merged.
 
 #### `S1-PB02-BE-01` — Implement Session Login API, CSRF Bootstrap/Rotation & JSON Auth Error Handler
@@ -262,7 +260,7 @@
 - **Responsible Person:** Sana Salimi
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-ACC-01`, `OP-ACC-03` (+ global API Auth/CSRF JSON boundary)
-- **Status:** `Blocked (Open DEC)`
+- **Status:** `Ready`
 - **Estimate:** `3` *(Provisional)*
 - **Priority:** `Critical`
 - **Dependencies:** `S1-PB01-INT-01`
@@ -289,7 +287,7 @@
 - **Responsible Person:** Sana Salimi
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-ACC-04`
-- **Status:** `Blocked (Open DEC)`
+- **Status:** `Ready`
 - **Estimate:** `1` *(Provisional)*
 - **Priority:** `High`
 - **Dependencies:** `S1-PB02-BE-01`
@@ -313,7 +311,7 @@
 - **Responsible Person:** Sana Salimi
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-ACC-05`, `OP-ACC-06`
-- **Status:** `Blocked (Open DEC)`
+- **Status:** `Ready`
 - **Estimate:** `2` *(Provisional)*
 - **Priority:** `Medium`
 - **Dependencies:** `S1-PB02-BE-01`
@@ -335,10 +333,10 @@
 - **Parent Product Backlog ID:** `PB04`
 - **Assigned Sprint:** Sprint 1
 - **Workstream:** Testing
-- **Responsible Person:** TBD
-- **Peer Reviewer / Collaborator:** Abolfazl Rahmati & Sana Salimi
-- **Contract / Operation Refs:** `OP-ACC-01`–`OP-ACC-06`
-- **Status:** `Blocked (Owner TBD & Open DEC)`
+- **Responsible Person:** Abolfazl Rahmati (`rhmti01`) *(Independent Tester for Sana's Backend implementation)*
+- **Peer Reviewer / Collaborator:** `Sana Salimi` (`sanichi`)
+- **Contract / Operation Refs:** `OP-ACC-01`–`OP-ACC-07`
+- **Status:** `Ready`
 - **Estimate:** `3` *(Provisional)*
 - **Priority:** `High`
 - **Dependencies:** `S1-PB01-BE-01`, `S1-PB02-BE-01`, `S1-PB03-BE-01`, `S1-PB04-BE-01`
@@ -351,18 +349,18 @@
 - **Test Plan & Acceptance Criteria:**
   1. 100% of `AC-01`–`AC-05`, `ACC-T01`–`ACC-T11`, `PB03` logout, and `enforce_csrf_checks=True` scenarios pass on PostgreSQL 17.
   2. Output conforms verbatim to `DEC-14` / `DEC-31` JSON error contracts.
-- **Definition of Ready Gate:** Blocked on `OQ-TEAM-01C` (unconfirmed Testing owner) and upstream `S1-PB01..04-BE-01` completion.
+- **Definition of Ready Gate:** Unblocked on ownership (`rhmti01` Independent Tester); waits for upstream `S1-PB01..04-BE-01` completion.
 - **Definition of Done:** Executed in `PostgreSQL Backend Checks` CI (`--verbosity 2`, zero skipped assertions); PR merged.
 
 ---
 
 ## 4. Sprint 1 Dependencies, Risks & Checkpoints
 
-- **Sprint Entry Blockers:** Resolve the 12 Sprint 1 `DEC-*` gates ([sprint-01-decision-brief.md](../sprint-01-decision-brief.md)), verify Sana Salimi's GitHub username (`OQ-TEAM-01B`) and `S1-PB04-TEST-01` ownership (`OQ-TEAM-01C`), and merge `S1-PB01-INT-01` **before** feature implementation starts (`DEC-36` & Sana Salimi Backend DRI already approved).
+- **Sprint Entry Status:** Stage 1 Decision Lock (`4a5d399`), `OQ-TEAM-01A/B/C`, `P2-04` (`frontend/` foundation), and `docs/contracts/openapi.yaml` (`OP-ACC-01..07`) are complete. Sprint 1 tasks are unblocked for GitHub Issue rollout and implementation.
 - **Outbound Sprint Blockers:** `S1-PB01-INFRA-01`, `S1-PB01-INT-01`, `S1-PB02-BE-01`, and `S1-PB02-FE-01` gate Sprint 2 Catalog API & Seller auth flows.
 - **Sprint 1 Risks:**
-  - *Single-DRI Front-Loaded Overload on `Abolfazl Rahmati` (`19` pts + Scrum Master/Lead PR review):* Building missing `frontend/` (`5` pts) + driving 12 `DEC-*` closures + 4 auth pages + Playwright E2E risks Sprint 1 spillover unless `DEC-*` Batch 1 closes pre-Sprint.
-  - *GitHub Collaborator Handle Verification (`OQ-TEAM-01B`):* Sana Salimi is confirmed Backend DRI; confirming her GitHub username and collaborator role makes mutual `protect-main` PR approvals live.
+  - *Abolfazl Rahmati Bandwidth (`22` pts incl. `S1-PB04-TEST-01` Independent Testing):* `S1-PB01-INFRA-01` (`P2-04`) is already merged to `main`, reducing active Sprint 1 coding load cleanly.
+  - *Reciprocal Cross-Testing (`rhmti01` <-> `sanichi`):* Both developers enforce `IMPLEMENTER != INDEPENDENT TESTER` across all Sprint 1 PRs.
 - **Review Checkpoints:**
   - *Day 2:* `S1-PB01-INT-01` merged (`OP-ACC-*` published in `docs/contracts/openapi.yaml`) & `OQ-TEAM-01B`/`01C` resolved.
   - *Day 5:* `S1-PB01-INFRA-01` FE CI green; `OP-ACC-01..03` runnable on PostgreSQL.

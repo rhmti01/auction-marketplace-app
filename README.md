@@ -57,7 +57,7 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
-Enter a username, a unique email address, and a password when prompted. The password is not displayed while typing, and the account is stored in `auction_marketplace_db`. Do not add administrator credentials or `.env` files to the repository.
+Follow the prompts to create the administrator account (Phase 1 baseline prompts for username, email, and password; under approved `MCR-001` Strategy A for Phase 2, `email` serves as `USERNAME_FIELD` with `first_name`, `last_name`, and `phone_number` while `username` is internal-only). The password is not displayed while typing, and the account is stored in `auction_marketplace_db`. Do not add administrator credentials or `.env` files to the repository.
 
 From inside `backend/`, start the development server:
 
@@ -81,7 +81,7 @@ If `auction_marketplace_user` has `CREATEDB` permission in your local PostgreSQL
 
 ## Project documentation
 
-- [ADR-001: Monorepo React + Django Architecture](docs/adr/ADR-001-monorepo-react-django-architecture.md) *(approved target architecture for Phase 2; backend migration implemented on `chore/p2-02-backend-monorepo` pending review/merge, frontend not yet created)*
+- [ADR-001: Monorepo React + Django Architecture](docs/adr/ADR-001-monorepo-react-django-architecture.md) *(owner-approved Phase 2 architecture; `backend/`, `frontend/`, `.github/`, and `.agents/` merged to `main`)*
 - [Project scope and requirements](docs/project-scope.md)
 - [Application architecture and business rules](docs/architecture.md)
 - [Data model specification and ERD](docs/data-model.md)
@@ -93,18 +93,17 @@ If `auction_marketplace_user` has `CREATEDB` permission in your local PostgreSQL
 
 ## Implemented vs. planned repository layout
 
-### Implemented repository layout (`backend/` migration — `DEC-34`)
+### Implemented repository layout (`main`)
 
-- **`backend/` (implemented):** Contains the active Django 6.1.2 + PostgreSQL 17 backend (`backend/apps/`, `backend/config/`, `backend/manage.py`, `backend/requirements.txt`, `backend/.env.example`) along with local ignored runtime artifacts (`backend/.env`, `backend/.venv/`, `backend/media/`, local logs). All local Django apps live inside `apps` (`apps.accounts`, `apps.catalog`, `apps.auctions`, `apps.orders`, `apps.core`) with unchanged app labels (`accounts`, `catalog`, `auctions`, `orders`, `core`), 34 migrations, PostgreSQL constraints, and 47 tests.
-- **Root `/` (implemented):** Shared documentation (`README.md`, `docs/`), `.gitignore`, and repository-level `.vscode/` configuration.
+- **`backend/` (implemented):** Contains the active Django 6.1.2 + PostgreSQL 17 backend (`backend/apps/`, `backend/config/`, `backend/manage.py`, `backend/requirements.txt`, `backend/.env.example`) along with local ignored runtime artifacts (`backend/.env`, `backend/.venv/`, `backend/media/`, local logs). All local Django apps live inside `apps` (`apps.accounts`, `apps.catalog`, `apps.auctions`, `apps.orders`, `apps.core`) with unchanged app labels (`accounts`, `catalog`, `auctions`, `orders`, `core`), 34 migrations, 29 PostgreSQL constraints, and 47 baseline tests.
+- **`frontend/` (foundation merged):** React 19, Vite, TypeScript, React Router, Tailwind CSS, shadcn/ui, React Hook Form, Native Fetch API (`frontend/src/lib/http.ts`), Vitest, React Testing Library, and Playwright (**no Next.js, Redux, Zustand, or TanStack Query**). Run frontend checks (`npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`) from inside `frontend/`.
+- **`.github/` & `.agents/` (merged):** GitHub Issue/PR templates, PostgreSQL Backend CI (`.github/workflows/backend-ci.yml`), and the Antigravity Agent Kit (`AGENTS.md`, `.agents/MANIFEST.yaml`, `.agents/project/profile.yaml`, Rules, Skills, Workflow Specs, and Antigravity adapters — no duplicate `GEMINI.md` or legacy `.agents/workflows/`).
+- **Root `/` (implemented):** Shared governance and specification documentation (`README.md`, `AGENTS.md`, `docs/`, including [Source of Truth](docs/governance/source-of-truth.md) and [OpenAPI 3.1 Sprint 1 Contract](docs/contracts/openapi.yaml)), `.gitignore`, and `.vscode/`.
 
-### Planned Phase 2 layout (not yet implemented)
+### Pending Phase 2 product implementation
 
-Per [ADR-001](docs/adr/ADR-001-monorepo-react-django-architecture.md) and `DEC-34`, the remaining monorepo components are planned for subsequent tasks and do not exist yet:
-
-- **`frontend/` (planned, not yet created):** React, Vite, TypeScript, React Router, Tailwind CSS, shadcn/ui, React Hook Form, Native Fetch API, lightweight React state/hooks, Vitest, React Testing Library, and Playwright (**no Next.js, Redux, Zustand, or TanStack Query**), aligned with Figma and the existing Design System via Figwright MCP.
-- **Backend Phase 2 implementation (`backend/`):** Django Views, Django Forms/ModelForms (server-side validation), `JsonResponse`, Session Cookies, and CSRF protection (**no DRF**), while keeping Django Admin's internal `DjangoTemplates` engine.
-- **Root automation & governance (planned, not yet created):** `.github/` workflows/templates and Antigravity Agent Kit (`AGENTS.md`, `GEMINI.md`, Rules, Workflows, Skills).
+- **Backend Phase 2 feature endpoints (`backend/`):** `MCR-001` Strategy A (`accounts.User`), Django Views, Django Forms/ModelForms (server-side validation), `JsonResponse`, Session Cookies, and CSRF protection (**no DRF**), while keeping Django Admin (`/admin/`) on `DjangoTemplates`.
+- **Frontend Phase 2 pages (`frontend/`):** Account, Catalog, Order, and Auction UI pages wired to approved Layer 2 contracts.
 - **Academic compliance tracking:** Replacing user-facing Django Templates with React is owner-approved (`ADR-001`) and explicitly tracked as an unresolved academic compliance item (`CON-05` in [docs/phase2/04-open-decisions.md](docs/phase2/04-open-decisions.md)) requiring explicit instructor/TA resolution.
 - **Workflow:** GitHub Issues and GitHub Projects serve as the task-management source of truth, using feature branches and PRs targeting `main` with human review (no stacked phase branches).
 

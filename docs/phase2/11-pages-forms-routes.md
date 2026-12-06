@@ -1,6 +1,6 @@
 # 11 — موجودی صفحات React، فرم‌ها و قراردادهای مسیر و API
 
-**وضعیت:** DRAFT | **معماری مرجع:** [ADR-001](../adr/ADR-001-monorepo-react-django-architecture.md) | **نوع:** سند نیازمندی منطقی رابط و مرزهای API/UI. مسیرهای قطعی سمت سرور (Django API URLs)، ساختار نهایی پاسخ JSON و مسیرهای نهایی React Router هنوز در طراحی فنی لایه دوم تعریف می‌شوند (`DEC-28`, `DEC-31`, `DEC-32`, `DEC-33`).
+**وضعیت:** DRAFT | **معماری مرجع:** [ADR-001](../adr/ADR-001-monorepo-react-django-architecture.md) | **نوع:** سند نیازمندی منطقی رابط و مرزهای API/UI. تصمیم‌های سراسری `DEC-14`, `DEC-15`, `DEC-28`, `DEC-31`, `DEC-32`, `DEC-33` در Stage 1 (`APPROVED`) بسته شده و قرارداد HTTP اسپرینت ۱ در [openapi.yaml](../contracts/openapi.yaml) قفل شده است؛ مسیرهای اسپرینت ۲–۴ تابع تصمیم‌های باز باقی‌مانده‌اند.
 
 ## ۱. اصول سراسری رابط و ارتباط کلاینت–سرور
 
@@ -22,10 +22,10 @@
 | شناسه صفحه | نقش/گیت | مسئولیت صفحه در React (`frontend/` + React Router) | مسئولیت متناظر بک‌اند (`backend/` Django View + Form + `JsonResponse`) | نوع فعالیت |
 |---|---|---|---|---|
 | `ROOT-P01` | عمومی | نمایش صفحه اصلی / هدایت یا ارائه فهرست کالا مطابق Design System؛ تصمیم `DEC-15` | در صورت نیاز، تامین داده عمومی فهرست با `JsonResponse` بدون الزام صفحه مجزای Django Template | نمایش (`DEC-15`) |
-| `ACC-P01` | مهمان | فرم ثبت‌نام با React Hook Form (username, email, password, confirm, phone_number?)؛ ناوبری به مسیر هدف پس از نتیجه (`DEC-02`) | Django View + Django Form ثبت‌نام؛ اعتبارسنجی قطعی یکتایی/سیاست رمز؛ ایجاد کاربر و پاسخ `JsonResponse` (`DEC-02`, `DEC-21`, `DEC-22`) | ایجاد |
-| `ACC-P02` | مهمان | فرم ورود با React Hook Form (credential, password)؛ ارسال با Fetch + CSRF؛ به‌روزرسانی state احراز هویت و ناوبری سمت کلاینت به مقصد مجاز | Django View + Authentication Form؛ احراز هویت سرور، ایجاد Session Cookie، چرخش نشست و پاسخ `JsonResponse` (`DEC-01`, `DEC-32`, `DEC-33`) | تغییر نشست |
+| `ACC-P01` | مهمان | فرم ثبت‌نام با RHF (`first_name`, `last_name`, `email`, `phone_number`, `password`, `password_confirmation` بدون `username`)؛ هدایت به `/login` پس از موفقیت (`DEC-02`) | `OP-ACC-02` (`POST /api/v1/auth/register/`): اعتبارسنجی یکتایی، نرمال‌سازی ایمیل (`DEC-21`), ۱۱ رقم ASCII (`DEC-22`), ۴ validator رمز (`DEC-PWD-01`) | ایجاد |
+| `ACC-P02` | مهمان | فرم ورود با RHF (`identifier` ایمیل یا موبایل، `password`)؛ Fetch + CSRF؛ به‌روزرسانی state و ناوبری سمت کلاینت | `OP-ACC-03` (`POST /api/v1/auth/login/`): احراز هویت با `EmailOrPhoneBackend` (`DEC-01`), Session Cookie و چرخش CSRF (`DEC-33`) | تغییر نشست |
 | `ACC-P03` | صاحب حساب | صفحه نمایش پروفایل خود؛ دریافت داده از Fetch و هدایت به `ACC-P02` هنگام پاسخ `AUTH_REQUIRED` | Django View نیازمند احراز هویت نشست؛ خواندن حساب جاری (`request.user`) و سریال‌سازی مجاز در `JsonResponse` | نمایش |
-| `ACC-P04` | صاحب حساب | فرم ویرایش پروفایل با React Hook Form برای فیلدهای مجاز طبق `DEC-03` | Django View + Form ویرایش حساب؛ اعتبارسنجی یکتایی، منع ویرایش فیلدهای امنیتی و پاسخ `JsonResponse` (`DEC-03`) | تغییر |
+| `ACC-P04` | صاحب حساب | فرم ویرایش پروفایل (`first_name`, `last_name` اجباری و غیرخالی؛ `email`/`phone_number` فقط‌خواندنی `DEC-03`) + فرم تغییر رمز (`DEC-04`) | `OP-ACC-06` (`PATCH /api/v1/auth/me/`) و `OP-ACC-07` (`POST /api/v1/auth/password/change/`) | تغییر |
 | `ACC-P05` | کاربر واردشده / خارج‌شده | دکمه/عمل خروج با Fetch POST + CSRF؛ نمایش وضعیت خروج و ناوبری سمت کلاینت در React Router | Django View خروج نیازمند CSRF و متد غیرایمن؛ پایان دادن به نشست جاری (`logout`) و بازگرداندن `JsonResponse` بدون redirect HTML | تغییر نشست |
 | `CAT-P01` | عمومی | فهرست، جستجوی متنی عنوان کالا و فیلتر دسته‌بندی در رابط React Router (نام پارامترهای query در API و مسیر کلاینت تا قرارداد لایه دوم باز است: `DEC-24`، `DEC-28`، `DEC-32`)؛ `DEC-05`, `DEC-27` | Django View عمومی خواندنی؛ اعمال جستجوی عنوان + فیلتر دسته + سیاست نمایش کالاهای بسته/صفحه‌بندی (`DEC-05`, `DEC-24`, `DEC-27`) و پاسخ `JsonResponse` | نمایش |
 | `CAT-P02` | عمومی/مشروط | جزئیات کالا + نمایش شرطی CTA خرید (`DIRECT`) یا بخش مزایده (`AUC-P01`/`AUC-P02`) بر اساس وضعیت دریافتی از سرور | Django View جزئیات کالا؛ برگرداندن اطلاعات عمومی مجاز محصول، وضعیت مزایده/بالاترین پیشنهاد در صورت نیاز و سطح اقدام مجاز در `JsonResponse` (`DEC-05`, `DEC-10`, `DEC-12`, `DEC-26`) | نمایش |
@@ -52,9 +52,10 @@
 
 | فرم منطقی | ورودی کاربر (React Hook Form → درخواست Fetch) | فیلدهای تعیین/تاییدشده توسط سرور (Django Form + View) | مالک اعتبارسنجی و تصمیم باز |
 |---|---|---|---|
-| `FORM-ACC-REGISTER` | `username`, `email`, `password`, `confirm`, `phone_number?` | `id`, `is_active`, هش رمز، نرمال‌سازی ایمیل/تلفن | `06` و `DEC-02/21/22` |
-| `FORM-ACC-LOGIN` | `credential`, `password` | `request.user`, Session Cookie، چرخش نشست | `06` و `DEC-01/33` |
-| `FORM-ACC-PROFILE` | فیلدهای مجاز طبق تصمیم `DEC-03` | `user.id`, فیلدهای امنیتی تغییرناپذیر | `06` و `DEC-03` |
+| `FORM-ACC-REGISTER` | `first_name`, `last_name`, `email`, `phone_number`, `password`, `password_confirmation` | `id`, `username` داخلی (`MCR-001`), `is_active`, هش رمز، نرمال‌سازی ایمیل (`DEC-21`)، ۱۱ رقم ASCII (`DEC-22`) | `06`, `MCR-001`, `DEC-02/21/22/PWD-01` (`APPROVED`) |
+| `FORM-ACC-LOGIN` | `identifier` (ایمیل یا تلفن), `password` | `request.user`, Session Cookie، چرخش CSRF (`rotate_token`) | `06`, `DEC-01/33` (`APPROVED`) |
+| `FORM-ACC-PROFILE` | `first_name`, `last_name` (اجباری و غیرخالی) | `user.id`, قفل `email`/`phone_number` و فیلدهای امنیتی | `06`, `DEC-03` (`APPROVED`) |
+| `FORM-ACC-PASSWORD-CHANGE` | `current_password`, `new_password`, `new_password_confirmation` | `update_session_auth_hash`, چرخش CSRF، ۴ validator رمز | `06`, `DEC-04/PWD-01` (`APPROVED`) |
 | `FORM-CAT-CREATE-DIRECT` | `title`, `description`, `price`, `image?`, `category?`, `sale_type=DIRECT` (`multipart/form-data` در وجود فایل) | `seller = request.user`, `is_available=True`, `created_at` | `07` و `DEC-13/20` |
 | `FORM-CAT-CREATE-AUCTION` | فیلدهای کالا + `start_at`, `end_at`, `sale_type=AUCTION` | `seller = request.user`, `finalized_at=None`, ساخت اتمیک `Product+Auction` | `07`/`09` و `DEC-09/13/16/20` |
 | `FORM-CAT-EDIT` | فیلدهای مجاز در وضعیت فعلی | `seller` و فیلدهای قفل‌شده پس از `Auction`/`Bid`/`Order` | `07` و `DEC-07/08/20` |
@@ -62,7 +63,7 @@
 | `FORM-AUC-BID` | `auction` و `amount` (مبلغ پیشنهادی کاربر) | `bidder = request.user`, `created_at`, تایید در برابر پایه/بالاترین پیشنهاد و زمان سرور | `09` و `DEC-20` |
 | `FORM-CAT-SEARCH` | متن جستجوی عنوان کالا؟ و انتخاب دسته‌بندی؟ (نام پارامترهای API/query و صفحه‌بندی تا قرارداد لایه دوم باز است) | مجوز نمایش عمومی و سیاست کالاهای بسته | `07` و `DEC-05/24/27/28/32` |
 
-**عدم تعیین مسیر یا قرارداد نهایی:** هیچ نام URL سمت سرور (مثل پیشوند `/api/...`)، هیچ نام مسیر قطعی در React Router و هیچ کلید نهایی در بدنه درخواست/پاسخ JSON در این سند تثبیت نشده است؛ تعیین نهایی منحصراً پس از بسته‌شدن **`DEC-14`، `DEC-28`، `DEC-31`، `DEC-32` و `DEC-33`** در اسناد طراحی فنی لایه دوم انجام می‌شود.
+**تطابق با قرارداد لایه دوم:** مسیرهای و پاکت‌های اسپرینت ۱ (`DEC-14/15/28/31/32/33` `APPROVED`) در [docs/contracts/openapi.yaml](../contracts/openapi.yaml) تثبیت شده‌اند؛ مسیرهای اسپرینت ۲–۴ تابع بسته‌شدن تصمیم‌های باز باقی‌مانده‌اند.
 
 ## ۴. رفتار صفحه React بر اساس وضعیت دریافتی از سرور
 
@@ -88,7 +89,7 @@
 
 ## ۵. خطاها و نمایش در رابط کاربر
 
-در خطای اعتبارسنجی، خطاهای فیلدی Django Form به فیلدهای React Hook Form نگاشت و خطای عمومی در پیام فرم نمایش داده می‌شوند؛ در نبود منبع یا خطای دسترسی، پاسخ امن بدون افشای داده خصوصی ارائه و صفحه خطای مناسب در React نمایش داده می‌شود؛ در `AUTH_REQUIRED`، کلاینت کاربر را به صفحه ورود هدایت می‌کند بدون تکرار خودکار عملیات معامله؛ در خطای رقابت (`CONCURRENT_CONFLICT`)، UI وضعیت تازه کالا یا بالاترین پیشنهاد را از سرور بازخوانی و نمایش می‌دهد؛ در خطای DB پیام عمومی نمایش داده می‌شود. ساختار دقیق پاکت `JsonResponse` و کدهای نهایی HTTP منوط به بستن **`DEC-14` و `DEC-31`** است. خطاهای مرجع در `12-validation-errors.md` قرار دارند.
+در خطای اعتبارسنجی، خطاهای فیلدی Django Form به فیلدهای React Hook Form نگاشت و خطای عمومی در پیام فرم نمایش داده می‌شوند؛ در نبود منبع یا خطای دسترسی، پاسخ امن بدون افشای داده خصوصی ارائه و صفحه خطای مناسب در React نمایش داده می‌شود؛ در `AUTH_REQUIRED`، کلاینت کاربر را به صفحه ورود هدایت می‌کند بدون تکرار خودکار عملیات معامله؛ در خطای رقابت (`CONCURRENT_CONFLICT`)، UI وضعیت تازه کالا یا بالاترین پیشنهاد را از سرور بازخوانی و نمایش می‌دهد؛ در خطای DB پیام عمومی نمایش داده می‌شود. ساختار پاکت `JsonResponse` و کدهای HTTP (`DEC-14` و `DEC-31` `APPROVED`) در [openapi.yaml](../contracts/openapi.yaml) ثبت شده‌اند. خطاهای مرجع در `12-validation-errors.md` قرار دارند.
 
 ## ۶. عناصر و استاندارد UI مشترک (`frontend/`)
 
@@ -97,7 +98,7 @@
 ## ۷. ملاحظات فازهای بعد
 
 - تأیید ایمیل ثبت‌نام (`CON-02`): **فاز ۴**؛ در فاز ۲ نباید کارکرد ثبت‌نام/ورود را بدون مصوبه مسدود کند.
-- Custom Managerها، مدیریت پیشرفته Cookie/Session و Logging گسترده: **فاز ۳**؛ استفاده از Django Session Auth و CSRF در فاز ۲ به‌عنوان زیرساخت ارتباط React با Django الزامی است (ساختار نهایی `DEC-33` همچنان `OPEN`).
+- Custom Managerها، مدیریت پیشرفته Cookie/Session و Logging گسترده: **فاز ۳**؛ استفاده از Django Session Auth و CSRF در فاز ۲ به‌عنوان زیرساخت ارتباط React با Django الزامی است (توپولوژی `DEC-33` در Stage 1 `APPROVED` شده است).
 - **Native Fetch API:** طبق `ADR-001` سازوکار اجباری ارتباط React با Django است؛ با این حال این امر مجوزی برای افزودن امکانات امتیازی دیگر (مثل Countdown زنده، کالاهای مشابه، Pagination امتیازی خارج از `DEC-27` یا داشبورد تحلیلی) به فاز دوم نیست مگر با تصمیم مصوب جداگانه.
 
 ## ۸. معیار آماده‌بودن طراحی فنی صفحات و قرارداد API (لایه دوم)

@@ -3,12 +3,12 @@
 - **ADR ID:** `ADR-001`
 - **Status:**
   - **Owner-Approved Technical Architecture:** `APPROVED` (by project owner `rhmti01`)
-  - **Documentation Status:** `DRAFT` (Layer 1 architecture docs merged at PR #1 `9df6432`; Layer 2 API/UI contracts remain pending)
-  - **Backend Directory Migration (`P2-02`):** `MERGED TO main` (`chore/p2-02-backend-monorepo`, PR #2 at commit `46df0c6`; `frontend/` and remaining monorepo/Agent Kit runtime infrastructure remain planned and not yet implemented)
+  - **Documentation Status:** `SYNCHRONIZED` (Stage 1 decisions locked in PR #14 `4a5d399`; Sprint 1 OpenAPI 3.1 contract in `docs/contracts/openapi.yaml`)
+  - **Monorepo Foundations:** `backend/` (`P2-02` PR #2 `46df0c6`), `.github/` (`P2-03A` PR #7), `frontend/` (`P2-04` PR #8), and `.agents/` (`P2-05` PR #13) are **MERGED TO `main`**
   - **Academic Compliance Approval (Instructor/TA):** `PENDING / UNRESOLVED` (tracked as `CON-05`)
 - **Date:** `2026-11-28`
 - **Historical Baseline:** Git `71f4d3f` (`main`), Django `6.1.2`, PostgreSQL `17.12`, `34` applied migrations, `47` previously verified passing tests
-- **Scope Boundary:** Originally authored as the Phase 2 architecture specification (which did not itself move code); the approved Backend directory migration into `backend/` (`backend/apps/`) has been merged into `main` via PR #2 (`46df0c6`, `chore/p2-02-backend-monorepo`), while `frontend/`, remaining shared monorepo infrastructure, final API routes/schemas, and `OPEN` decisions remain unimplemented.
+- **Scope Boundary:** Defines the decoupled React + Django monorepo architecture. `backend/`, `frontend/`, `.github/`, and `.agents/` foundations are merged to `main`, Sprint 1 decisions and `MCR-001` Strategy A are `APPROVED`, and `docs/contracts/openapi.yaml` defines Sprint 1 `OP-ACC-01..07`; application feature views/UI and Sprint 2–4 decisions (`DEC-05..13`, `DEC-16..20`, `DEC-23..27`, `DEC-29..30`, `DEC-35`, `AUD-06`) remain pending.
 
 ---
 
@@ -26,9 +26,9 @@ To support a Figma-driven Design System UI, clean separation of concerns between
 - **Historical Baseline (`71f4d3f`):** Prior to the monorepo migration, the Django project resided at the repository root (`Apps/`, `config/`, `manage.py`, `requirements.txt`) with no `frontend/` directory.
 - **Implemented Backend Layout (`P2-02`, merged into `main` via PR #2 at `46df0c6`):**
   - `backend/` — Existing Django project migrated into `backend/` with normalized lowercase `apps` package (`backend/apps/`, `backend/config/`, `backend/manage.py`, `backend/requirements.txt`, `backend/.env.example`), preserving all domain models, app labels, 34 migrations, and 47 passing PostgreSQL tests.
-- **Planned Monorepo Structure (not yet implemented):**
-  - `frontend/` — New React application (not yet created).
-  - Root `/` remaining infrastructure — `.github/` workflows/templates and the runtime Agent Kit (architecture blueprint merged in PR #3 `b219b9d` / PR #4 `2f73b26`; runtime files including shared repository entry point, Rules, Agent Skills, portable Workflow Specs, hooks, and Antigravity bindings remain planned, not yet created, and subject to pending `DEC-AG-*` approvals; `README.md`, `.gitignore`, `.vscode/`, and `docs/` remain at the repository root).
+- **Implemented Monorepo Foundations (`main`):**
+  - `frontend/` — React + Vite + TypeScript + Tailwind + shadcn/ui + React Router + Native Fetch foundation (`P2-04`, awaiting Phase 2 feature pages).
+  - Root `/` infrastructure — `.github/` templates & PostgreSQL CI (`P2-03A`), `AGENTS.md` + `.agents/` runtime kit (`P2-05`; `DEC-AG-01..04, 06, 08, 10..12` `ACCEPTED`, while `DEC-AG-05, 07, 09` remain `PROPOSED`), `README.md`, `.gitignore`, `.vscode/`, and `docs/`.
 - **Non-Negotiable Preservation Invariant:** Moving Django into `backend/` must preserve all domain models, Django app labels (`core`, `accounts`, `catalog`, `auctions`, `orders`), the 16 local / 34 total migrations, PostgreSQL schema/constraints, and all 47 existing tests.
 
 ### 2.2. Frontend Stack (`frontend/`)
@@ -52,11 +52,11 @@ To support a Figma-driven Design System UI, clean separation of concerns between
 - **Boundary Rule:** Do not pull Phase 3, Phase 4, or optional bonus features into Phase 2 solely because React is used.
 
 ### 2.6. Team & Governance
-- **Team Roles:**
-  - `rhmti01`: Project Lead, Frontend, UI/UX, Figma, and Design System; leads initial architecture documentation and monorepo baseline preparation before onboarding the second developer.
-  - Second developer: Backend, Django, PostgreSQL, APIs, and application services (onboarded after monorepo structure and initial contracts are ready).
-  - Shared ownership: architecture, API contracts, integration, CI, and code review.
-- **Workflow:** GitHub Issues and GitHub Projects serve as the single task-management source of truth. Work uses feature branches and Pull Requests targeting `main` with mandatory human review before merge and **no stacked phase branches**. Both developers use Antigravity, supported by a planned Agent Kit (`P2-03B` blueprint architecture merged at `b219b9d`/`2f73b26`; runtime files covering shared entry point proposal, Rules, Agent Skills, portable Workflow Specs, hooks, and Antigravity bindings are not yet created and remain subject to pending `DEC-AG-*` approvals).
+- **Team Roles (Confirmed):**
+  - Abolfazl Rahmati (`rhmti01`): Project Lead, Final Decision Authority, Frontend DRI, Documentation Owner, GitHub Issues & Milestone Creator; Independent Tester & PR Reviewer for Sana's tasks.
+  - Sana Salimi (`sanichi`): Backend DRI (`backend/`), Database Engineering, Backend Technical Review; Independent Tester & PR Reviewer for Abolfazl's tasks.
+  - Mandatory cross-testing rule: `IMPLEMENTER != INDEPENDENT TESTER` (see [source-of-truth.md](../governance/source-of-truth.md)).
+- **Workflow:** GitHub Issues and GitHub Projects serve as the single task-management source of truth. Work uses feature branches and Pull Requests targeting `main` with mandatory reciprocal human review before merge and **no stacked phase branches**. Both developers use Antigravity with the merged Agent Kit (`AGENTS.md`, `.agents/`).
 
 ---
 
@@ -82,12 +82,12 @@ To support a Figma-driven Design System UI, clean separation of concerns between
 ### 3.2. Django Forms + `JsonResponse` Principles
 - Django Views parse incoming JSON (or `multipart/form-data` for product image uploads) and bind data to Django `Form` / `ModelForm` classes so Django Forms remain the authoritative server-side form validation layer.
 - Views return structured `JsonResponse` payloads with accurate HTTP status codes rather than HTML template renders or HTTP `302` template redirects.
-- Exact API URL namespaces, trailing-slash conventions, JSON response/error envelopes, and HTTP status mappings remain **OPEN** (`DEC-14`, `DEC-28`, `DEC-31`, `DEC-32`) until explicitly designed and approved in Layer 2 contracts.
+- Sprint 1 API URL namespaces (`/api/v1/` with trailing slash `/`, `DEC-32`), `JsonResponse` envelopes (`DEC-31`), HTTP status/error mappings (`DEC-14`), and React Router conventions (`DEC-28`) are **`APPROVED`** (`2026-12-06`) and locked in [openapi.yaml](../contracts/openapi.yaml) for `OP-ACC-01..07`.
 
 ### 3.3. Session Authentication & CSRF Requirements
 - Django's `SessionMiddleware`, `AuthenticationMiddleware`, and `CsrfViewMiddleware` remain active in Phase 2.
 - State-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) from React must include a valid CSRF token (`X-CSRFToken`) and session cookies via Fetch.
-- Local development origin/proxy topology (e.g., Vite proxy vs CORS/trusted origins) remains **OPEN** (`DEC-33`) until explicitly approved prior to `frontend/` integration.
+- Local development origin/proxy topology (`DEC-33`) is **`APPROVED`** (`2026-12-06`): same-origin Vite dev proxy (`/api/v1`, `/media` to Django), explicit `CSRF_TRUSTED_ORIGINS` & cookie settings, `GET /api/v1/auth/csrf/` bootstrap, and `rotate_token` post-login.
 
 ### 3.4. Django Admin Template Exception
 - `TEMPLATES` with `BACKEND = 'django.template.backends.django.DjangoTemplates'` and `'APP_DIRS': True` must remain configured in `config/settings.py` so `django.contrib.admin` functions normally. Removing Django's template engine is prohibited.
@@ -127,15 +127,15 @@ The professor's course instructions explicitly specify Django Templates in Phase
 
 ### Risks & Mitigations
 1. **Academic Compliance Risk (`CON-05`):** Grading rubric references Django Templates. *Mitigation:* Retain Django Admin templates, keep `CON-05` open/visible, and obtain explicit instructor/TA sign-off before Phase 2 evaluation.
-2. **Local Dev Cookie/CSRF Friction:** Vite dev server and Django run on separate ports locally, which can break session cookies or CSRF if misconfigured. *Mitigation:* Resolve `DEC-33` explicitly before `frontend/` auth wiring without disabling `CsrfViewMiddleware`.
-3. **Ad-hoc JSON Payloads Without DRF:** Manually built `JsonResponse` payloads can drift across apps/developers. *Mitigation:* Close `DEC-14`, `DEC-28`, `DEC-31`, and `DEC-32` before Layer 2 technical specs and enforce contract tests.
-4. **Monorepo File Move Breakage (`backend/`):** Moving `Apps/`, `config/`, `.env`, `venv`, and `media/` can break `manage.py`, `BASE_DIR`, `.vscode/settings.json`, or `.gitignore`. *Mitigation:* Completed and verified in `P2-02` (merged into `main` via PR #2 at `46df0c6`) by checking `check`, `makemigrations --check --dry-run`, `showmigrations`, `/admin/`, and all `47` tests post-move.
-5. **Layer 1 Aligned / Remaining Layer 2 Contract Risk:** Layer 1 alignment across the Phase 2 documentation suite (`P2-01A` `fcc85f5`, `P2-01B.1` `cc26446`, `P2-01B.2` `4759fa4`, `P2-01C` merged via PR #1 at `9df6432`) and the `backend/` migration (`P2-02`, merged via PR #2 at `46df0c6`) are complete (and `P2-03B` agent architecture blueprint merged via PR #3 `b219b9d` / PR #4 `2f73b26`), while `frontend/`, `.github/`, runtime Agent Kit files, and Layer 2 contracts remain future work. *Mitigation:* Keep all Phase 2 docs in `DRAFT`, treat `ADR-001` + `00-master-spec.md` + `04-open-decisions.md` (`DEC-01`–`DEC-35` and `CON-05`) as controlling, and do not begin feature implementation until remaining monorepo setup (CI, runtime Agent Kit), open decision closures, and `APPROVED` Layer 2 technical specs.
+2. **Local Dev Cookie/CSRF Friction:** Vite dev server and Django run on separate ports locally, which can break session cookies or CSRF if misconfigured. *Mitigation:* `DEC-33` is `APPROVED` (same-origin Vite dev proxy + `GET /api/v1/auth/csrf/` + `rotate_token` post-login) without disabling `CsrfViewMiddleware`.
+3. **Ad-hoc JSON Payloads Without DRF:** Manually built `JsonResponse` payloads can drift across apps/developers. *Mitigation:* `DEC-14`, `DEC-28`, `DEC-31`, `DEC-32`, and `DEC-36` are `APPROVED` and locked for Sprint 1 in [openapi.yaml](../contracts/openapi.yaml).
+4. **Monorepo File Move Breakage (`backend/`):** Completed and verified in `P2-02` (`46df0c6`).
+5. **Remaining Sprint 2–4 Contract Risk:** Monorepo foundations (`backend/`, `frontend/`, `.github/`, `.agents/`) are merged, and Sprint 1 decisions are `APPROVED`, while Sprint 2–4 domain decisions (`DEC-05..13`, `DEC-16..20`, `DEC-23..27`, `DEC-29..30`, `DEC-35`, `AUD-06`) remain `OPEN`. *Mitigation:* Enforce `pre-task-gate` (`BLOCKED_BY_DECISION`) on Sprint 2–4 tasks until their decision gates close.
 
 ---
 
 ## 7. Related References
 
 - **Conflicts:** `CON-01` (PostgreSQL baseline completed at `648b864`/`71f4d3f`), `CON-05` (React vs. Django Templates academic compliance).
-- **Architecture-Impacted Decisions:** `DEC-34` (`APPROVED` for `P2-02` backend migration); remaining `OPEN` decisions: `DEC-04`, `DEC-11`, `DEC-14`, `DEC-15`, `DEC-16`, `DEC-24`, `DEC-27`, `DEC-28`, `DEC-29`, `DEC-30`, `AUD-06`, and integration/API-contract decisions `DEC-31`, `DEC-32`, `DEC-33`, `DEC-35` in [04-open-decisions.md](../phase2/04-open-decisions.md).
+- **Architecture-Impacted Decisions:** `APPROVED` (`DEC-01`–`04`, `14`, `15`, `21`, `22`, `28`, `31`–`34`, `36`, `37`, `DEC-PWD-01`, `MCR-001`); remaining `OPEN` decisions: `DEC-05`–`13`, `16`–`20`, `23`–`27`, `29`–`30`, `35`, `AUD-06`, `CON-05` in [04-open-decisions.md](../phase2/04-open-decisions.md).
 - **Governance & Master Docs:** [00-master-spec.md](../phase2/00-master-spec.md), [16-agent-execution-rules.md](../phase2/16-agent-execution-rules.md), [architecture.md](../architecture.md), [project-scope.md](../project-scope.md).

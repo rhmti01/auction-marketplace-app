@@ -1,13 +1,13 @@
 # 15 — نقشه راه فاز دوم با دروازه‌های وابستگی
 
-**وضعیت:** DRAFT | **معماری مرجع:** [ADR-001](../adr/ADR-001-monorepo-react-django-architecture.md) | **هدف:** برنامه اجرایی مرحله‌ای و قابل‌ممیزی برای Monorepo (Django + React)، با رعایت چهار فاز استاد و ۱۶ PB. *(به‌جز بسته شدن فاز اول در `71f4d3f`، هم‌ترازی لایه اول در `P2-01` / `9df6432`، مهاجرت `backend/` در `P2-02` / `46df0c6`، و معماری Agent System `P2-03B` در `b219b9d`/`2f73b26`، مراحل پیاده‌سازی زیر هنوز اجرا نشده‌اند.)*
+**وضعیت:** DRAFT | **معماری مرجع:** [ADR-001](../adr/ADR-001-monorepo-react-django-architecture.md) | **هدف:** برنامه اجرایی مرحله‌ای و قابل‌ممیزی برای Monorepo (Django + React)، با رعایت چهار فاز استاد و ۱۶ PB. *(پکیج‌های زیرساختی `P2-01`..`P2-05` شامل `backend/`، `.github/`، `frontend/` و `.agents/` در `main` ادغام شده‌اند و قفل تصمیم‌های Stage 1 در `4a5d399` انجام شده است؛ پیاده‌سازی فیچرهای دامنه و تصمیم‌های Sprint 2–4 پیش رو هستند.)*
 
 ## ۱. توالی کلان آماده‌سازی و پیاده‌سازی (۱۱ گام برنامه‌ریزی‌شده)
 
 ۱. **قراردادهای معماری و مستندسازی (`P2-01A` / `P2-01B` / `P2-01C`):** تصویب `ADR-001` و هم‌ترازی اسناد فاز دوم با مرزهای Django + React — **[ادغام‌شده در `main` طی `PR #1` / `9df6432`]**.
 ۲. **مهاجرت ساختاری Monorepo (`P2-02`):** جابه‌جایی امن Django به `backend/` با حفظ تمام مدل‌ها، `app_label`ها، ۳۴ migration و ۴۷ تست موجود *(منوط به `DEC-34` مصوب)* — **[ادغام‌شده در `main` طی `PR #2` / `46df0c6`]**.
-۳. **معماری و پیاده‌سازی Agent Kit و گردش کار GitHub (`P2-03`):** بسته معماری Agent System (`P2-03B`) در `PR #3` (`b219b9d`) و `PR #4` (`2f73b26`) به `main` ادغام شده است؛ استقرار قالب‌های GitHub/CI، نقطه‌ورود مشترک (پیشنهاد `AGENTS.md` بدون `GEMINI.md` تکراری تحت `DEC-AG-01` `PROPOSED`)، Rules، Agent Skills، Workflow Specs قابل‌حمل (متمایز از `.agents/workflows/` منسوخ و Dynamic Workflows)، GitHub Projects به‌عنوان مرجع تسک و شاخه‌های ویژگی به `main` با بازبینی انسانی (بدون شاخه‌های پشته‌ای) — **[اجرای `.github/` و فایل‌های زمان‌اجرا منوط به تکمیل پیش‌نیازها و تصویب‌های مربوط هنوز انجام نشده است]**.
-۴. **راه‌اندازی اسکلت فرانت‌اند (`frontend/`) و خطوط CI:** ایجاد پروژه React (Vite + TypeScript + React Router + Tailwind CSS + shadcn/ui + React Hook Form + Native Fetch + Vitest + RTL + Playwright؛ بدون Next.js/Redux/Zustand/TanStack Query) و CI بک‌اند/فرانت‌اند *(یکپارچه‌سازی نشست/CSRF منوط به `DEC-33`)*.
+۳. **پیاده‌سازی Agent Kit و گردش کار GitHub (`P2-03A`, `P2-05` — ادغام‌شده در `main`):** قالب‌های `.github/`، CI بک‌اند (PostgreSQL 17)، `AGENTS.md` (`DEC-AG-01` `ACCEPTED`) و فایل‌های زمان‌اجرای `.agents/` در `main` مستقر شده‌اند (`DEC-AG-05/07/09` همچنان `PROPOSED`).
+۴. **اسکلت فرانت‌اند (`frontend/`, `P2-04` — ادغام‌شده در `main`):** پروژه React (Vite + TypeScript + React Router + Tailwind CSS + shadcn/ui + RHF + Native Fetch + Vitest + RTL + Playwright) ایجاد شده و `DEC-33` (`APPROVED`) الگوی یکپارچه‌سازی آن را مشخص کرده است.
 ۵. **تصمیم‌گیری قراردادهای API و موارد باز (`04-open-decisions.md` + لایه دوم):** بستن `DEC-14, 28, 31, 32, 33` و تصمیم‌های مسدودکننده هر اپ پیش از کدنویسی آن.
 ۶. **هم‌راستاسازی Design System در Figma و UI/UX (با Figwright MCP):** تثبیت کامپوننت‌های پایه و توکن‌های بصری برای صفحات React توسط `rhmti01`.
 ۷. **مرحله ۱ — `accounts` (`GATE-ACC`)**
@@ -22,12 +22,12 @@
 
 ## ۲. وضعیت تاییدشده فاز ۱ و مهاجرت بک‌اند (`71f4d3f` و `P2-02` `46df0c6`)
 
-انتقال به **PostgreSQL 17.12** در تاریخ `2026-11-24` (کمیت `648b864`) انجام شده و در تاریخ `2026-11-26` روی مبنای `8b1446a` تایید و در کمیت تاریخی `71f4d3f` تثبیت شده است (`auction_marketplace_db`، ۳۴ migration اعمال‌شده و ۴۷ تست موفق روی `test_auction_marketplace_db`؛ فایل محلی قدیمی `db.sqlite3` در جریان `P2-02` حذف شده است). در خط مبنای تاریخی `71f4d3f` پروژه Django در ریشه مخزن (`Apps/`، `config/`، `manage.py`) قرار داشت؛ پس از تکمیل `P2-02` (`PR #2` به کمیت `46df0c6` روی `main`)، پروژه Django درون **`backend/`** (`backend/apps/`، `backend/config/`، `backend/manage.py`، `backend/requirements.txt`) قرار دارد و صحت ۳۴ migration و ۴۷ تست در `backend/` تأیید شده است، در حالی که `frontend/` هنوز ساخته نشده است. گیت `DB-G08` (تست‌های هم‌زمانی قفل ردیفی) همچنان در فاز دوم پس از پیاده‌سازی سرویس‌ها روی PostgreSQL اجرا می‌شود.
+انتقال به **PostgreSQL 17.12** در تاریخ `2026-11-24` (کمیت `648b864`) انجام شده و در تاریخ `2026-11-26` روی مبنای `8b1446a` تایید و در کمیت تاریخی `71f4d3f` تثبیت شده است (`auction_marketplace_db`، ۳۴ migration اعمال‌شده و ۴۷ تست موفق روی `test_auction_marketplace_db`؛ فایل محلی قدیمی `db.sqlite3` در جریان `P2-02` حذف شده است). در خط مبنای تاریخی `71f4d3f` پروژه Django در ریشه مخزن (`Apps/`، `config/`، `manage.py`) قرار داشت؛ پس از تکمیل `P2-02` (`PR #2` به کمیت `46df0c6` روی `main`)، پروژه Django درون **`backend/`** (`backend/apps/`، `backend/config/`، `backend/manage.py`، `backend/requirements.txt`) قرار دارد و صحت ۳۴ migration و ۴۷ تست در `backend/` تأیید شده است، و اسکلت `frontend/` نیز در `P2-04` به `main` ادغام شده است. گیت `DB-G08` (تست‌های هم‌زمانی قفل ردیفی) همچنان در فاز دوم پس از پیاده‌سازی سرویس‌ها روی PostgreSQL اجرا می‌شود.
 
 ## ۳. گام‌های ۱ تا ۶ — بستن قراردادها، Monorepo و آماده‌سازی تیم
 
 - **گام ۱ (لایه اول مستندات):** مرور و هم‌ترازی اسناد فاز دوم با `ADR-001` طی `P2-01A` (`fcc85f5`)، `P2-01B.1` (`cc26446`)، `P2-01B.2` (`4759fa4`) و `P2-01C` انجام شده و در `PR #1` (`9df6432`) به `main` ادغام شده است؛ ادغام لایه اول به‌معنای `APPROVED` شدن قراردادهای لایه دوم نیست.
-- **گام‌های ۲ تا ۴ (ساختار، حاکمیت و زیرساخت):** انتقال Django به `backend/` (`P2-02`) در `PR #2` (`46df0c6`) انجام شده و بسته معماری Agent System (`P2-03B`) در `PR #3` (`b219b9d`) و `PR #4` (`2f73b26`) به `main` ادغام شده است؛ ایجاد ساختار `.github/` و CI بک‌اند (PostgreSQL 17)، استقرار زمان‌اجرای Agent Kit (منوط به مصوبه‌های `DEC-AG` باقی‌مانده)، ایجاد اسکلت `frontend/` و CI فرانت‌اند (`tsc`، `vitest`، `vite build`، `playwright`) همچنان گام‌های پیش رو هستند.
+- **گام‌های ۲ تا ۴ (ساختار، حاکمیت و زیرساخت — ادغام‌شده در `main`):** `backend/` (`P2-02`)، `.github/` (`P2-03A`)، `frontend/` (`P2-04`) و `.agents/` (`P2-05`) همگی به `main` ادغام شده‌اند و تصمیم‌های Sprint 1 در Stage 1 (`4a5d399`) تصویب شده‌اند.
 - **گام ۵ (بستن تصمیم‌های `04` و طراحی فنی لایه دوم — هنوز تولید نشده):** برای هر بخش و مسیر به‌ترتیب: (الف) پیشوند API، URL pattern/namespace سمت سرور (`DEC-28`/`DEC-32`) و مسیرهای React Router؛ (ب) نقش View، متد HTTP، Session/CSRF و رفتار خطای JSON سفارشی (`DEC-33`)؛ (ج) Django Form + نگاشت React Hook Form و ساختار `multipart/form-data`؛ (د) **قرارداد کامل JSON request/response/error envelope (`DEC-14`/`DEC-31`) و مرجع کامپوننت Figma/shadcn** (به‌جای `template path/context` منسوخ‌شده؛ تنها `/admin/` قالب‌های داخلی Django را نگه می‌دارد)؛ (هـ) سرویس تراکنشی و قفل ردیفی؛ (و) کوئری، حریم خصوصی و مجوز؛ (ز) معیارهای پذیرش و تست‌ها. `11` و `12` فعلاً **منطقی** هستند؛ تا تصویب لایه دوم، endpoint یا ساختار JSON حدس زده نشود.
 - **گام ۶ (UI/UX و Figma):** هم‌راستاسازی کامپوننت‌های مشترک `frontend/` با Design System و Figwright MCP، سپس آماده‌سازی کامل برای onboarding توسعه‌دهنده دوم بک‌اند و تعریف تسک‌های GitHub Issues مطابق `16-agent-execution-rules.md`.
 
@@ -35,9 +35,9 @@
 
 | زیرگام | تحویل (`backend/` + `frontend/`) | پیش‌نیاز |
 |---|---|---|
-| ACC-S1 | ثبت‌نام (`ACC-P01`: بدون نشست قبلی، با CSRF) + Django Form + React Hook Form | `DEC-01/02/21/22/31/32/33` و گام‌های ۲–۶ |
-| ACC-S2 | ورود/خروج (`ACC-P02`/`ACC-P05`: Session Cookie، چرخش CSRF، پاسخ JSON خطای auth/CSRF) | `DEC-01/32/33` |
-| ACC-S3 | پروفایل/ویرایش (`ACC-P03`/`ACC-P04`) | `DEC-03/04` |
+| ACC-S1 | ثبت‌نام (`ACC-P01`: بدون نشست قبلی، با CSRF؛ `OP-ACC-02` + `MCR-001`) + Django Form + React Hook Form | `DEC-02/21/22/31/32/33/DEC-PWD-01/MCR-001` (`APPROVED`) |
+| ACC-S2 | ورود/خروج (`ACC-P02`/`ACC-P05`: `OP-ACC-03`/`04`، Session Cookie، چرخش CSRF، پاسخ JSON خطای auth/CSRF) | `DEC-01/32/33` (`APPROVED`) |
+| ACC-S3 | پروفایل/ویرایش/تغییر رمز (`ACC-P03`/`ACC-P04`: `OP-ACC-05..07`) | `DEC-03/04` (`APPROVED`) |
 | ACC-S4 | تست‌های بک‌اند (شامل خطاهای سفارشی auth/CSRF)، تست React/RTL، typecheck/build و شواهد `AC-01..05` | مراحل قبل |
 
 **خروج:** کاربر می‌تواند حساب معتبر بسازد/وارد شود/خارج شود/حساب خود را در React مدیریت کند. هیچ وابستگی به کالا لازم نباشد.
@@ -59,7 +59,7 @@
 | زیرگام | تحویل (`backend/` + `frontend/`) | پیش‌نیاز |
 |---|---|---|
 | ORD-S1 | قرارداد خرید مستقیم (`C2`)، قفل ردیف PostgreSQL و تست هم‌زمانی | PostgreSQL، `INT-02/05`, `DEC-20/35` |
-| ORD-S2 | صفحه تأیید و نتیجه خرید در React (`ORD-P01`) + Fetch POST + CSRF | `DEC-11/14/31/35` |
+| ORD-S2 | صفحه تأیید و نتیجه خرید در React (`ORD-P01`) + Fetch POST + CSRF | `DEC-11/35` (`OPEN`)؛ `DEC-14/31` (`APPROVED`) |
 | ORD-S3 | خریدها/فروش‌ها/جزئیات (`ORD-P02/03/04`) | `DEC-26`، مجوزها |
 | ORD-S4 | قرارداد داخلی ساخت `Order(AUCTION)` (`ORD-07`)، بدون API عمومی یا UI خرید مزایده‌ای | `INT-06/07` |
 | ORD-S5 | تست‌های هم‌زمانی PostgreSQL، تست React/RTL/E2E و شواهد `AC-10..12,23` + آماده‌سازی `AC-25` | همه فوق |

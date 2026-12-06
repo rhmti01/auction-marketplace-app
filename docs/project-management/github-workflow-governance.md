@@ -26,7 +26,7 @@
    - Created one per approved PB (`[PB01] User Registration` through `[PB16] Comprehensive Admin Management`), assigned to its fixed Sprint Milestone, tracking aggregate acceptance (`FR-*`, `AC-*`), linked child tasks via GitHub tasklists / Sub-issues, and parent PB-level `OPEN` `DEC-*` gates.
 3. **44 Executable Child Task Issues (`type:child-task`):**
    - Derived 1:1 from [task-register.csv](task-register.csv), organized cleanly across **Backend**, **Frontend**, **Integration**, **Testing**, and **Infrastructure**.
-   - **Mandatory Single-DRI Rule:** Every task Issue carries **strictly one Directly Responsible Assignee (`Abolfazl Rahmati` [`21` tasks], `Sana Salimi` [`18` Backend tasks], or `TBD` [`5` dedicated Testing tasks])**. Cross-stack Integration (`S1-PB01-INT-01`, `S2-PB06-INT-01`, `S3-PB10-INT-01`, `S3-PB11-INT-01`, `S4-PB14-INT-01`) assigns `Abolfazl Rahmati` as DRI while listing `Mandatory Peer Reviewer / Backend Collaborator: Sana Salimi` (and `S1-PB04-INT-02` / `S4-PB16-TEST-01` list `Sana Salimi [Backend] / TBD [Testing]`). The 5 `Testing` `TBD` tasks remain unassigned until `OQ-TEAM-01C` closes, and Sana Salimi's exact GitHub username (`OQ-TEAM-01B`) must be verified before remote Issue assignment.
+   - **Mandatory Single-DRI & Reciprocal Testing Rule (`IMPLEMENTER != INDEPENDENT TESTER`):** Every task Issue carries **strictly one Directly Responsible Assignee (`Abolfazl Rahmati` [`rhmti01`, `26` tasks] or `Sana Salimi` [`sanichi`, `18` Backend tasks])**, with zero `TBD` or external testers. The Independent Tester is named in the Issue body and assigned as the GitHub PR Reviewer upon PR creation (`rhmti01` <-> `sanichi`).
 
 ### Proposed GitHub Labels Taxonomy *(Not Yet Created on Remote)*
 *(Currently only GitHub default labels exist on `rhmti01/auction-marketplace-app`: `bug`, `documentation`, `enhancement`, etc.)*
@@ -68,7 +68,7 @@ No task Issue may enter `Ready` or start feature coding unless **all 11 conditio
 8. **Error Handling Contract Explicit:** Conceptual error codes (`12-validation-errors.md`) mapped cleanly to `JsonResponse` (`DEC-14`, `DEC-31`), custom JSON auth/CSRF responses (zero HTML redirects/403s on APIs), and non-masked DB errors.
 9. **Upstream Dependencies Resolved:** Every upstream Task ID in `Dependencies` is merged into `main` (or for parallel FE/BE feature coding, its `Integration` contract task + mocks are merged).
 10. **Testable Acceptance Criteria & Test Plan:** Concrete verification cases (`AC-*`, unit, concurrency `DB-G08`, RTL, Playwright) written in the Issue body.
-11. **Confirmed Directly Responsible Owner:** Single named owner confirmed (`Sana Salimi` confirmed for 18 Backend tasks pending `OQ-TEAM-01B` GitHub handle verification for remote Issue assignment; the 5 dedicated `Testing` `TBD` tasks **cannot** move to `Ready` until `OQ-TEAM-01C` confirms ownership!).
+11. **Confirmed Directly Responsible Owner & Reciprocal Tester:** Single named owner (`rhmti01` or `sanichi`) and reciprocal Independent Tester confirmed (`OQ-TEAM-01A/B/C` `CLOSED`).
 
 ---
 

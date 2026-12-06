@@ -1,0 +1,729 @@
+openapi: 3.1.0
+info:
+  title: Auction Marketplace API (Sprint 1 — Accounts & Authentication)
+  version: 0.1.0
+  description: >
+    Canonical Layer 2 HTTP contract for Sprint 1 (`PB01`–`PB04`, `accounts` & authentication)
+    under ADR-001 (pure Django Views + Django Forms + JsonResponse, Django Session + CSRF,
+    zero DRF, zero Bearer/JWT). Catalog, Orders, and Auctions endpoints are out of scope for
+    Sprint 1 and remain deferred until their respective Layer 2 decision gates close.
+  contact:
+    name: Abolfazl Rahmati (rhmti01) & Sana Salimi (sanichi)
+
+servers:
+  - url: /
+    description: Same-origin via Vite dev proxy (/api/v1 -> Django 127.0.0.1:8000) or production reverse proxy (DEC-33)
+
+tags:
+  - name: Auth
+    description: CSRF bootstrap, registration, session login/logout, and password change (PB01–PB04)
+  - name: Profile
+    description: Authenticated current-user profile retrieval and permitted updates (PB04)
+
+paths:
+  /api/v1/auth/csrf/:
+    get:
+      tags:
+        - Auth
+      summary: Bootstrap CSRF cookie and inspect current session status
+      description: >
+        Issues or refreshes the `csrftoken` cookie via Django `get_token(request)` and returns
+        whether the current `sessionid` cookie corresponds to an authenticated active user.
+        Traceability: OP-ACC-01 | PB01, PB02 | DEC-31, DEC-32, DEC-33.
+      operationId: OP-ACC-01
+      responses:
+        "200":
+          description: CSRF cookie set and current session status returned.
+          headers:
+            Set-Cookie:
+              description: Sets `csrftoken` cookie (HttpOnly=False for Fetch `X-CSRFToken` header).
+              schema:
+                type: string
+                example: csrftoken=abc123...; Path=/; SameSite=Lax
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionStatusSuccessResponse"
+              examples:
+                guest:
+                  summary: Unauthenticated guest session
+                  value:
+                    data:
+                      authenticated: false
+                      user: null
+                    meta: null
+                    error: null
+                authenticated:
+                  summary: Authenticated user session
+                  value:
+                    data:
+                      authenticated: true
+                      user:
+                        id: 12
+                        first_name: "Sara"
+                        last_name: "Ahmadi"
+                        email: "sara.ahmadi@example.com"
+                        phone_number: "09123456789"
+                        date_joined: "2026-12-06T10:00:00+03:30"
+                    meta: null
+                    error: null
+        "500":
+          $ref: "#/components/responses/DatabaseFailure"
+
+  /api/v1/auth/register/:
+    post:
+      tags:
+        - Auth
+      summary: Register a new user account
+      description: >
+        Creates a new `accounts.User` (`MCR-001` Strategy A: internal auto-generated username,
+        never exposed). Requires `first_name`, `last_name`, normalized lowercase `email`,
+        11-digit ASCII `phone_number`, `password`, and `password_confirmation` (never persisted).
+        Does NOT auto-login; frontend navigates to `/login` (`DEC-02`).
+        Traceability: OP-ACC-02 | PB01 | FR-01, FR-03 | AC-01, AC-02 | DEC-02, DEC-14, DEC-21, DEC-22, DEC-31, DEC-32, DEC-33, DEC-PWD-01, MCR-001.
+      operationId: OP-ACC-02
+      security:
+        - csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+            example:
+              first_name: "Sara"
+              last_name: "Ahmadi"
+              email: "Sara.Ahmadi@Example.com"
+              phone_number: "09123456789"
+              password: "StrongPassword!94"
+              password_confirmation: "StrongPassword!94"
+      responses:
+        "201":
+          description: User account created (guest remains unauthenticated; redirect to /login).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SafeUserSuccessResponse"
+              example:
+                data:
+                  id: 12
+                  first_name: "Sara"
+                  last_name: "Ahmadi"
+                  email: "sara.ahmadi@example.com"
+                  phone_number: "09123456789"
+                  date_joined: "2026-12-06T10:15:00+03:30"
+                meta: null
+                error: null
+        "400":
+          $ref: "#/components/responses/FieldInvalid"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "409":
+          $ref: "#/components/responses/ConcurrentConflict"
+        "500":
+          $ref: "#/components/responses/DatabaseFailure"
+
+  /api/v1/auth/login/:
+    post:
+      tags:
+        - Auth
+      summary: Authenticate user session with email or 11-digit mobile number
+      description: >
+        Authenticates via `EmailOrPhoneBackend` using a single `identifier` field (trimmed/lowercased
+        `email` or 11-digit ASCII `phone_number`) and `password`. Establishes Django `sessionid`
+        cookie and rotates the CSRF token (`rotate_token`) on success.
+        Traceability: OP-ACC-03 | PB02 | FR-02 | BR-01 | AC-03, AC-04 | DEC-01, DEC-14, DEC-21, DEC-22, DEC-31, DEC-32, DEC-33, MCR-001.
+      operationId: OP-ACC-03
+      security:
+        - csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+            examples:
+              email_login:
+                summary: Login with email
+                value:
+                  identifier: "sara.ahmadi@example.com"
+                  password: "StrongPassword!94"
+              phone_login:
+                summary: Login with 11-digit mobile number
+                value:
+                  identifier: "09123456789"
+                  password: "StrongPassword!94"
+      responses:
+        "200":
+          description: Authenticated; session cookie set and CSRF token rotated.
+          headers:
+            Set-Cookie:
+              description: Sets `sessionid` (HttpOnly) and rotated `csrftoken`.
+              schema:
+                type: string
+                example: sessionid=xyz789...; HttpOnly; Path=/; SameSite=Lax
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SafeUserSuccessResponse"
+              example:
+                data:
+                  id: 12
+                  first_name: "Sara"
+                  last_name: "Ahmadi"
+                  email: "sara.ahmadi@example.com"
+                  phone_number: "09123456789"
+                  date_joined: "2026-12-06T10:15:00+03:30"
+                meta: null
+                error: null
+        "400":
+          $ref: "#/components/responses/FieldInvalid"
+        "401":
+          $ref: "#/components/responses/AuthInvalid"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "500":
+          $ref: "#/components/responses/DatabaseFailure"
+
+  /api/v1/auth/logout/:
+    post:
+      tags:
+        - Auth
+      summary: Terminate the active authenticated user session
+      description: >
+        Calls `django.contrib.auth.logout(request)` to flush the server session. Requires
+        authenticated session and valid `X-CSRFToken`; `GET` is rejected.
+        Traceability: OP-ACC-04 | PB03 | BR-05 | DEC-14, DEC-31, DEC-32, DEC-33.
+      operationId: OP-ACC-04
+      security:
+        - sessionAuth: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      responses:
+        "200":
+          description: Session terminated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogoutSuccessResponse"
+              example:
+                data:
+                  logged_out: true
+                meta: null
+                error: null
+        "401":
+          $ref: "#/components/responses/AuthRequired"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "500":
+          $ref: "#/components/responses/DatabaseFailure"
+
+  /api/v1/auth/me/:
+    get:
+      tags:
+        - Profile
+      summary: Retrieve authenticated user's profile
+      description: >
+        Returns the currently authenticated user (`request.user`) without exposing internal
+        `username`, password hash, or staff/permission flags.
+        Traceability: OP-ACC-05 | PB04 | BR-05 | DEC-03, DEC-14, DEC-31, DEC-32, MCR-001.
+      operationId: OP-ACC-05
+      security:
+        - sessionAuth: []
+      responses:
+        "200":
+          description: Authenticated user's safe profile returned.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SafeUserSuccessResponse"
+              example:
+                data:
+                  id: 12
+                  first_name: "Sara"
+                  last_name: "Ahmadi"
+                  email: "sara.ahmadi@example.com"
+                  phone_number: "09123456789"
+                  date_joined: "2026-12-06T10:15:00+03:30"
+                meta: null
+                error: null
+        "401":
+          $ref: "#/components/responses/AuthRequired"
+        "500":
+          $ref: "#/components/responses/DatabaseFailure"
+
+    patch:
+      tags:
+        - Profile
+      summary: Update authenticated user's permitted profile fields
+      description: >
+        Updates `first_name` and `last_name` strictly (both mandatory and non-empty per `DEC-03`).
+        `email` and `phone_number` remain read-only until ownership verification is implemented.
+        Security flags (`is_staff`, `is_superuser`, `is_active`, `groups`) are rejected/ignored.
+        Traceability: OP-ACC-06 | PB04 | FR-03 | BR-05 | AC-05 | DEC-03, DEC-14, DEC-31, DEC-32, DEC-33.
+      operationId: OP-ACC-06
+      security:
+        - sessionAuth: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdateRequest"
+            example:
+              first_name: "Sara"
+              last_name: "Mohammadi"
+      responses:
+        "200":
+          description: Profile updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SafeUserSuccessResponse"
+              example:
+                data:
+                  id: 12
+                  first_name: "Sara"
+                  last_name: "Mohammadi"
+                  email: "sara.ahmadi@example.com"
+                  phone_number: "09123456789"
+                  date_joined: "2026-12-06T10:15:00+03:30"
+                meta: null
+                error: null
+        "400":
+          $ref: "#/components/responses/FieldInvalid"
+        "401":
+          $ref: "#/components/responses/AuthRequired"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "500":
+          $ref: "#/components/responses/DatabaseFailure"
+
+  /api/v1/auth/password/change/:
+    post:
+      tags:
+        - Auth
+      summary: Change authenticated user's password
+      description: >
+        Allows an authenticated user to change their password using Django's password validators
+        (`DEC-04` `APPROVED` for Phase 2; self-service forgot/reset password remains deferred).
+        Updates session auth hash (`update_session_auth_hash`) and rotates CSRF token.
+        Traceability: OP-ACC-07 | PB04 | DEC-04, DEC-14, DEC-31, DEC-32, DEC-33, DEC-PWD-01.
+      operationId: OP-ACC-07
+      security:
+        - sessionAuth: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordChangeRequest"
+            example:
+              current_password: "StrongPassword!94"
+              new_password: "NewStrongPassword!99"
+              new_password_confirmation: "NewStrongPassword!99"
+      responses:
+        "200":
+          description: Password changed and session hash updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PasswordChangeSuccessResponse"
+              example:
+                data:
+                  password_changed: true
+                meta: null
+                error: null
+        "400":
+          $ref: "#/components/responses/FieldInvalid"
+        "401":
+          $ref: "#/components/responses/AuthRequired"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "500":
+          $ref: "#/components/responses/DatabaseFailure"
+
+components:
+  securitySchemes:
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+      description: Django session authentication cookie (`SessionMiddleware` + `AuthenticationMiddleware`).
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRFToken
+      description: Django CSRF token read from `csrftoken` cookie (`CsrfViewMiddleware`).
+
+  parameters:
+    CsrfHeader:
+      name: X-CSRFToken
+      in: header
+      required: true
+      description: Valid Django CSRF token matching the `csrftoken` cookie.
+      schema:
+        type: string
+
+  schemas:
+    SafeUser:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - first_name
+        - last_name
+        - email
+        - phone_number
+        - date_joined
+      properties:
+        id:
+          type: integer
+          format: int64
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        last_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        phone_number:
+          type: string
+          pattern: "^[0-9]{11}$"
+        date_joined:
+          type: string
+          format: date-time
+
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - first_name
+        - last_name
+        - email
+        - phone_number
+        - password
+        - password_confirmation
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        last_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: Trimmed and normalized to lowercase server-side (DEC-21).
+        phone_number:
+          type: string
+          pattern: "^[0-9]{11}$"
+          description: Exactly 11 ASCII digits (DEC-22); whitespace, non-ASCII digits, letters, and invalid lengths rejected.
+        password:
+          type: string
+          format: password
+          minLength: 8
+        password_confirmation:
+          type: string
+          format: password
+          minLength: 8
+
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - identifier
+        - password
+      properties:
+        identifier:
+          type: string
+          minLength: 1
+          maxLength: 254
+          description: Trimmed/lowercased email address OR 11-digit ASCII phone_number (DEC-01).
+        password:
+          type: string
+          format: password
+          minLength: 1
+
+    ProfileUpdateRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - first_name
+        - last_name
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        last_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+
+    PasswordChangeRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - current_password
+        - new_password
+        - new_password_confirmation
+      properties:
+        current_password:
+          type: string
+          format: password
+          minLength: 1
+        new_password:
+          type: string
+          format: password
+          minLength: 8
+        new_password_confirmation:
+          type: string
+          format: password
+          minLength: 8
+
+    SessionStatusData:
+      type: object
+      additionalProperties: false
+      required:
+        - authenticated
+        - user
+      properties:
+        authenticated:
+          type: boolean
+        user:
+          oneOf:
+            - $ref: "#/components/schemas/SafeUser"
+            - type: "null"
+
+    SessionStatusSuccessResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - meta
+        - error
+      properties:
+        data:
+          $ref: "#/components/schemas/SessionStatusData"
+        meta:
+          type: "null"
+        error:
+          type: "null"
+
+    SafeUserSuccessResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - meta
+        - error
+      properties:
+        data:
+          $ref: "#/components/schemas/SafeUser"
+        meta:
+          type: "null"
+        error:
+          type: "null"
+
+    LogoutData:
+      type: object
+      additionalProperties: false
+      required:
+        - logged_out
+      properties:
+        logged_out:
+          type: boolean
+          const: true
+
+    LogoutSuccessResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - meta
+        - error
+      properties:
+        data:
+          $ref: "#/components/schemas/LogoutData"
+        meta:
+          type: "null"
+        error:
+          type: "null"
+
+    PasswordChangeData:
+      type: object
+      additionalProperties: false
+      required:
+        - password_changed
+      properties:
+        password_changed:
+          type: boolean
+          const: true
+
+    PasswordChangeSuccessResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - meta
+        - error
+      properties:
+        data:
+          $ref: "#/components/schemas/PasswordChangeData"
+        meta:
+          type: "null"
+        error:
+          type: "null"
+
+    FieldErrorItem:
+      type: object
+      additionalProperties: false
+      required:
+        - message
+        - code
+      properties:
+        message:
+          type: string
+        code:
+          type: string
+
+    ErrorDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          enum:
+            - AUTH_REQUIRED
+            - AUTH_INVALID
+            - PERMISSION_DENIED
+            - RESOURCE_NOT_FOUND
+            - FIELD_INVALID
+            - CONCURRENT_CONFLICT
+            - DATABASE_FAILURE
+        message:
+          type: string
+
+    ErrorEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - error
+        - field_errors
+      properties:
+        data:
+          type: "null"
+        error:
+          $ref: "#/components/schemas/ErrorDetail"
+        field_errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: "#/components/schemas/FieldErrorItem"
+
+  responses:
+    FieldInvalid:
+      description: Validation or malformed JSON error mapped from Django Form `errors.get_json_data()`.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+          example:
+            data: null
+            error:
+              code: "FIELD_INVALID"
+              message: "Please correct the highlighted fields."
+            field_errors:
+              phone_number:
+                - message: "Phone number must be exactly 11 ASCII digits."
+                  code: "invalid"
+
+    AuthRequired:
+      description: Authentication required (`sessionid` missing or expired).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+          example:
+            data: null
+            error:
+              code: "AUTH_REQUIRED"
+              message: "Authentication credentials were not provided."
+            field_errors: {}
+
+    AuthInvalid:
+      description: Invalid credentials or inactive account (neutral non-leaking response).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+          example:
+            data: null
+            error:
+              code: "AUTH_INVALID"
+              message: "Invalid login credentials."
+            field_errors: {}
+
+    PermissionDenied:
+      description: CSRF verification failed or permission denied.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+          example:
+            data: null
+            error:
+              code: "PERMISSION_DENIED"
+              message: "CSRF verification failed or permission denied."
+            field_errors: {}
+
+    ConcurrentConflict:
+      description: Uniqueness race or concurrent state conflict.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+          example:
+            data: null
+            error:
+              code: "CONCURRENT_CONFLICT"
+              message: "This email or phone number is already registered."
+            field_errors: {}
+
+    DatabaseFailure:
+      description: Unexpected database failure (generic safe message, zero SQL/traceback details).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+          example:
+            data: null
+            error:
+              code: "DATABASE_FAILURE"
+              message: "An unexpected server error occurred. Please try again."
+            field_errors: {}

@@ -16,7 +16,7 @@
 
 | مدل/جدول | اپ | فیلدهای دامنه | رابطه‌ها و قیدهای مهم |
 |---|---|---|---|
-| `User`/`accounts_user` | accounts | فیلدهای AbstractUser + `email` + `phone_number` | email یکتا، phone اختیاری/یکتا، `AbstractUser` |
+| `User`/`accounts_user` | accounts | فیلدهای AbstractUser + `email` + `phone_number` *(هدف `MCR-001` استراتژی A: `USERNAME_FIELD='email'`، `username` داخلی، `first_name`/`last_name`/`phone_number` ۱۱ رقمی اجباری)* | email یکتا؛ در مبنای فاز ۱ phone اختیاری و در هدف `MCR-001` اجباری/یکتا با مهاجرت پیش‌رو `0003` |
 | `Category`/`catalog_category` | catalog | `name≤100`, `slug≤120` | slug یکتا/Unicode |
 | `Product`/`catalog_product` | catalog | seller,category,title≤200,description,price,image,sale_type,is_available,created_at,updated_at | seller PROTECT, category SET_NULL, price>0, sale_type DIRECT/AUCTION |
 | `Auction`/`auctions_auction` | auctions | product,start_at,end_at,finalized_at? | Product OneToOne/CASCADE, `start_at<end_at` |
@@ -29,7 +29,9 @@
 
 ### accounts.User
 
-`username`، `email: EmailField(unique=True)`، `password` هش‌شده، `first_name`, `last_name`, `is_active`, `is_staff`, `is_superuser`, `date_joined` و سایر فیلدهای AbstractUser. `phone_number: CharField(max_length=15,blank=True,null=True,unique=True)`. سیاست نرمال‌سازی و خالی بودن `DEC-21/22` است.
+**مبنای فعلی کد (`4a5d399`):** `username`، `email: EmailField(unique=True)`، `password` هش‌شده، `first_name`, `last_name`, `is_active`, `is_staff`, `is_superuser`, `date_joined` و `phone_number: CharField(max_length=15,blank=True,null=True,unique=True)`.
+
+**طراحی هدف مصوب (`MCR-001` استراتژی A در [MCR-001-user-identity.md](change-requests/MCR-001-user-identity.md)):** حفظ `AbstractUser`، تنظیم `USERNAME_FIELD = "email"`، تولید خودکار `username` داخلی در `CustomUserManager` (ممنوعیت افشا در API/UI/فرم)، اجباری و غیرخالی بودن `first_name` و `last_name` (`DEC-03`)، نرمال‌سازی lowercase ایمیل (`DEC-21`)، اجباری و یکتا بودن `phone_number` با الگوی ۱۱ رقم ASCII `^[0-9]{11}$` (`DEC-22`)، احراز هویت با `EmailOrPhoneBackend` (`DEC-01`)، و اعمال تغییر با **مهاجرت پیش‌رو `0003`** بدون دستکاری `0001`/`0002`.
 
 ### catalog.Category
 
