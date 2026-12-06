@@ -1,11 +1,11 @@
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.db import DatabaseError, IntegrityError, transaction
 from django.middleware.csrf import get_token
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.core.api import api_login_required, json_error, json_success, parse_json_object
 
-from .forms import LoginForm, RegistrationForm
+from .forms import LoginForm, ProfileUpdateForm, RegistrationForm
 
 User = get_user_model()
 
@@ -139,3 +139,38 @@ def logout_view(request):
         )
 
     return json_success({"logged_out": True}, status=200)
+
+
+@require_http_methods(["GET", "PATCH"])
+@api_login_required
+def me_view(request):
+    """OP-ACC-05 (GET) & OP-ACC-06 (PATCH): /api/v1/auth/me/ on request.user."""
+    if request.method == "GET":
+        return json_success(serialize_safe_user(request.user), status=200)
+
+    payload, error_response = parse_json_object(request)
+    if error_response is not None:
+        return error_response
+
+    form = ProfileUpdateForm(data=payload)
+    if not form.is_valid():
+        return json_error(
+            code="FIELD_INVALID",
+            message="Please correct the highlighted fields.",
+            status=400,
+            field_errors=form.errors.get_json_data(),
+        )
+
+    try:
+        with transaction.atomic():
+            request.user.first_name = form.cleaned_data["first_name"]
+            request.user.last_name = form.cleaned_data["last_name"]
+            request.user.save(update_fields=["first_name", "last_name"])
+    except DatabaseError:
+        return json_error(
+            code="DATABASE_FAILURE",
+            message="An unexpected server error occurred. Please try again.",
+            status=500,
+        )
+
+    return json_success(serialize_safe_user(request.user), status=200)

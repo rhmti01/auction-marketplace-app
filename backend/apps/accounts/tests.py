@@ -895,3 +895,137 @@ class LogoutApiTests(TestCase):
         )
         self.assertEqual(second_logout.status_code, 401)
         self.assertEqual(second_logout.json()["error"]["code"], "AUTH_REQUIRED")
+
+
+class ProfileApiTests(TestCase):
+    """OP-ACC-05 (GET) & OP-ACC-06 (PATCH) /api/v1/auth/me/ tests."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user(
+            email="profile.user@example.com",
+            phone_number="09120000301",
+            first_name="Sara",
+            last_name="Ahmadi",
+            password="StrongPassword!94",
+        )
+        cls.csrf_url = reverse("accounts:csrf")
+        cls.login_url = reverse("accounts:login")
+        cls.me_url = reverse("accounts:me")
+
+    def setUp(self):
+        super().setUp()
+        self.client = Client(enforce_csrf_checks=True)
+        self.client.get(self.csrf_url)
+        self.csrf_token = self.client.cookies["csrftoken"].value
+
+    def _login_user(self):
+        res = self.client.post(
+            self.login_url,
+            data=json.dumps(
+                {"identifier": "profile.user@example.com", "password": "StrongPassword!94"}
+            ),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(res.status_code, 200)
+        self.csrf_token = self.client.cookies["csrftoken"].value
+
+    def test_guest_receives_401_auth_required_on_get_and_patch(self):
+        get_res = self.client.get(self.me_url)
+        self.assertEqual(get_res.status_code, 401)
+        self.assertEqual(get_res.json()["error"]["code"], "AUTH_REQUIRED")
+
+        patch_res = self.client.patch(
+            self.me_url,
+            data=json.dumps({"first_name": "X", "last_name": "Y"}),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(patch_res.status_code, 401)
+        self.assertEqual(patch_res.json()["error"]["code"], "AUTH_REQUIRED")
+
+    def test_authenticated_get_returns_safe_user_without_username_or_flags(self):
+        self._login_user()
+        res = self.client.get(self.me_url)
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertIsNone(body["meta"])
+        self.assertIsNone(body["error"])
+        data = body["data"]
+        self.assertEqual(data["first_name"], "Sara")
+        self.assertEqual(data["last_name"], "Ahmadi")
+        self.assertEqual(data["email"], "profile.user@example.com")
+        self.assertEqual(data["phone_number"], "09120000301")
+        for forbidden_key in ("username", "password", "is_staff", "is_superuser", "is_active"):
+            self.assertNotIn(forbidden_key, data)
+
+    def test_patch_requires_csrf_and_rejects_disallowed_http_methods(self):
+        self._login_user()
+        no_csrf = self.client.patch(
+            self.me_url,
+            data=json.dumps({"first_name": "Sara", "last_name": "Updated"}),
+            content_type="application/json",
+        )
+        self.assertEqual(no_csrf.status_code, 403)
+        self.assertEqual(no_csrf.json()["error"]["code"], "PERMISSION_DENIED")
+
+        post_res = self.client.post(
+            self.me_url,
+            data=json.dumps({"first_name": "Sara", "last_name": "Updated"}),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(post_res.status_code, 405)
+
+    def test_patch_updates_only_names_and_ignores_readonly_and_security_fields(self):
+        self._login_user()
+        original_username = self.user.username
+
+        res = self.client.patch(
+            self.me_url,
+            data=json.dumps(
+                {
+                    "first_name": "  SaraEdited  ",
+                    "last_name": "  Mohammadi  ",
+                    "email": "hacked@example.com",
+                    "phone_number": "09999999999",
+                    "username": "hacked_username",
+                    "is_staff": True,
+                    "is_superuser": True,
+                    "is_active": False,
+                }
+            ),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(res.status_code, 200)
+        data = res.json()["data"]
+        self.assertEqual(data["first_name"], "SaraEdited")
+        self.assertEqual(data["last_name"], "Mohammadi")
+        self.assertEqual(data["email"], "profile.user@example.com")
+        self.assertEqual(data["phone_number"], "09120000301")
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.first_name, "SaraEdited")
+        self.assertEqual(self.user.last_name, "Mohammadi")
+        self.assertEqual(self.user.email, "profile.user@example.com")
+        self.assertEqual(self.user.phone_number, "09120000301")
+        self.assertEqual(self.user.username, original_username)
+        self.assertFalse(self.user.is_staff)
+        self.assertFalse(self.user.is_superuser)
+        self.assertTrue(self.user.is_active)
+
+    def test_patch_rejects_blank_names_with_400(self):
+        self._login_user()
+        res = self.client.patch(
+            self.me_url,
+            data=json.dumps({"first_name": "   ", "last_name": ""}),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(res.status_code, 400)
+        body = res.json()
+        self.assertEqual(body["error"]["code"], "FIELD_INVALID")
+        self.assertIn("first_name", body["field_errors"])
+        self.assertIn("last_name", body["field_errors"])
