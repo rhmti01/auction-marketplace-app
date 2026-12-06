@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { useAuth } from "@/app/auth-context";
+import { PasswordChangeForm } from "@/components/profile/PasswordChangeForm";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -215,29 +216,33 @@ export function ProfilePage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label htmlFor="profile_email" className="block text-sm font-medium">
-                  ایمیل (فقط‌خواندنی)
+                  ایمیل
                 </label>
                 <input
                   id="profile_email"
                   type="email"
                   dir="ltr"
                   readOnly
+                  disabled
+                  tabIndex={-1}
                   value={profile?.email ?? ""}
-                  className="border-input bg-muted text-muted-foreground w-full cursor-not-allowed rounded-md border px-3 py-2 text-left text-sm"
+                  className="border-input bg-muted text-muted-foreground pointer-events-none w-full cursor-not-allowed select-none rounded-md border px-3 py-2 text-left text-sm"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label htmlFor="profile_phone_number" className="block text-sm font-medium">
-                  شماره موبایل (فقط‌خواندنی)
+                  شماره موبایل
                 </label>
                 <input
                   id="profile_phone_number"
                   type="tel"
                   dir="ltr"
                   readOnly
+                  disabled
+                  tabIndex={-1}
                   value={profile?.phone_number ?? ""}
-                  className="border-input bg-muted text-muted-foreground w-full cursor-not-allowed rounded-md border px-3 py-2 text-left text-sm"
+                  className="border-input bg-muted text-muted-foreground pointer-events-none w-full cursor-not-allowed select-none rounded-md border px-3 py-2 text-left text-sm"
                 />
               </div>
             </div>
@@ -248,6 +253,8 @@ export function ProfilePage() {
           </form>
         </CardContent>
       </Card>
+
+      <PasswordChangeForm />
     </section>
   );
 }
