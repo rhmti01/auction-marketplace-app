@@ -1,9 +1,9 @@
-import json
-
 from django.contrib.auth import get_user_model
 from django.db import DatabaseError, IntegrityError, transaction
-from django.http import JsonResponse
-from django.views.decorators.http import require_POST
+from django.middleware.csrf import get_token
+from django.views.decorators.http import require_GET, require_POST
+
+from apps.core.api import json_error, json_success, parse_json_object
 
 from .forms import RegistrationForm
 
@@ -22,36 +22,34 @@ def serialize_safe_user(user) -> dict:
     }
 
 
-def json_error(code: str, message: str, status: int, field_errors: dict | None = None) -> JsonResponse:
-    """Build standard ErrorEnvelope JsonResponse (DEC-14 / DEC-31)."""
-    return JsonResponse(
+@require_GET
+def csrf_view(request):
+    """OP-ACC-01: GET /api/v1/auth/csrf/ to issue CSRF cookie and return session status."""
+    get_token(request)
+    user = getattr(request, "user", None)
+    if user is not None and user.is_authenticated and user.is_active:
+        return json_success(
+            {
+                "authenticated": True,
+                "user": serialize_safe_user(user),
+            },
+            status=200,
+        )
+    return json_success(
         {
-            "data": None,
-            "error": {"code": code, "message": message},
-            "field_errors": field_errors or {},
+            "authenticated": False,
+            "user": None,
         },
-        status=status,
+        status=200,
     )
 
 
 @require_POST
 def register_view(request):
     """OP-ACC-02: POST /api/v1/auth/register/ without auto-login (DEC-02)."""
-    try:
-        payload = json.loads(request.body.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        return json_error(
-            code="FIELD_INVALID",
-            message="Invalid JSON request body.",
-            status=400,
-        )
-
-    if not isinstance(payload, dict):
-        return json_error(
-            code="FIELD_INVALID",
-            message="JSON request body must be an object.",
-            status=400,
-        )
+    payload, error_response = parse_json_object(request)
+    if error_response is not None:
+        return error_response
 
     form = RegistrationForm(data=payload)
     if not form.is_valid():
@@ -84,11 +82,4 @@ def register_view(request):
             status=500,
         )
 
-    return JsonResponse(
-        {
-            "data": serialize_safe_user(user),
-            "meta": None,
-            "error": None,
-        },
-        status=201,
-    )
+    return json_success(serialize_safe_user(user), status=201)
