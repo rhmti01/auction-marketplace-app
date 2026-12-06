@@ -1,7 +1,8 @@
 ## Linked GitHub Issue & Task Metadata
 
-- **GitHub Issue:** `Closes #<issue-number>` *(or `Related #<issue-number>`)*
-- **Task ID:** `P2-...`
+- **GitHub Issue:** `Closes #<issue-number>` *(only when ALL AC of that Sub-issue pass; use `Related #<issue-number>` / `Part of #<pb-issue>` for partial work or Parent PB)*
+- **Task ID:** `S<sprint>-PB<nn>-<WS>-<seq>` *(e.g. `S1-PB01-BE-01`)*
+- **Tested By (Independent PR Reviewer):** `rhmti01 | sanichi` *(`IMPLEMENTER != INDEPENDENT TESTER`)*
 - **Feature / Page IDs:** `...` *(or `Governance / CI`)*
 - **Business Rule IDs (`BR-*` / `INT-*`):** `...`
 - **Owner Scope:** `backend | frontend | shared-contract | governance`
@@ -25,7 +26,7 @@
 
 ### 2. Approved Stack & Excluded Dependencies (`ADR-001`)
 - [ ] **Backend Exclusions:** No Django REST Framework (`DRF`) added; Django Views + Django Forms/ModelForms + `JsonResponse` + Session/CSRF only; **PostgreSQL only (no SQLite fallback)**.
-- [ ] **Frontend Exclusions (`N/A` until `frontend/` exists):** No `Next.js`, `Redux`, `Zustand`, or `TanStack Query`; React/Vite/TypeScript/React Router/Tailwind/shadcn/RHF/Native Fetch only.
+- [ ] **Frontend Exclusions (`frontend/`):** No `Next.js`, `Redux`, `Zustand`, or `TanStack Query`; React/Vite/TypeScript/React Router/Tailwind/shadcn/RHF/Native Fetch only.
 
 ### 3. Database & Migration Integrity (`05-database-contract.md`)
 - [ ] Phase 1 domain models and all **34 applied migrations** remain unchanged (`Database-Impact: NONE`), **OR** an approved **Model Change Request** (`05-database-contract.md` §6) is linked and forward-only migrations were verified without `--fake`, `flush`, `reset_db`, or squashing.
