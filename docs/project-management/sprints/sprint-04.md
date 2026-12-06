@@ -44,6 +44,7 @@
 - **Assigned Sprint:** Sprint 4
 - **Workstream:** Integration
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi` *(Mandatory Co-Signoff per `contract-change.yml`)*
 - **Contract / Operation Refs:** `OP-ORD-02`–`OP-ORD-04`, `OP-AUC-05` + `NO-HTTP-API` Confirmation for `C4`/`ORD-07`
 - **Status:** `Blocked (Open DEC)`
@@ -69,6 +70,7 @@
 - **Assigned Sprint:** Sprint 4
 - **Workstream:** Frontend
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-ORD-02`, `OP-ORD-03`, `OP-ORD-04`, `OP-AUC-05` (`ORD-P02..04`, `AUC-P05`)
 - **Status:** `Blocked (Open DEC)`
@@ -94,6 +96,7 @@
 - **Assigned Sprint:** Sprint 4
 - **Workstream:** Testing
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi` (`sanichi`) *(Independent Tester & PR Reviewer; PostgreSQL seed execution, Admin `AC-24`, Backend CI verification)*
 - **Contract / Operation Refs:** End-to-End validation across all `OP-*` + `/admin/` + `SEED-01..15`
 - **Status:** `Blocked (Open DEC)`
@@ -123,6 +126,7 @@
 - **Assigned Sprint:** Sprint 4
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** **`NO-HTTP-API`** *(Server-only internal `ORD-07` + `C4` service)*
 - **Status:** `Blocked (Open DEC)`
@@ -148,6 +152,7 @@
 - **Assigned Sprint:** Sprint 4
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** **`NO-HTTP-API`** *(Django management command + `DEC-18` server runner)*
 - **Status:** `Blocked (Open DEC)`
@@ -172,6 +177,7 @@
 - **Assigned Sprint:** Sprint 4
 - **Workstream:** Testing
 - **Responsible Person:** Abolfazl Rahmati (`rhmti01`) *(Independent Tester for Sana's Backend implementation)*
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi` (`sanichi`)
 - **Contract / Operation Refs:** **`NO-HTTP-API`** *(Internal `C4` / `ORD-07` / `C3` Lock Parity — `DB-G08` Proof)*
 - **Status:** `Blocked (Open DEC)`
@@ -196,6 +202,7 @@
 - **Assigned Sprint:** Sprint 4
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-ORD-02`, `OP-ORD-03`, `OP-ORD-04`, `OP-AUC-05`
 - **Status:** `Blocked (Open DEC)`
@@ -221,6 +228,7 @@
 - **Assigned Sprint:** Sprint 4
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** **`NO-HTTP-API`** *(Django Admin `/admin/` `/DjangoTemplates`)*
 - **Status:** `Blocked (Open DEC)`
@@ -245,6 +253,7 @@
 - **Assigned Sprint:** Sprint 4
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** **`NO-HTTP-API`** *(`manage.py` command consuming all domain contracts)*
 - **Status:** `Blocked (Open DEC)`

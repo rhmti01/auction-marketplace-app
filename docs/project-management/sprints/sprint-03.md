@@ -44,6 +44,7 @@
 - **Assigned Sprint:** Sprint 3
 - **Workstream:** Integration
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi` *(Mandatory Co-Signoff per `contract-change.yml`)*
 - **Contract / Operation Refs:** `OP-ORD-01` (`C2`)
 - **Status:** `Blocked (Open DEC)`
@@ -69,6 +70,7 @@
 - **Assigned Sprint:** Sprint 3
 - **Workstream:** Integration
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi` *(Mandatory Co-Signoff per `contract-change.yml`)*
 - **Contract / Operation Refs:** `OP-AUC-01`–`OP-AUC-04` (`C1`, `C3`, `INT-04`)
 - **Status:** `Blocked (Open DEC)`
@@ -94,6 +96,7 @@
 - **Assigned Sprint:** Sprint 3
 - **Workstream:** Frontend
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-CAT-05`, `OP-ORD-01` (`ORD-P01`)
 - **Status:** `Blocked (Open DEC)`
@@ -119,6 +122,7 @@
 - **Assigned Sprint:** Sprint 3
 - **Workstream:** Frontend
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-AUC-01` via `OP-CAT-03`, `OP-CAT-05`, `OP-CAT-06` (`CAT-P03/P04`, `AUC-P01`)
 - **Status:** `Blocked (Open DEC)`
@@ -144,6 +148,7 @@
 - **Assigned Sprint:** Sprint 3
 - **Workstream:** Frontend
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-AUC-02`, `OP-CAT-05` (`AUC-P02`)
 - **Status:** `Blocked (Open DEC)`
@@ -169,6 +174,7 @@
 - **Assigned Sprint:** Sprint 3
 - **Workstream:** Frontend
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-AUC-03`, `OP-AUC-04` (`AUC-P03`, `AUC-P04`)
 - **Status:** `Blocked (Open DEC)`
@@ -197,6 +203,7 @@
 - **Assigned Sprint:** Sprint 3
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-ORD-01` (`C2`)
 - **Status:** `Blocked (Open DEC)`
@@ -222,6 +229,7 @@
 - **Assigned Sprint:** Sprint 3
 - **Workstream:** Testing
 - **Responsible Person:** Abolfazl Rahmati (`rhmti01`) *(Independent Tester for Sana's Backend implementation)*
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi` (`sanichi`)
 - **Contract / Operation Refs:** `OP-ORD-01` (`DB-G08` PostgreSQL Proof)
 - **Status:** `Blocked (Open DEC)`
@@ -246,6 +254,7 @@
 - **Assigned Sprint:** Sprint 3
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-AUC-01` *(wired into `OP-CAT-03`, `OP-CAT-05`, `OP-CAT-06`)*
 - **Status:** `Blocked (Open DEC)`
@@ -271,6 +280,7 @@
 - **Assigned Sprint:** Sprint 3
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-AUC-02` (`C3`)
 - **Status:** `Blocked (Open DEC)`
@@ -296,6 +306,7 @@
 - **Assigned Sprint:** Sprint 3
 - **Workstream:** Testing
 - **Responsible Person:** Abolfazl Rahmati (`rhmti01`) *(Independent Tester for Sana's Backend implementation)*
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi` (`sanichi`)
 - **Contract / Operation Refs:** `OP-AUC-01`, `OP-AUC-02` (`DB-G08` PostgreSQL Proof)
 - **Status:** `Blocked (Open DEC)`
@@ -320,6 +331,7 @@
 - **Assigned Sprint:** Sprint 3
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-AUC-03`, `OP-AUC-04`
 - **Status:** `Blocked (Open DEC)`

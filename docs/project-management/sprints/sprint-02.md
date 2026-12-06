@@ -50,6 +50,7 @@
 - **Assigned Sprint:** Sprint 2
 - **Workstream:** Integration
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi` *(Mandatory Co-Signoff per `contract-change.yml`)*
 - **Contract / Operation Refs:** `OP-CAT-01`–`OP-CAT-06`, OpenAPI 3.1 Catalog schemas
 - **Status:** `Blocked (Open DEC)`
@@ -75,6 +76,7 @@
 - **Assigned Sprint:** Sprint 2
 - **Workstream:** Frontend
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-CAT-01`, `OP-CAT-03` (`CAT-P03`)
 - **Status:** `Blocked (Open DEC)`
@@ -100,6 +102,7 @@
 - **Assigned Sprint:** Sprint 2
 - **Workstream:** Frontend
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-CAT-04`, `OP-CAT-05`, `OP-CAT-06` (`CAT-P05`, `CAT-P04`)
 - **Status:** `Blocked (Open DEC)`
@@ -125,6 +128,7 @@
 - **Assigned Sprint:** Sprint 2
 - **Workstream:** Frontend
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-CAT-01`, `OP-CAT-02` (`CAT-P01`, `CAT-P07`)
 - **Status:** `Blocked (Open DEC)`
@@ -149,6 +153,7 @@
 - **Assigned Sprint:** Sprint 2
 - **Workstream:** Frontend
 - **Responsible Person:** Abolfazl Rahmati
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi`
 - **Contract / Operation Refs:** `OP-CAT-05` (`CAT-P02`)
 - **Status:** `Blocked (Open DEC)`
@@ -177,6 +182,7 @@
 - **Assigned Sprint:** Sprint 2
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-CAT-01` *(GET Public)* + `/admin/` `NO-HTTP-API` *(Admin CRUD)*
 - **Status:** `Blocked (Open DEC)`
@@ -202,6 +208,7 @@
 - **Assigned Sprint:** Sprint 2
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-CAT-03` *(DIRECT + `C1` AUCTION guard)*
 - **Status:** `Blocked (Open DEC)`
@@ -227,6 +234,7 @@
 - **Assigned Sprint:** Sprint 2
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-CAT-04`, `OP-CAT-06`
 - **Status:** `Blocked (Open DEC)`
@@ -252,6 +260,7 @@
 - **Assigned Sprint:** Sprint 2
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-CAT-02`
 - **Status:** `Blocked (Open DEC)`
@@ -276,6 +285,7 @@
 - **Assigned Sprint:** Sprint 2
 - **Workstream:** Backend
 - **Responsible Person:** Sana Salimi
+- **Tested By:** `Abolfazl Rahmati` (`rhmti01`)
 - **Peer Reviewer / Collaborator:** Abolfazl Rahmati
 - **Contract / Operation Refs:** `OP-CAT-05`
 - **Status:** `Blocked (Open DEC)`
@@ -300,6 +310,7 @@
 - **Assigned Sprint:** Sprint 2
 - **Workstream:** Testing
 - **Responsible Person:** Abolfazl Rahmati (`rhmti01`) *(Independent Tester for Sana's Backend implementation)*
+- **Tested By:** `Sana Salimi` (`sanichi`)
 - **Peer Reviewer / Collaborator:** `Sana Salimi` (`sanichi`)
 - **Contract / Operation Refs:** `OP-CAT-01`–`OP-CAT-06`
 - **Status:** `Blocked (Open DEC)`
