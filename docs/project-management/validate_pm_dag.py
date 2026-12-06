@@ -12,7 +12,8 @@ VALID_SPRINTS = {
     "Sprint 3": {"PB10", "PB11", "PB12", "PB13"},
     "Sprint 4": {"PB14", "PB15", "PB16"},
 }
-EXPECTED_SPRINT_PTS = {"Sprint 1": 30, "Sprint 2": 31, "Sprint 3": 39, "Sprint 4": 30}
+EXPECTED_SPRINT_PTS = {"Sprint 1": 41, "Sprint 2": 31, "Sprint 3": 39, "Sprint 4": 30}
+EXPECTED_SPRINT_TASK_COUNTS = {"Sprint 1": 20, "Sprint 2": 11, "Sprint 3": 12, "Sprint 4": 9}
 
 
 def main() -> int:
@@ -29,6 +30,7 @@ def main() -> int:
     ownership_violations = 0
     total_pts = 0
     sprint_pts = {k: 0 for k in VALID_SPRINTS}
+    sprint_counts = {k: 0 for k in VALID_SPRINTS}
     adj: dict[str, list[str]] = {}
     csv_map: dict[str, dict[str, str]] = {}
 
@@ -48,6 +50,7 @@ def main() -> int:
         total_pts += est
         if sprint in sprint_pts:
             sprint_pts[sprint] += est
+            sprint_counts[sprint] += 1
 
         assignee = (r.get("Assignee") or "").strip()
         tester = (r.get("Tested By") or "").strip()
@@ -110,6 +113,10 @@ def main() -> int:
             if r["Assignee"] not in sp_owner or sp_tester != r["Tested By"] or sp_tester == r["Assignee"]:
                 ownership_violations += 1
 
+    if sprint_counts != EXPECTED_SPRINT_TASK_COUNTS:
+        print(f"Sprint task count mismatch: {sprint_counts} != {EXPECTED_SPRINT_TASK_COUNTS}", file=sys.stderr)
+        return 1
+
     if sprint_pts != EXPECTED_SPRINT_PTS:
         print(f"Sprint point mismatch: {sprint_pts} != {EXPECTED_SPRINT_PTS}", file=sys.stderr)
         return 1
@@ -121,7 +128,7 @@ def main() -> int:
     )
     print(summary)
 
-    if len(rows) != 44 or total_pts != 130 or dup_ids or invalid_refs or cycles or tbd_count or ownership_violations:
+    if len(rows) != 52 or total_pts != 141 or dup_ids or invalid_refs or cycles or tbd_count or ownership_violations:
         return 1
     return 0
 

@@ -214,7 +214,7 @@
 - **Status:** `Blocked (Open DEC)`
 - **Estimate:** `3` *(Provisional)*
 - **Priority:** `High`
-- **Dependencies:** `S1-PB02-BE-01`, `S2-PB05-BE-01`, `S2-PB06-INT-01`
+- **Dependencies:** `S1-PB02-BE-02`, `S1-PB02-BE-03`, `S2-PB05-BE-01`, `S2-PB06-INT-01`
 - **Technical Description:** Build `catalog` `ProductCreateForm` (`ModelForm`) and CSRF-protected `POST` View (`OP-CAT-03`) handling `multipart/form-data` images, server `seller = request.user` (`BR-03`), and `BR-22` guard until Sprint 3 `PB11` activates atomic `AUCTION` creation.
 - **Exact Scope of Work:**
   - Validate `title`, `description`, `price > 0` (`DEC-20`), optional `category` FK, optional `image` (Pillow/`DEC-13` under `backend/media/products/%Y/%m/`), and `sale_type`.
@@ -224,7 +224,7 @@
 - **Test Plan & Acceptance Criteria:**
   1. Authenticated seller creates valid `DIRECT` product w/ or w/o image/category (`AC-06`); zero `Auction` row created.
   2. Unauth, bad CSRF, injected `seller`, bad image, or `price <= 0` rejects safely with zero partial DB state.
-- **Definition of Ready Gate:** Blocked on `S2-PB06-INT-01` (`DEC-13,20,28,31..33`, `OQ-PM-01`) and `S1-PB02-BE-01`.
+- **Definition of Ready Gate:** Blocked on `S2-PB06-INT-01` (`DEC-13,20,28,31..33`, `OQ-PM-01`), `S1-PB02-BE-02`, and `S1-PB02-BE-03`.
 - **Definition of Done:** Backend PostgreSQL CI green; zero `models.py` changes; PR merged.
 
 #### `S2-PB07-BE-01` — Implement Seller My-Products List & Immutability-Enforced Edit API (CAT-07,08)
@@ -332,7 +332,7 @@
 
 ## 4. Sprint 2 Dependencies, Risks & Checkpoints
 
-- **Inbound Dependencies:** Relies on Sprint 1 `S1-PB01-INFRA-01`, `S1-PB01-INT-01`, `S1-PB02-BE-01`, and `S1-PB02-FE-01`.
+- **Inbound Dependencies:** Relies on Sprint 1 `S1-PB01-INFRA-01`, `S1-PB01-INT-01`, `S1-PB02-BE-02`, `S1-PB02-BE-03`, and `S1-PB02-FE-01`.
 - **Outbound Sprint Dependencies:** `S2-PB06-BE-01/FE-01`, `S2-PB07-FE-01`, and `S2-PB09-BE-01/FE-01` unlock Sprint 3 `PB10` (Direct Purchase) and `PB11` (Auction Config).
 - **Sprint 2 Risks:**
   - **OVERLOADED SPRINT (`5` PBs, `31` pts):** Five full catalog PBs (`13` `Sana Salimi` Backend pts + `18` `Abolfazl` Frontend/Integration/Testing pts) leave zero buffer if `S2-PB06-INT-01` slips past Day 2.
