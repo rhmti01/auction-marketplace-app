@@ -3,6 +3,7 @@ import { createBrowserRouter, type RouteObject } from "react-router";
 import { GuestOnlyRoute, ProtectedRoute } from "@/components/auth/RouteGuards";
 import { AppShell } from "@/components/layout/AppShell";
 import { FoundationShellPage } from "@/pages/FoundationShellPage";
+import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundShellPage } from "@/pages/NotFoundShellPage";
 import { RegisterPage } from "@/pages/RegisterPage";
 
@@ -23,14 +24,7 @@ export const appRoutes: RouteObject[] = [
         children: [
           {
             path: "login",
-            element: (
-              <section className="space-y-2" aria-label="ورود به حساب کاربری">
-                <h1 className="text-2xl font-semibold tracking-tight">ورود به حساب کاربری</h1>
-                <p className="text-muted-foreground text-sm">
-                  صفحه ورود (ACC-P02) در تسک S1-PB02-FE-02 پیاده‌سازی می‌شود.
-                </p>
-              </section>
-            ),
+            element: <LoginPage />,
           },
           {
             path: "register",
