@@ -1,8 +1,12 @@
+from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.urls import reverse
+
+from .admin import CustomUserAdmin
 
 User = get_user_model()
 
@@ -230,3 +234,100 @@ class UserModelConstraintTests(TestCase):
                 data.update(overrides)
                 with self.assertRaises(IntegrityError), transaction.atomic():
                     User.objects.create(**data)
+
+
+class CustomUserAdminTests(TestCase):
+    """Django Admin tests for MCR-001 User management without username."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.staff_admin = User.objects.create_superuser(
+            email="admin@example.com",
+            phone_number="09120000901",
+            first_name="Admin",
+            last_name="Manager",
+            password="StrongPassword123!",
+        )
+        cls.regular_user = User.objects.create_user(
+            email="regular@example.com",
+            phone_number="09120000902",
+            first_name="Regular",
+            last_name="Buyer",
+            password="StrongPassword123!",
+        )
+
+    def test_admin_config_excludes_username(self):
+        registered_admin = admin.site._registry[User]
+        self.assertIsInstance(registered_admin, CustomUserAdmin)
+        self.assertNotIn("username", registered_admin.list_display)
+        self.assertNotIn("username", registered_admin.search_fields)
+        self.assertNotIn("username", registered_admin.ordering)
+
+        for _, opts in registered_admin.fieldsets:
+            self.assertNotIn("username", opts.get("fields", ()))
+        for _, opts in registered_admin.add_fieldsets:
+            self.assertNotIn("username", opts.get("fields", ()))
+
+    def test_non_staff_user_is_blocked_from_admin(self):
+        self.client.force_login(self.regular_user)
+        changelist_url = reverse("admin:accounts_user_changelist")
+        add_url = reverse("admin:accounts_user_add")
+
+        res_list = self.client.get(changelist_url)
+        res_add = self.client.get(add_url)
+        self.assertEqual(res_list.status_code, 302)
+        self.assertEqual(res_add.status_code, 302)
+
+    def test_staff_admin_can_create_and_edit_user_without_username(self):
+        self.client.force_login(self.staff_admin)
+        add_url = reverse("admin:accounts_user_add")
+        changelist_url = reverse("admin:accounts_user_changelist")
+
+        add_get = self.client.get(add_url)
+        self.assertEqual(add_get.status_code, 200)
+        self.assertNotIn("username", add_get.context["adminform"].form.fields)
+
+        add_post = self.client.post(
+            add_url,
+            data={
+                "email": "  New.AdminUser@Example.COM ",
+                "phone_number": "09120000903",
+                "first_name": "Neda",
+                "last_name": "Karimi",
+                "usable_password": "true",
+                "password1": "StrongPassword123!",
+                "password2": "StrongPassword123!",
+            },
+        )
+        self.assertEqual(add_post.status_code, 302)
+        created = User.objects.get(email="new.adminuser@example.com")
+        self.assertTrue(created.username.startswith("u_"))
+        self.assertEqual(created.phone_number, "09120000903")
+        self.assertEqual(created.first_name, "Neda")
+        self.assertEqual(created.last_name, "Karimi")
+
+        change_url = reverse("admin:accounts_user_change", args=[created.pk])
+        change_get = self.client.get(change_url)
+        self.assertEqual(change_get.status_code, 200)
+        self.assertNotIn("username", change_get.context["adminform"].form.fields)
+
+        change_post = self.client.post(
+            change_url,
+            data={
+                "email": "new.adminuser@example.com",
+                "phone_number": "09120000903",
+                "first_name": "NedaEdited",
+                "last_name": "KarimiEdited",
+                "is_active": "on",
+                "date_joined_0": created.date_joined.strftime("%Y-%m-%d"),
+                "date_joined_1": created.date_joined.strftime("%H:%M:%S"),
+            },
+        )
+        self.assertEqual(change_post.status_code, 302)
+        created.refresh_from_db()
+        self.assertEqual(created.first_name, "NedaEdited")
+        self.assertEqual(created.last_name, "KarimiEdited")
+
+        list_get = self.client.get(changelist_url)
+        self.assertEqual(list_get.status_code, 200)
+        self.assertContains(list_get, "new.adminuser@example.com")
