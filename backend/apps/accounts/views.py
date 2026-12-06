@@ -1,9 +1,9 @@
-from django.contrib.auth import authenticate, get_user_model, login
+from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.db import DatabaseError, IntegrityError, transaction
 from django.middleware.csrf import get_token
 from django.views.decorators.http import require_GET, require_POST
 
-from apps.core.api import json_error, json_success, parse_json_object
+from apps.core.api import api_login_required, json_error, json_success, parse_json_object
 
 from .forms import LoginForm, RegistrationForm
 
@@ -123,3 +123,19 @@ def login_view(request):
         )
 
     return json_success(serialize_safe_user(user), status=200)
+
+
+@require_POST
+@api_login_required
+def logout_view(request):
+    """OP-ACC-04: POST /api/v1/auth/logout/ to terminate authenticated session."""
+    try:
+        logout(request)
+    except DatabaseError:
+        return json_error(
+            code="DATABASE_FAILURE",
+            message="An unexpected server error occurred. Please try again.",
+            status=500,
+        )
+
+    return json_success({"logged_out": True}, status=200)

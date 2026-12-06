@@ -815,3 +815,83 @@ class LoginApiTests(TestCase):
                     },
                 )
                 self.assertNotIn("sessionid", self.client.cookies)
+
+
+class LogoutApiTests(TestCase):
+    """OP-ACC-04 (POST /api/v1/auth/logout/) tests with enforce_csrf_checks=True."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user(
+            email="logout.user@example.com",
+            phone_number="09120000401",
+            first_name="Logout",
+            last_name="Tester",
+            password="StrongPassword!94",
+        )
+        cls.csrf_url = reverse("accounts:csrf")
+        cls.login_url = reverse("accounts:login")
+        cls.logout_url = reverse("accounts:logout")
+
+    def setUp(self):
+        super().setUp()
+        self.client = Client(enforce_csrf_checks=True)
+        self.client.get(self.csrf_url)
+        self.csrf_token = self.client.cookies["csrftoken"].value
+
+    def test_logout_rejects_get_with_405(self):
+        self.client.force_login(self.user)
+        res = self.client.get(self.logout_url)
+        self.assertEqual(res.status_code, 405)
+
+    def test_logout_requires_csrf_and_authenticated_session(self):
+        no_csrf = self.client.post(self.logout_url)
+        self.assertEqual(no_csrf.status_code, 403)
+        self.assertEqual(no_csrf.json()["error"]["code"], "PERMISSION_DENIED")
+
+        unauth = self.client.post(
+            self.logout_url,
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(unauth.status_code, 401)
+        self.assertEqual(unauth.json()["error"]["code"], "AUTH_REQUIRED")
+
+    def test_logout_terminates_session_and_subsequent_auth_fails(self):
+        login_res = self.client.post(
+            self.login_url,
+            data=json.dumps(
+                {"identifier": "logout.user@example.com", "password": "StrongPassword!94"}
+            ),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(login_res.status_code, 200)
+        rotated_csrf = self.client.cookies["csrftoken"].value
+
+        logout_res = self.client.post(
+            self.logout_url,
+            HTTP_X_CSRFTOKEN=rotated_csrf,
+        )
+        self.assertEqual(logout_res.status_code, 200)
+        self.assertEqual(
+            logout_res.json(),
+            {
+                "data": {"logged_out": True},
+                "meta": None,
+                "error": None,
+            },
+        )
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+        csrf_after = self.client.get(self.csrf_url)
+        self.assertEqual(csrf_after.status_code, 200)
+        self.assertFalse(csrf_after.json()["data"]["authenticated"])
+        self.assertIsNone(csrf_after.json()["data"]["user"])
+
+        new_csrf = self.client.cookies["csrftoken"].value
+        second_logout = self.client.post(
+            self.logout_url,
+            HTTP_X_CSRFTOKEN=new_csrf,
+        )
+        self.assertEqual(second_logout.status_code, 401)
+        self.assertEqual(second_logout.json()["error"]["code"], "AUTH_REQUIRED")
