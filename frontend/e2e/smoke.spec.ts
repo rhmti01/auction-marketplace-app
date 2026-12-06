@@ -16,19 +16,19 @@ test("application shell starts, renders, and handles unconfigured route fallback
 
   await page.goto("/");
 
-  await expect(page).toHaveTitle(/Auction Marketplace — Frontend Foundation/);
+  await expect(page).toHaveTitle(/بازارچه مزایده/);
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Frontend Foundation Ready" }),
+    page.getByRole("heading", { level: 1, name: "زیرساخت فرانت‌اند آماده است" }),
   ).toBeVisible();
 
   await page.goto("/unknown-foundation-route");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Route Not Configured" }),
+    page.getByRole("heading", { level: 1, name: "صفحه مورد نظر یافت نشد" }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Return to Foundation Shell" }).click();
+  await page.getByRole("link", { name: "بازگشت به صفحه اصلی" }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Frontend Foundation Ready" }),
+    page.getByRole("heading", { level: 1, name: "زیرساخت فرانت‌اند آماده است" }),
   ).toBeVisible();
 
   expect(pageErrors).toEqual([]);
