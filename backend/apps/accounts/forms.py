@@ -79,3 +79,16 @@ class RegistrationForm(forms.Form):
                 self.add_error("password", exc)
 
         return cleaned_data
+
+
+class LoginForm(forms.Form):
+    """Validation form for OP-ACC-03 session login (DEC-01)."""
+
+    identifier = forms.CharField(max_length=254, required=True, strip=False)
+    password = forms.CharField(min_length=1, required=True, strip=False)
+
+    def clean_identifier(self):
+        value = self.cleaned_data.get("identifier") or ""
+        if not value.strip():
+            raise ValidationError("ایمیل یا شماره تماس الزامی است.", code="required")
+        return value

@@ -1,11 +1,11 @@
-from django.contrib.auth import get_user_model
+from django.contrib.auth import authenticate, get_user_model, login
 from django.db import DatabaseError, IntegrityError, transaction
 from django.middleware.csrf import get_token
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.core.api import json_error, json_success, parse_json_object
 
-from .forms import RegistrationForm
+from .forms import LoginForm, RegistrationForm
 
 User = get_user_model()
 
@@ -83,3 +83,43 @@ def register_view(request):
         )
 
     return json_success(serialize_safe_user(user), status=201)
+
+
+@require_POST
+def login_view(request):
+    """OP-ACC-03: POST /api/v1/auth/login/ using EmailOrPhoneBackend and session login."""
+    payload, error_response = parse_json_object(request)
+    if error_response is not None:
+        return error_response
+
+    form = LoginForm(data=payload)
+    if not form.is_valid():
+        return json_error(
+            code="FIELD_INVALID",
+            message="Please correct the highlighted fields.",
+            status=400,
+            field_errors=form.errors.get_json_data(),
+        )
+
+    try:
+        user = authenticate(
+            request,
+            identifier=form.cleaned_data["identifier"],
+            password=form.cleaned_data["password"],
+        )
+        if user is None:
+            return json_error(
+                code="AUTH_INVALID",
+                message="Invalid login credentials.",
+                status=401,
+            )
+        # Django's login() rotates the CSRF token internally.
+        login(request, user)
+    except DatabaseError:
+        return json_error(
+            code="DATABASE_FAILURE",
+            message="An unexpected server error occurred. Please try again.",
+            status=500,
+        )
+
+    return json_success(serialize_safe_user(user), status=200)
