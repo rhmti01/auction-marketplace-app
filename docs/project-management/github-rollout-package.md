@@ -1,93 +1,89 @@
-# Complete Four-Sprint GitHub Rollout Package (`STAGE-3.1` / `STAGE-3.2`)
+# Complete Four-Sprint GitHub Rollout Package (`STAGE-3.6-R2` Fast-Track Baseline)
 
-- **Authority & Exclusion Notice:** Copy-ready preparation package for manual registration by Project Lead (`rhmti01`). Antigravity must **not** create GitHub Issues/Milestones. Product coding (`PB01`–`PB04`) remains `BLOCKED` until Stage 4–6 complete and final **`GO`** authorization is granted.
-- **Full Rollout Scope (Mandatory):** **`4` Milestones + `16` Parent PB Issues + `44` native Child Sub-issues = `60` total product Issues**. Sprint 2–4 registration is mandatory (kept inactive / `status:blocked-dec`).
-- **GitHub Model:** `Sprint = Milestone` | `PB = Parent Issue` (`.github/ISSUE_TEMPLATE/product-backlog.yml`) | `Task = Native Sub-issue` (`.github/ISSUE_TEMPLATE/feature-task.yml`) | `Dependencies = Native Blocking / Blocked by` | `Implementer = Assignee` | `Tested By = Explicit Issue Field + PR Reviewer`.
+- **Authority & Exclusion Notice:** بسته آماده ثبت دستی توسط Project Lead (`rhmti01`). Antigravity نباید Issue یا Milestone بسازد.
+- **Fast-Track Authorization Policy (`STAGE-3.6-R2`):**
+  - **`G6` (PM Governance Closure):** تکمیل مستندات، ثبت GitHub Sprint 1 و بازرسی مستقل (`Stage 3.8`). **`G6` به‌معنای عبور از `G7`/`G8`/`G9`/`G10` نیست.**
+  - **Limited Sprint 1 Authorization:** شروع Sprint 1 بلافاصله پس از Stage 3.8 / `G6` با مجوز محدود Project Lead مجاز است؛ Stage 4 (`G7`) و Stage 5 (`G8` / Agent M3) به Sprintهای بعدی موکول شده‌اند و نباید تکمیل‌شده علامت بخورند. اعتبارسنجی محلی، Review متقابل و `protect-main` الزامی باقی می‌مانند.
+  - **IEEE 830 / `G09-T03.pdf`:** کاملاً خارج از Stage 3 است.
+- **Current GitHub Registration Policy:**
+  - **Milestones:** هر **`4` Sprint Milestone** روی GitHub حفظ می‌شوند.
+  - **Sprint 1 (Active Rollout Scope):** ثبت **`4` Parent PB Issue (`PB01`–`PB04`) + `20` Child Sub-issue = `24` Issue** در Milestone اول.
+  - **Sprint 2–4 (Future Scope):** فعلاً فقط **Milestone** دارند؛ پیش‌نویس‌های `PB05`–`PB16` و `32` Sub-issue آن‌ها برای آغاز هر Sprint نگهداری می‌شوند.
+- **GitHub Model:** `Sprint = Milestone` | `PB = Parent Issue` (`.github/ISSUE_TEMPLATE/product-backlog.yml`) | `Task = Native Sub-issue` (`.github/ISSUE_TEMPLATE/feature-task.yml`) | `Dependencies = Native Blocking / Blocked by` | `Parent Coordinator = rhmti01` | `Implementer = Child Assignee` | `Independent Tester = Issue Field & PR Reviewer`.
 
 ---
 
 ## A. Four Sprint Milestone Definitions
 
-1. **`Sprint 1: Identity and Account Management`** — Duration: 2 Weeks (no invented calendar dates) | Scope: `PB01`–`PB04` (`12` tasks, `30` provisional pts) | Goal: Product-level `OP-ACC-01`–`OP-ACC-07` APIs, React auth/profile UI, and `GATE-ACC` (building on Stage 6 `MCR-001` infrastructure).
-2. **`Sprint 2: Product Catalog and Product Management`** — Duration: 2 Weeks | Scope: `PB05`–`PB09` (`11` tasks, `31` provisional pts) | Goal: Categories, Product CRUD/edit locks, search/filter/detail, `GATE-CAT` *(Blocked on Sprint 2 `DEC-*` + `GO`)*.
-3. **`Sprint 3: Direct Transactions and Auction Participation`** — Duration: 2 Weeks | Scope: `PB10`–`PB13` (`12` tasks, `39` provisional pts) | Goal: `C2` Direct Purchase, `C1` Auction Setup, `C3` Concurrent Bidding, Bid History, `DB-G08` PG tests *(Blocked on Sprint 3 `DEC-*` + `GO`)*.
-4. **`Sprint 4: Auction Settlement, Order History, and Administration`** — Duration: 2 Weeks | Scope: `PB14`–`PB16` (`9` tasks, `30` provisional pts) | Goal: `C4` Idempotent Finalizer + Scheduler, Order History/Detail, Admin Hardening, `SEED-01..15`, `GATE-PHASE2` *(Blocked on Sprint 4 `DEC-*` + `GO`)*.
+1. **`Sprint 1: Identity and Account Management`** — مدت: ۲ هفته | محدوده: `PB01`–`PB04` (`4` Parent PB + `20` Sub-issues، **`41` Full Scope pts** = `4` Existing + `2` Stage 4 Deferred + `7` Stage 6 `MCR-001` + **`28` Remaining Product-Delivery**) | بدون تعهد قطعی Velocity تا ثبت عملکرد واقعی.
+   - **متن نهایی Milestone #1:** این Sprint به طراحی، پیاده‌سازی و تحویل کامل قابلیت‌های هویت و مدیریت حساب کاربری (`PB01`–`PB04`) اختصاص دارد. شروع Sprint 1 پس از Stage 3.8 / `G6` با مجوز محدود Project Lead انجام می‌شود (Stage 4 و Stage 5 به Sprintهای بعدی موکول شده‌اند). ۴ تسک پایه `MCR-001` (`S1-PB01-MODEL-01`, `S1-PB01-DB-01`, `S1-PB01-ADM-01`, `S1-PB02-BE-01`) پیش از APIهای محصولی اجرا می‌شوند و توسعه Frontend می‌تواند به‌صورت موازی با قرارداد `openapi.yaml` و Mockها پیش برود.
+2. **`Sprint 2: Product Catalog and Product Management`** — مدت: ۲ هفته | محدوده آینده: `PB05`–`PB09` (`11` tasks, `31` pts) *(فعلاً فقط Milestone؛ Blocked on Sprint 2 `DEC-*`)*.
+3. **`Sprint 3: Direct Transactions and Auction Participation`** — مدت: ۲ هفته | محدوده آینده: `PB10`–`PB13` (`12` tasks, `39` pts) *(فعلاً فقط Milestone؛ Blocked on Sprint 3 `DEC-*`)*.
+4. **`Sprint 4: Auction Settlement, Order History, and Administration`** — مدت: ۲ هفته | محدوده آینده: `PB14`–`PB16` (`9` tasks, `30` pts) *(فعلاً فقط Milestone؛ Blocked on Sprint 4 `DEC-*`)*.
 
 ---
 
 ## B. Sixteen Complete Parent PB Issue Drafts (`PB01`–`PB16`)
 
-### `[PB]: [PB01]` — Sprint 1 (`4` Sub-issues, `13` Provisional Pts)
-- **Labels:** `type:parent-pb`, `sprint:01`, `status:blocked-pre-go`
-- **Milestone:** `Sprint 1: ...` | **Assignee:** `rhmti01`
-- **User Story:** As a Guest, I want to register an account without public username.
-- **Product Objective:** Deliver `PB01` end-to-end with server-authoritative validation, PostgreSQL integrity, and reciprocal verification.
-- **Requirements & Contract References:** `FR-01, FR-03, ACC-01, OP-ACC-01, OP-ACC-02, MCR-001`
+### `[PB]: [PB01]` — ثبت‌نام کاربران (`7` Sub-issues, `18` Full Scope Pts)
+- **Labels:** `type:parent-pb`, `sprint:01`
+- **Milestone:** `Sprint 1: Identity and Account Management` | **Assignee (Product Owner / Parent Backlog Coordinator):** `rhmti01`
+- **User Story:** به‌عنوان یک مهمان، می‌خواهم بدون نیاز به نام کاربری عمومی و با ایمیل و شماره موبایل ۱۱ رقمی ثبت‌نام کنم.
+- **Product Objective:** تحویل کامل `PB01` از مدل و پایگاه داده تا Admin، API ثبت‌نام، زیرساخت UI، قرارداد و صفحه `/register` با اعتبارسنجی سرورمحور و تست متقابل.
+- **Requirements & Contract References:** `FR-01, FR-03, ACC-01, ACC-P01, OP-ACC-01, OP-ACC-02, MCR-001`
 - **Acceptance Criteria:** `AC-01, AC-02`
-- **Current Implementation & Gate Status:** Contracts APPROVED; MCR-001 infra moves to Stage 6; product coding BLOCKED awaiting Stage 4–6 & GO
-- **Existing Implementation Evidence:**
-  - `S1-PB01-INFRA-01`: `frontend/package.json`, `frontend/vite.config.ts`, `frontend/src/app/{App.tsx,router.tsx}`, `frontend/src/lib/http.ts`, `frontend/src/components/layout/AppShell.tsx` (`ae95865` / PR #10 (`da7eee1`))
-  - `S1-PB01-INT-01`: `docs/phase2/04-open-decisions.md`, `docs/contracts/openapi.yaml`, `docs/project-management/api-contract-register.md` (`06fe379`, `d5866e8` / PR #14 (`4a5d399`), PR #15 (`6b72dc2`))
-  - `S1-PB01-BE-01`: `backend/apps/accounts/{models.py,migrations/0001_initial.py,migrations/0002_alter_user_email.py}`, `docs/phase2/change-requests/MCR-001-user-identity.md` (`46df0c6` (`P2-02`), `d5866e8` (`MCR-001` doc) / PR #2 (`46df0c6`), PR #15 (`6b72dc2`))
-  - `S1-PB01-FE-01`: `frontend/src/lib/http.ts`, `frontend/src/app/router.tsx` (stubs only) (`ae95865` / PR #10 (`da7eee1`))
-- **Expected Child Sub-Issues:**
-  - `S1-PB01-INFRA-01` (Infrastructure, 5 pts) — DRI: `Abolfazl Rahmati` | Tested By: `Sana Salimi` | Impl: `PARTIALLY_IMPLEMENTED` | Exec: `BLOCKED` | Verif: `PARTIALLY_VERIFIED`
-  - `S1-PB01-INT-01` (Integration, 3 pts) — DRI: `Abolfazl Rahmati` | Tested By: `Sana Salimi` | Impl: `PARTIALLY_IMPLEMENTED` | Exec: `BLOCKED` | Verif: `PARTIALLY_VERIFIED`
-  - `S1-PB01-BE-01` (Backend, 2 pts) — DRI: `Sana Salimi` | Tested By: `Abolfazl Rahmati` | Impl: `PARTIALLY_IMPLEMENTED` | Exec: `BLOCKED` | Verif: `UNVERIFIED`
-  - `S1-PB01-FE-01` (Frontend, 3 pts) — DRI: `Abolfazl Rahmati` | Tested By: `Sana Salimi` | Impl: `NOT_STARTED` | Exec: `BLOCKED` | Verif: `UNVERIFIED`
-- **Parent DoD:** All linked Child Sub-issues merged to `main` via reciprocal PR review (`rhmti01` <-> `sanichi`), all `AC-01, AC-02` verified, zero auto-close on partial PRs.
+- **Expected Child Sub-Issues (`7`):**
+  - `S1-PB01-MODEL-01` (Backend, 2 pts, Stage 6 `MCR-001`) — Implementer: `sanichi` | Tested By / Reviewer: `rhmti01`
+  - `S1-PB01-DB-01` (Backend, 2 pts, Stage 6 `MCR-001`) — Implementer: `sanichi` | Tested By / Reviewer: `rhmti01`
+  - `S1-PB01-ADM-01` (Backend, 1 pt, Stage 6 `MCR-001`) — Implementer: `sanichi` | Tested By / Reviewer: `rhmti01`
+  - `S1-PB01-BE-01` (Backend, 2 pts, Product Delivery) — Implementer: `sanichi` | Tested By / Reviewer: `rhmti01`
+  - `S1-PB01-INFRA-01` (Infrastructure, 5 pts: 3 Existing + 1 Stage 4 Deferred + 1 Product Delivery) — Implementer: `rhmti01` | Tested By / Reviewer: `sanichi`
+  - `S1-PB01-INT-01` (Integration, 3 pts: 1 Existing + 1 Stage 4 Deferred + 1 Product Delivery) — Implementer: `rhmti01` | Tested By / Reviewer: `sanichi`
+  - `S1-PB01-FE-01` (Frontend, 3 pts, Product Delivery) — Implementer: `rhmti01` | Tested By / Reviewer: `sanichi`
+- **Parent DoD:** ادغام تمام ۷ Sub-issue با Review متقابل (`rhmti01` <-> `sanichi`)، تأیید `AC-01, AC-02` و عدم بسته شدن خودکار روی PR جزئی.
 
-### `[PB]: [PB02]` — Sprint 1 (`2` Sub-issues, `6` Provisional Pts)
-- **Labels:** `type:parent-pb`, `sprint:01`, `status:blocked-pre-go`
-- **Milestone:** `Sprint 1: ...` | **Assignee:** `rhmti01`
-- **User Story:** As a Guest, I want to log in using email or 11-digit phone number.
-- **Product Objective:** Deliver `PB02` end-to-end with server-authoritative validation, PostgreSQL integrity, and reciprocal verification.
-- **Requirements & Contract References:** `FR-02, BR-01, ACC-02, OP-ACC-01, OP-ACC-03`
+### `[PB]: [PB02]` — ورود کاربران (`5` Sub-issues, `10` Full Scope Pts)
+- **Labels:** `type:parent-pb`, `sprint:01`
+- **Milestone:** `Sprint 1: Identity and Account Management` | **Assignee (Product Owner / Parent Backlog Coordinator):** `rhmti01`
+- **User Story:** به‌عنوان یک مهمان، می‌خواهم با ایمیل یا شماره موبایل ۱۱ رقمی و گذرواژه وارد حساب خود شوم.
+- **Product Objective:** تحویل کامل `PB02` شامل `EmailOrPhoneBackend`، زیرساخت نشست/CSRF و خطاهای JSON، API ورود، `AuthProvider`/Guardها و صفحه `/login`.
+- **Requirements & Contract References:** `FR-02, BR-01, ACC-02, ACC-P02, OP-ACC-01, OP-ACC-03`
 - **Acceptance Criteria:** `AC-03, AC-04`
-- **Current Implementation & Gate Status:** Contracts APPROVED; depends on Stage 6 MCR-001 (`EmailOrPhoneBackend`); product coding BLOCKED awaiting GO
-- **Existing Implementation Evidence:**
-  - `S1-PB02-BE-01`: `backend/config/settings.py` (`SessionMiddleware`, `AuthenticationMiddleware`, `CsrfViewMiddleware`), `backend/apps/core/models.py` (`46df0c6` / PR #2 (`46df0c6`))
-  - `S1-PB02-FE-01`: `frontend/src/lib/http.ts`, `frontend/src/app/router.tsx` (stubs only) (`ae95865` / PR #10 (`da7eee1`))
-- **Expected Child Sub-Issues:**
-  - `S1-PB02-BE-01` (Backend, 3 pts) — DRI: `Sana Salimi` | Tested By: `Abolfazl Rahmati` | Impl: `NOT_STARTED` | Exec: `BLOCKED` | Verif: `UNVERIFIED`
-  - `S1-PB02-FE-01` (Frontend, 3 pts) — DRI: `Abolfazl Rahmati` | Tested By: `Sana Salimi` | Impl: `NOT_STARTED` | Exec: `BLOCKED` | Verif: `UNVERIFIED`
-- **Parent DoD:** All linked Child Sub-issues merged to `main` via reciprocal PR review (`rhmti01` <-> `sanichi`), all `AC-03, AC-04` verified, zero auto-close on partial PRs.
+- **Expected Child Sub-Issues (`5`):**
+  - `S1-PB02-BE-01` (Backend, 2 pts, Stage 6 `MCR-001`) — Implementer: `sanichi` | Tested By / Reviewer: `rhmti01`
+  - `S1-PB02-BE-02` (Backend, 2 pts, Product Delivery) — Implementer: `sanichi` | Tested By / Reviewer: `rhmti01`
+  - `S1-PB02-BE-03` (Backend, 2 pts, Product Delivery) — Implementer: `sanichi` | Tested By / Reviewer: `rhmti01`
+  - `S1-PB02-FE-01` (Frontend, 2 pts, Product Delivery) — Implementer: `rhmti01` | Tested By / Reviewer: `sanichi`
+  - `S1-PB02-FE-02` (Frontend, 2 pts, Product Delivery) — Implementer: `rhmti01` | Tested By / Reviewer: `sanichi`
+- **Parent DoD:** ادغام تمام ۵ Sub-issue، تأیید `AC-03, AC-04` و چرخش CSRF، و عدم بسته شدن خودکار روی PR جزئی.
 
-### `[PB]: [PB03]` — Sprint 1 (`2` Sub-issues, `2` Provisional Pts)
-- **Labels:** `type:parent-pb`, `sprint:01`, `status:blocked-pre-go`
-- **Milestone:** `Sprint 1: ...` | **Assignee:** `rhmti01`
-- **User Story:** As a Authenticated User, I want to log out securely via POST + CSRF.
-- **Product Objective:** Deliver `PB03` end-to-end with server-authoritative validation, PostgreSQL integrity, and reciprocal verification.
-- **Requirements & Contract References:** `PB03, BR-05, ACC-03, OP-ACC-04`
-- **Acceptance Criteria:** `POST logout invalidates session`
-- **Current Implementation & Gate Status:** Contracts APPROVED; product coding BLOCKED awaiting Stage 4–6 & GO
-- **Existing Implementation Evidence:**
-  - `S1-PB03-BE-01`: `backend/config/settings.py` (`SessionMiddleware`) (`46df0c6` / PR #2 (`46df0c6`))
-  - `S1-PB03-FE-01`: `frontend/src/components/layout/AppShell.tsx` (shell only) (`ae95865` / PR #10 (`da7eee1`))
-- **Expected Child Sub-Issues:**
-  - `S1-PB03-BE-01` (Backend, 1 pts) — DRI: `Sana Salimi` | Tested By: `Abolfazl Rahmati` | Impl: `NOT_STARTED` | Exec: `BLOCKED` | Verif: `UNVERIFIED`
-  - `S1-PB03-FE-01` (Frontend, 1 pts) — DRI: `Abolfazl Rahmati` | Tested By: `Sana Salimi` | Impl: `NOT_STARTED` | Exec: `BLOCKED` | Verif: `UNVERIFIED`
-- **Parent DoD:** All linked Child Sub-issues merged to `main` via reciprocal PR review (`rhmti01` <-> `sanichi`), all `POST logout invalidates session` verified, zero auto-close on partial PRs.
+### `[PB]: [PB03]` — خروج کاربران (`2` Sub-issues, `2` Full Scope Pts)
+- **Labels:** `type:parent-pb`, `sprint:01`
+- **Milestone:** `Sprint 1: Identity and Account Management` | **Assignee (Product Owner / Parent Backlog Coordinator):** `rhmti01`
+- **User Story:** به‌عنوان کاربر واردشده، می‌خواهم با یک درخواست امن نشست خود را در سرور و کلاینت خاتمه دهم.
+- **Product Objective:** تحویل `POST /api/v1/auth/logout/` و دکمه خروج در هدر با ریست وضعیت کلاینت.
+- **Requirements & Contract References:** `PB03, BR-05, ACC-03, ACC-P05, OP-ACC-04`
+- **Acceptance Criteria:** `POST` خروج نشست را باطل می‌کند و `GET` رد می‌شود.
+- **Expected Child Sub-Issues (`2`):**
+  - `S1-PB03-BE-01` (Backend, 1 pt, Product Delivery) — Implementer: `sanichi` | Tested By / Reviewer: `rhmti01`
+  - `S1-PB03-FE-01` (Frontend, 1 pt, Product Delivery) — Implementer: `rhmti01` | Tested By / Reviewer: `sanichi`
+- **Parent DoD:** ادغام هر ۲ Sub-issue و تأیید ابطال نشست.
 
-### `[PB]: [PB04]` — Sprint 1 (`4` Sub-issues, `9` Provisional Pts)
-- **Labels:** `type:parent-pb`, `sprint:01`, `status:blocked-pre-go`
-- **Milestone:** `Sprint 1: ...` | **Assignee:** `rhmti01`
-- **User Story:** As a Authenticated User, I want to view SafeUser profile, edit names, and change password.
-- **Product Objective:** Deliver `PB04` end-to-end with server-authoritative validation, PostgreSQL integrity, and reciprocal verification.
-- **Requirements & Contract References:** `FR-03, PB04, BR-05, ACC-04, ACC-05, OP-ACC-05..07`
+### `[PB]: [PB04]` — مدیریت حساب کاربری (`6` Sub-issues, `11` Full Scope Pts)
+- **Labels:** `type:parent-pb`, `sprint:01`
+- **Milestone:** `Sprint 1: Identity and Account Management` | **Assignee (Product Owner / Parent Backlog Coordinator):** `rhmti01`
+- **User Story:** به‌عنوان صاحب حساب، می‌خواهم پروفایل خود را ببینم، نام و نام خانوادگی را ویرایش کنم و گذرواژه‌ام را تغییر دهم.
+- **Product Objective:** تحویل `OP-ACC-05..07`، صفحات `/profile` و تغییر گذرواژه، تست مستقل PostgreSQL API/CSRF و Playwright `GATE-ACC`.
+- **Requirements & Contract References:** `FR-03, PB04, BR-05, ACC-04, ACC-05, ACC-P03/04, OP-ACC-05..07`
 - **Acceptance Criteria:** `AC-05, GATE-ACC`
-- **Current Implementation & Gate Status:** Contracts APPROVED; product coding BLOCKED awaiting Stage 4–6 & GO
-- **Existing Implementation Evidence:**
-  - `S1-PB04-BE-01`: `backend/apps/accounts/models.py` (`46df0c6` / PR #2 (`46df0c6`))
-  - `S1-PB04-FE-01`: `frontend/src/app/router.tsx` (stub only) (`ae95865` / PR #10 (`da7eee1`))
-  - `S1-PB04-TEST-01`: `backend/apps/accounts/tests.py` (Phase 1 model tests only) (`46df0c6` / PR #2 (`46df0c6`))
-  - `S1-PB04-INT-02`: `frontend/playwright.config.ts`, `frontend/e2e/smoke.spec.ts` (shell smoke only) (`ae95865` / PR #10 (`da7eee1`))
-- **Expected Child Sub-Issues:**
-  - `S1-PB04-BE-01` (Backend, 2 pts) — DRI: `Sana Salimi` | Tested By: `Abolfazl Rahmati` | Impl: `NOT_STARTED` | Exec: `BLOCKED` | Verif: `UNVERIFIED`
-  - `S1-PB04-FE-01` (Frontend, 2 pts) — DRI: `Abolfazl Rahmati` | Tested By: `Sana Salimi` | Impl: `NOT_STARTED` | Exec: `BLOCKED` | Verif: `UNVERIFIED`
-  - `S1-PB04-TEST-01` (Testing, 3 pts) — DRI: `Abolfazl Rahmati` | Tested By: `Sana Salimi` | Impl: `NOT_STARTED` | Exec: `BLOCKED` | Verif: `UNVERIFIED`
-  - `S1-PB04-INT-02` (Integration, 2 pts) — DRI: `Abolfazl Rahmati` | Tested By: `Sana Salimi` | Impl: `NOT_STARTED` | Exec: `BLOCKED` | Verif: `UNVERIFIED`
-- **Parent DoD:** All linked Child Sub-issues merged to `main` via reciprocal PR review (`rhmti01` <-> `sanichi`), all `AC-05, GATE-ACC` verified, zero auto-close on partial PRs.
+- **Expected Child Sub-Issues (`6`):**
+  - `S1-PB04-BE-01` (Backend, 2 pts, Product Delivery) — Implementer: `sanichi` | Tested By / Reviewer: `rhmti01`
+  - `S1-PB04-BE-02` (Backend, 1 pt, Product Delivery) — Implementer: `sanichi` | Tested By / Reviewer: `rhmti01`
+  - `S1-PB04-FE-01` (Frontend, 2 pts, Product Delivery) — Implementer: `rhmti01` | Tested By / Reviewer: `sanichi`
+  - `S1-PB04-FE-02` (Frontend, 1 pt, Product Delivery) — Implementer: `rhmti01` | Tested By / Reviewer: `sanichi`
+  - `S1-PB04-TEST-01` (Testing, 3 pts, Product Delivery) — Implementer: `rhmti01` *(تست مستقل BE)* | PR Reviewer: `sanichi`
+  - `S1-PB04-INT-02` (Integration, 2 pts, Product Delivery) — Implementer: `rhmti01` | Tested By / Reviewer: `sanichi`
+- **Parent DoD:** ادغام تمام ۶ Sub-issue، سبز شدن تست‌های PostgreSQL 17 و عبور از `GATE-ACC`.
 
 ### `[PB]: [PB05]` — Sprint 2 (`1` Sub-issues, `2` Provisional Pts)
 - **Labels:** `type:parent-pb`, `sprint:02`, `status:blocked-dec`
@@ -299,163 +295,229 @@
 
 ---
 
-## C. Forty-Four Complete Child Sub-Issue Drafts
 
-### `[Task]: [S1-PB01-INFRA-01] Initialize React, Vite, TypeScript, Tailwind & shadcn/ui Frontend Foundation`
-- **Task ID:** `S1-PB01-INFRA-01` | **Parent PB:** `PB01` | **Sprint:** `Sprint 1` | **Workstream:** `Infrastructure` | **Estimate:** `5` pts (Provisional) | **Priority:** `Critical`
-- **Single DRI / Implementer (Assignee):** `Abolfazl Rahmati` | **Independent Tester (PR Reviewer):** `Sana Salimi`
-- **Dependencies (Native Blocking/Blocked-by):** `None`
-- **Status Dimensions:** Implementation: `PARTIALLY_IMPLEMENTED` | Execution: `BLOCKED` | Verification: `PARTIALLY_VERIFIED`
-- **DoR Status:** BLOCKED (Awaiting Stage 4–6 & Final GO; Sprint 1 DECs APPROVED)
-- **Scope and Description:** [NO-HTTP-API / UI Shell Only; Peer Review: Sana Salimi] Bootstrap frontend/ per ADR-001 (React, Vite, TS, React Router, Tailwind, shadcn/ui, RHF, Native Fetch stub, Vitest/RTL, Playwright) synced with Figma via Figwright MCP, keeping live CSRF/origin wiring separate until DEC-33 closes.
-- **Existing Implementation Evidence:** `frontend/package.json`, `frontend/vite.config.ts`, `frontend/src/app/{App.tsx,router.tsx}`, `frontend/src/lib/http.ts`, `frontend/src/components/layout/AppShell.tsx` (`ae95865` / PR #10 (`da7eee1`); Tests: `frontend/src/test/{App.test.tsx,foundation-readiness.test.tsx}` exist (not re-run in Stage 3; CI workflow belongs to Stage 4/G7))
-- **Remaining Work:** Stage 4/G7 delivers Frontend CI; post-`GO` wires Vite `/api/v1` proxy (`DEC-33`) & auth/product routes.
-- **Acceptance Criteria:** frontend/ builds via vite build and passes tsc --noEmit with zero forbidden libraries (Next.js/Redux/Zustand/TanStack Query); AppShell mobile/desktop Vitest smoke test passes in CI.
-- **Test Method & Required Evidence:** PostgreSQL 17 checks (`django-verify` / `model-change-check`) and/or `frontend-verify` (`typecheck`, `lint`, `vitest`, `build`, Playwright) matching workstream; observed outputs posted in PR.
-- **DoR / DoD:** DoR requires `DEC-*` `APPROVED` + Stage 4–6 prerequisites + upstream tasks merged + final `GO`; DoD requires `ADR-001` compliance, CI green, reciprocal PR approval (`Sana Salimi`), and `Closes #<issue>`.
 
-### `[Task]: [S1-PB01-INT-01] Close Layer 2 Global API Decisions & Define Shared Auth/CSRF Contract`
-- **Task ID:** `S1-PB01-INT-01` | **Parent PB:** `PB01` | **Sprint:** `Sprint 1` | **Workstream:** `Integration` | **Estimate:** `3` pts (Provisional) | **Priority:** `Critical`
-- **Single DRI / Implementer (Assignee):** `Abolfazl Rahmati` | **Independent Tester (PR Reviewer):** `Sana Salimi`
-- **Dependencies (Native Blocking/Blocked-by):** `None`
-- **Status Dimensions:** Implementation: `PARTIALLY_IMPLEMENTED` | Execution: `BLOCKED` | Verification: `PARTIALLY_VERIFIED`
-- **DoR Status:** BLOCKED (Awaiting Stage 4–6 & Final GO; Sprint 1 DECs APPROVED)
-- **Scope and Description:** [Global + OP-ACC-01..06; DEC-36 APPROVED -> docs/contracts/openapi.yaml; Co-Signoff: Sana Salimi] Obtain Project Lead closure on the 12 Sprint 1 gates (DEC-14, DEC-15, DEC-28, DEC-31, DEC-32, DEC-33, and accounts DEC-01..04, 21, 22 per sprint-01-decision-brief.md); populate canonical OpenAPI 3.1 Auth contract in docs/contracts/openapi.yaml & React mock fixtures.
-- **Existing Implementation Evidence:** `docs/phase2/04-open-decisions.md`, `docs/contracts/openapi.yaml`, `docs/project-management/api-contract-register.md` (`06fe379`, `d5866e8` / PR #14 (`4a5d399`), PR #15 (`6b72dc2`); Tests: `PyYAML 6.0.4` parse & `$ref` check (`6` paths, `OP-ACC-01..07`); full OpenAPI 3.1 schema validation pending Stage 4/G7)
-- **Remaining Work:** Stage 4/G7 delivers OpenAPI 3.1 CI validation; post-`GO` delivers React mock fixtures for Sprint 1 FE.
-- **Acceptance Criteria:** Zero blocking OPEN DEC-* remain for global transport or accounts; OpenAPI 3.1 OP-ACC-* spec defines endpoints, HTTP statuses, CSRF flow, and JSON error codes enabling parallel FE/BE work.
-- **Test Method & Required Evidence:** PostgreSQL 17 checks (`django-verify` / `model-change-check`) and/or `frontend-verify` (`typecheck`, `lint`, `vitest`, `build`, Playwright) matching workstream; observed outputs posted in PR.
-- **DoR / DoD:** DoR requires `DEC-*` `APPROVED` + Stage 4–6 prerequisites + upstream tasks merged + final `GO`; DoD requires `ADR-001` compliance, CI green, reciprocal PR approval (`Sana Salimi`), and `Closes #<issue>`.
+## C. Fifty-Two Complete Child Sub-Issue Drafts (`20` Sprint 1 + `32` Sprint 2–4 Future)
 
-### `[Task]: [S1-PB01-BE-01] Implement MCR-001 Strategy A User Registration Form, View & Email/Phone Normalization`
-- **Task ID:** `S1-PB01-BE-01` | **Parent PB:** `PB01` | **Sprint:** `Sprint 1` | **Workstream:** `Backend` | **Estimate:** `2` pts (Provisional) | **Priority:** `High`
-- **Single DRI / Implementer (Assignee):** `Sana Salimi` | **Independent Tester (PR Reviewer):** `Abolfazl Rahmati`
-- **Dependencies (Native Blocking/Blocked-by):** `S1-PB01-INT-01`
-- **Status Dimensions:** Implementation: `PARTIALLY_IMPLEMENTED` | Execution: `BLOCKED` | Verification: `UNVERIFIED`
-- **DoR Status:** BLOCKED (Awaiting Stage 4–6 & Final GO; Sprint 1 DECs APPROVED)
-- **Scope and Description:** [OP-ACC-02; Independent Tester & PR Reviewer: Abolfazl Rahmati] Implement MCR-001 Strategy A (forward-only 0003, USERNAME_FIELD=email, CustomUserManager auto-generating internal username, first_name/last_name mandatory) and OP-ACC-02 CSRF POST JsonResponse View enforcing email normalization (DEC-21), required 11-digit ASCII phone_number (DEC-22), and 4 Django password validators (DEC-PWD-01) without email verification (CON-02 Phase 4).
-- **Existing Implementation Evidence:** `backend/apps/accounts/{models.py,migrations/0001_initial.py,migrations/0002_alter_user_email.py}`, `docs/phase2/change-requests/MCR-001-user-identity.md` (`46df0c6` (`P2-02`), `d5866e8` (`MCR-001` doc) / PR #2 (`46df0c6`), PR #15 (`6b72dc2`); Tests: `backend/apps/accounts/tests.py` exists (`5` Phase 1 `User` model tests; `views.py` is 3-line boilerplate; test existence != runtime proof))
-- **Remaining Work:** Stage 6 (`G9–G10`) implements `MCR-001` (`User`, `CustomUserManager`, `EmailOrPhoneBackend`, Admin, `0003`); post-`GO` `S1-PB01-BE-01` implements `OP-ACC-02` registration Form/View/URLs & API tests.
-- **Acceptance Criteria:** Valid POST creates 1 hashed User matching OP-ACC-02 contract without exposing internal username; duplicate normalized email or phone returns FIELD_INVALID/CONCURRENT_CONFLICT with zero extra rows; invalid/non-ASCII phone or blank names rejected.
-- **Test Method & Required Evidence:** PostgreSQL 17 checks (`django-verify` / `model-change-check`) and/or `frontend-verify` (`typecheck`, `lint`, `vitest`, `build`, Playwright) matching workstream; observed outputs posted in PR.
-- **DoR / DoD:** DoR requires `DEC-*` `APPROVED` + Stage 4–6 prerequisites + upstream tasks merged + final `GO`; DoD requires `ADR-001` compliance, CI green, reciprocal PR approval (`Abolfazl Rahmati`), and `Closes #<issue>`.
+### `[Task]: [S1-PB01-MODEL-01] طراحی و پیاده‌سازی مدل کاربر و مدیریت ایجاد حساب`
+- **Task ID:** `S1-PB01-MODEL-01` | **Parent PB:** `PB01` | **Sprint:** `Sprint 1` | **Workstream:** `Backend` | **Estimate:** `2` pts (Stage 6 `MCR-001`) | **Priority:** `Critical`
+- **Implementer (Assignee):** `Sana Salimi` (`sanichi`) | **Independent Tester & PR Reviewer:** `Abolfazl Rahmati` (`rhmti01`)
+- **Contract / Operation Refs:** `NO-HTTP-API` *(MCR-001 Strategy A Identity Model)*
+- **Allowed Files / Expected Change Areas:** `backend/apps/accounts/models.py`, `backend/apps/accounts/managers.py` *(if extracted)*, `backend/apps/accounts/tests.py`
+- **Delivery Stage:** `Stage 6 (MCR-001 Foundation in Sprint 1)` | **Dependencies:** `None`
+- **Scope:** پیاده‌سازی `USERNAME_FIELD="email"` و `CustomUserManager` در `accounts.User` مطابق `MCR-001` استراتژی A، اجباری‌سازی `first_name`/`last_name` (`DEC-03`)، نرمال‌سازی `email` (`DEC-21`) و الگوی `^[0-9]{11}$` برای `phone_number` (`DEC-22`).
+- **Acceptance Criteria:** ساخت کاربر/سوپریوزر بدون `username` کاربری؛ حفظ `Groups`/`Permissions`/FKها؛ عدم افشای `username` در `__str__()`.
+- **Test Method & Evidence:** `django-verify` روی PostgreSQL 17 و تست‌های واحد مدل در `backend/apps/accounts/tests.py`.
+- **DoR / DoD:** DoR: `MCR-001` مصوب (انجام‌شده) و صدور مجوز محدود Sprint 1 پس از Stage 3.8. DoD: پاس شدن `django-verify`، بررسی مستقل و تأیید PR توسط `rhmti01`.
 
-### `[Task]: [S1-PB01-FE-01] Build User Registration Page (ACC-P01) with React Hook Form & Field Error Mapping`
-- **Task ID:** `S1-PB01-FE-01` | **Parent PB:** `PB01` | **Sprint:** `Sprint 1` | **Workstream:** `Frontend` | **Estimate:** `3` pts (Provisional) | **Priority:** `High`
-- **Single DRI / Implementer (Assignee):** `Abolfazl Rahmati` | **Independent Tester (PR Reviewer):** `Sana Salimi`
-- **Dependencies (Native Blocking/Blocked-by):** `S1-PB01-INFRA-01; S1-PB01-INT-01`
-- **Status Dimensions:** Implementation: `NOT_STARTED` | Execution: `BLOCKED` | Verification: `UNVERIFIED`
-- **DoR Status:** BLOCKED (Awaiting Stage 4–6 & Final GO; Sprint 1 DECs APPROVED)
-- **Scope and Description:** [OP-ACC-01, OP-ACC-02; Independent Tester & PR Reviewer: Sana Salimi] Implement guest-guarded /register (ACC-P01) React route using RHF (first_name, last_name, email, phone_number, password, password_confirmation; no username), Native Fetch + CSRF, field error mapping, loading lock, responsive layout, and RTL tests.
-- **Existing Implementation Evidence:** `frontend/src/lib/http.ts`, `frontend/src/app/router.tsx` (stubs only) (`ae95865` / PR #10 (`da7eee1`); Tests: None for `/register`)
-- **Remaining Work:** Post-`GO` -> implement `/register` (`ACC-P01`) RHF (`first_name, last_name, email, phone_number, password, password_confirmation`), CSRF POST, RTL tests.
-- **Acceptance Criteria:** Valid form submits OP-ACC-02 POST with CSRF and navigates to /login per DEC-02; server field errors map to exact inputs; submit disables while loading and authenticated users redirect away; RTL tests pass.
-- **Test Method & Required Evidence:** PostgreSQL 17 checks (`django-verify` / `model-change-check`) and/or `frontend-verify` (`typecheck`, `lint`, `vitest`, `build`, Playwright) matching workstream; observed outputs posted in PR.
-- **DoR / DoD:** DoR requires `DEC-*` `APPROVED` + Stage 4–6 prerequisites + upstream tasks merged + final `GO`; DoD requires `ADR-001` compliance, CI green, reciprocal PR approval (`Sana Salimi`), and `Closes #<issue>`.
+### `[Task]: [S1-PB01-DB-01] طراحی و پیاده‌سازی پایگاه داده کاربران و Migration روبه‌جلو`
+- **Task ID:** `S1-PB01-DB-01` | **Parent PB:** `PB01` | **Sprint:** `Sprint 1` | **Workstream:** `Backend` | **Estimate:** `2` pts (Stage 6 `MCR-001`) | **Priority:** `Critical`
+- **Implementer (Assignee):** `Sana Salimi` (`sanichi`) | **Independent Tester & PR Reviewer:** `Abolfazl Rahmati` (`rhmti01`)
+- **Contract / Operation Refs:** `NO-HTTP-API` *(MCR-001 §7 Database Migration)*
+- **Allowed Files / Expected Change Areas:** `backend/apps/accounts/migrations/0003_*.py`, `backend/apps/core/test_migrations.py` *(if constraint test added)*
+- **Delivery Stage:** `Stage 6 (MCR-001 Foundation in Sprint 1)` | **Dependencies:** `S1-PB01-MODEL-01`
+- **Scope:** Preflight داده‌های موجود بدون حذف یا جعل رکورد، ایجاد Migration روبه‌جلو `0003` (شماره پیش‌بینی‌شده پس از `0002_alter_user_email.py`) و حفظ `0001_initial.py` و `0002_alter_user_email.py` بدون تغییر.
+- **Acceptance Criteria:** Preflight پایگاه داده روی داده‌های موجود انجام شده است؛ هیچ رکوردی حذف یا با داده جعلی پر نشده و Migrationهای تاریخی `0001`/`0002` بدون تغییر حفظ شده‌اند؛ `makemigrations --check --dry-run` بدون خطا و `migrate` روی PostgreSQL 17 با حفظ ۲۹ قید و ۳۴ Migration پایه پاس می‌شود.
+- **Test Method & Evidence:** `model-change-check` و `django-verify` (`test_migrations.py`, `test_integrity.py`).
+- **DoR / DoD:** DoR: تکمیل `S1-PB01-MODEL-01` (یا همراهی در یک PR اتمیک). DoD: تست محلی و CI سبز و تأیید `rhmti01`.
 
-### `[Task]: [S1-PB02-BE-01] Implement Session Login API (EmailOrPhoneBackend), CSRF Bootstrap/Rotation & JSON Auth Error Handler`
-- **Task ID:** `S1-PB02-BE-01` | **Parent PB:** `PB02` | **Sprint:** `Sprint 1` | **Workstream:** `Backend` | **Estimate:** `3` pts (Provisional) | **Priority:** `Critical`
-- **Single DRI / Implementer (Assignee):** `Sana Salimi` | **Independent Tester (PR Reviewer):** `Abolfazl Rahmati`
-- **Dependencies (Native Blocking/Blocked-by):** `S1-PB01-INT-01`
-- **Status Dimensions:** Implementation: `NOT_STARTED` | Execution: `BLOCKED` | Verification: `UNVERIFIED`
-- **DoR Status:** BLOCKED (Awaiting Stage 4–6 & Final GO; Sprint 1 DECs APPROVED)
-- **Scope and Description:** [OP-ACC-01, OP-ACC-03; Independent Tester & PR Reviewer: Abolfazl Rahmati] Build GET /api/v1/auth/csrf/ bootstrap and POST /api/v1/auth/login/ View with EmailOrPhoneBackend (identifier: email or 11-digit phone, DEC-01), post-login CSRF rotation (DEC-33), neutral AUTH_INVALID JSON errors, and reusable apps/core JSON API auth/CSRF error handling.
-- **Existing Implementation Evidence:** `backend/config/settings.py` (`SessionMiddleware`, `AuthenticationMiddleware`, `CsrfViewMiddleware`), `backend/apps/core/models.py` (`46df0c6` / PR #2 (`46df0c6`); Tests: None for JSON auth/CSRF endpoints)
-- **Remaining Work:** Depends on Stage 6 `MCR-001` (`EmailOrPhoneBackend`); post-`GO` -> implement `OP-ACC-01` CSRF bootstrap, `OP-ACC-03` login (`rotate_token`), `apps/core` JSON `401`/`403` handlers.
-- **Acceptance Criteria:** Valid identifier+password sets Django session cookie and rotates CSRF token; inactive/bad logins return neutral AUTH_INVALID; unauthenticated or invalid-CSRF API calls return JSON (never HTML 302/403) while /admin/ remains untouched.
-- **Test Method & Required Evidence:** PostgreSQL 17 checks (`django-verify` / `model-change-check`) and/or `frontend-verify` (`typecheck`, `lint`, `vitest`, `build`, Playwright) matching workstream; observed outputs posted in PR.
-- **DoR / DoD:** DoR requires `DEC-*` `APPROVED` + Stage 4–6 prerequisites + upstream tasks merged + final `GO`; DoD requires `ADR-001` compliance, CI green, reciprocal PR approval (`Abolfazl Rahmati`), and `Closes #<issue>`.
+### `[Task]: [S1-PB01-ADM-01] طراحی و پیاده‌سازی مدیریت کاربران در Django Admin`
+- **Task ID:** `S1-PB01-ADM-01` | **Parent PB:** `PB01` | **Sprint:** `Sprint 1` | **Workstream:** `Backend` | **Estimate:** `1` pt (Stage 6 `MCR-001`) | **Priority:** `High`
+- **Implementer (Assignee):** `Sana Salimi` (`sanichi`) | **Independent Tester & PR Reviewer:** `Abolfazl Rahmati` (`rhmti01`)
+- **Contract / Operation Refs:** `NO-HTTP-API` *(`/admin/` `DjangoTemplates`)*
+- **Allowed Files / Expected Change Areas:** `backend/apps/accounts/admin.py`, `backend/apps/accounts/tests.py`
+- **Delivery Stage:** `Stage 6 (MCR-001 Foundation in Sprint 1)` | **Dependencies:** `S1-PB01-MODEL-01`
+- **Scope:** به‌روزرسانی `CustomUserAdmin` در `backend/apps/accounts/admin.py` با `email`, `phone_number`, `first_name`, `last_name` و حذف `username` از فرم‌های Admin با حفظ `DjangoTemplates`.
+- **Acceptance Criteria:** مدیر (`is_staff=True`) می‌تواند بدون `username` کاربر بسازد و ویرایش کند؛ غیرمدیر مسدود است.
+- **Test Method & Evidence:** `django-verify` و تست‌های Admin در `backend/apps/accounts/tests.py`.
+- **DoR / DoD:** DoR: تکمیل `S1-PB01-MODEL-01`. DoD: تست سبز و تأیید `rhmti01`.
 
-### `[Task]: [S1-PB02-FE-01] Build User Login Page (ACC-P02), AuthContext & Protected/Guest Route Guards`
-- **Task ID:** `S1-PB02-FE-01` | **Parent PB:** `PB02` | **Sprint:** `Sprint 1` | **Workstream:** `Frontend` | **Estimate:** `3` pts (Provisional) | **Priority:** `Critical`
-- **Single DRI / Implementer (Assignee):** `Abolfazl Rahmati` | **Independent Tester (PR Reviewer):** `Sana Salimi`
-- **Dependencies (Native Blocking/Blocked-by):** `S1-PB01-INFRA-01; S1-PB01-INT-01`
-- **Status Dimensions:** Implementation: `NOT_STARTED` | Execution: `BLOCKED` | Verification: `UNVERIFIED`
-- **DoR Status:** BLOCKED (Awaiting Stage 4–6 & Final GO; Sprint 1 DECs APPROVED)
-- **Scope and Description:** [OP-ACC-01, OP-ACC-03; Independent Tester & PR Reviewer: Sana Salimi] Implement lightweight React AuthProvider, Native Fetch CSRF helper, ProtectedRoute/GuestOnlyRoute guards, and /login (ACC-P02) Login RHF page (identifier + password) without forbidden state libraries.
-- **Existing Implementation Evidence:** `frontend/src/lib/http.ts`, `frontend/src/app/router.tsx` (stubs only) (`ae95865` / PR #10 (`da7eee1`); Tests: None for `/login` or `AuthProvider`)
-- **Remaining Work:** Post-`GO` -> implement `/login` (`ACC-P02`), `AuthProvider`, `ProtectedRoute`/`GuestOnlyRoute`, Fetch CSRF helper, RTL tests.
-- **Acceptance Criteria:** Login populates AuthProvider and updates rotated CSRF token; invalid login displays neutral banner; protected routes redirect to /login on AUTH_REQUIRED without replaying blocked mutations; RTL tests pass.
-- **Test Method & Required Evidence:** PostgreSQL 17 checks (`django-verify` / `model-change-check`) and/or `frontend-verify` (`typecheck`, `lint`, `vitest`, `build`, Playwright) matching workstream; observed outputs posted in PR.
-- **DoR / DoD:** DoR requires `DEC-*` `APPROVED` + Stage 4–6 prerequisites + upstream tasks merged + final `GO`; DoD requires `ADR-001` compliance, CI green, reciprocal PR approval (`Sana Salimi`), and `Closes #<issue>`.
+### `[Task]: [S1-PB01-BE-01] پیاده‌سازی فرم اعتبارسنجی و API ثبت‌نام (OP-ACC-02)`
+- **Task ID:** `S1-PB01-BE-01` | **Parent PB:** `PB01` | **Sprint:** `Sprint 1` | **Workstream:** `Backend` | **Estimate:** `2` pts (Product Delivery) | **Priority:** `High`
+- **Implementer (Assignee):** `Sana Salimi` (`sanichi`) | **Independent Tester & PR Reviewer:** `Abolfazl Rahmati` (`rhmti01`)
+- **Contract / Operation Refs:** `OP-ACC-02` (`POST /api/v1/auth/register/`)
+- **Allowed Files / Expected Change Areas:** `backend/apps/accounts/{forms.py,views.py,urls.py,tests.py}`, `backend/config/urls.py`
+- **Delivery Stage:** `Product Delivery (After MCR-001 & CSRF Prerequisites)` | **Dependencies:** `S1-PB01-DB-01; S1-PB01-INT-01; S1-PB02-BE-02`
+- **Scope:** پیاده‌سازی Registration Form و View `POST /api/v1/auth/register/` (`OP-ACC-02`) با `JsonResponse` (بدون DRF و بدون تایید ایمیل `CON-02`)، نرمال‌سازی ایمیل (`DEC-21`)، ۱۱ رقم تلفن (`DEC-22`)، ۴ validator رمز (`DEC-PWD-01`) و مدیریت `IntegrityError`.
+- **Acceptance Criteria:** `AC-01`, `AC-02`؛ پاسخ `201 SafeUser` بدون `username` و بدون ورود خودکار (`DEC-02`)؛ ایمیل/تلفن تکراری و ورودی نامعتبر بدون ردیف ناقص رد می‌شوند.
+- **Test Method & Evidence:** `django-verify` با `enforce_csrf_checks=True` روی PostgreSQL 17.
+- **DoR / DoD:** DoR: ادغام `S1-PB01-DB-01` و `S1-PB02-BE-02`. DoD: تست سبز و تأیید `rhmti01`.
 
-### `[Task]: [S1-PB03-BE-01] Implement CSRF-Protected POST User Logout Endpoint & Session Teardown`
-- **Task ID:** `S1-PB03-BE-01` | **Parent PB:** `PB03` | **Sprint:** `Sprint 1` | **Workstream:** `Backend` | **Estimate:** `1` pts (Provisional) | **Priority:** `High`
-- **Single DRI / Implementer (Assignee):** `Sana Salimi` | **Independent Tester (PR Reviewer):** `Abolfazl Rahmati`
-- **Dependencies (Native Blocking/Blocked-by):** `S1-PB02-BE-01`
-- **Status Dimensions:** Implementation: `NOT_STARTED` | Execution: `BLOCKED` | Verification: `UNVERIFIED`
-- **DoR Status:** BLOCKED (Awaiting Stage 4–6 & Final GO; Sprint 1 DECs APPROVED)
-- **Scope and Description:** [OP-ACC-04; Independent Tester & PR Reviewer: Abolfazl Rahmati] Build POST-only CSRF-protected /api/v1/auth/logout/ View calling django.contrib.auth.logout and returning JsonResponse confirmation.
-- **Existing Implementation Evidence:** `backend/config/settings.py` (`SessionMiddleware`) (`46df0c6` / PR #2 (`46df0c6`); Tests: None for logout endpoint)
-- **Remaining Work:** Post-`GO` -> implement `OP-ACC-04` `POST /api/v1/auth/logout/` (`GET` rejected) + Django tests.
-- **Acceptance Criteria:** POST with valid CSRF terminates server session so subsequent OP-ACC-05 returns AUTH_REQUIRED; GET requests and missing-CSRF POSTs are rejected.
-- **Test Method & Required Evidence:** PostgreSQL 17 checks (`django-verify` / `model-change-check`) and/or `frontend-verify` (`typecheck`, `lint`, `vitest`, `build`, Playwright) matching workstream; observed outputs posted in PR.
-- **DoR / DoD:** DoR requires `DEC-*` `APPROVED` + Stage 4–6 prerequisites + upstream tasks merged + final `GO`; DoD requires `ADR-001` compliance, CI green, reciprocal PR approval (`Abolfazl Rahmati`), and `Closes #<issue>`.
+### `[Task]: [S1-PB01-INFRA-01] طراحی زیرساخت رابط کاربری و ناوبری صفحات`
+- **Task ID:** `S1-PB01-INFRA-01` | **Parent PB:** `PB01` | **Sprint:** `Sprint 1` | **Workstream:** `Infrastructure` | **Estimate:** `5` pts (`3` Existing + `1` Stage 4 Deferred + `1` Product Delivery) | **Priority:** `Critical`
+- **Implementer (Assignee):** `Abolfazl Rahmati` (`rhmti01`) | **Independent Tester & PR Reviewer:** `Sana Salimi` (`sanichi`)
+- **Contract / Operation Refs:** `NO-HTTP-API` *(UI Shell + Vite `/api/v1` Proxy per `DEC-33`)*
+- **Allowed Files / Expected Change Areas:** `frontend/vite.config.ts`, `frontend/src/app/{App.tsx,router.tsx}`, `frontend/src/components/layout/AppShell.tsx`, `frontend/src/test/**`
+- **Delivery Stage:** `P2-04 (Existing) + Stage 4 Deferred (G7 CI) + Sprint 1 Product Delivery` | **Dependencies:** `None`
+- **Scope:** نگهداری اسکلت `frontend/` (`PR #10`) و سیم‌کشی Vite `/api/v1` proxy (`DEC-33`) + مسیرهای محصول در Sprint 1؛ کار `frontend-ci.yml` (Stage 4 `G7`) به Sprint بعدی موکول شده و تکمیل‌شده علامت نمی‌خورد.
+- **Acceptance Criteria:** زیرساخت `frontend/` (Vite `/api/v1` proxy مطابق `DEC-33` و مسیرهای محصول در `router.tsx`) بدون کتابخانه ممنوعه با `vite build`، `tsc --noEmit` و `vitest run` (`AppShell` موبایل/دسکتاپ) به‌صورت محلی پاس می‌شود؛ کار CI خودکار (Stage 4 `G7`) به‌صراحت از تحویل فعلی تفکیک و به Sprint بعدی موکول شده است.
+- **Test Method & Evidence:** `frontend-verify` (`typecheck`, `lint`, `vitest run`, `vite build`).
+- **DoR / DoD:** DoR: `ADR-001` مصوب و مجوز محدود Sprint 1. DoD: اتصال Proxy و مسیرهای پایه با تست محلی سبز و تأیید `sanichi`.
 
-### `[Task]: [S1-PB03-FE-01] Implement Header Logout Action (ACC-P05) & Client Session State Reset`
-- **Task ID:** `S1-PB03-FE-01` | **Parent PB:** `PB03` | **Sprint:** `Sprint 1` | **Workstream:** `Frontend` | **Estimate:** `1` pts (Provisional) | **Priority:** `High`
-- **Single DRI / Implementer (Assignee):** `Abolfazl Rahmati` | **Independent Tester (PR Reviewer):** `Sana Salimi`
-- **Dependencies (Native Blocking/Blocked-by):** `S1-PB02-FE-01`
-- **Status Dimensions:** Implementation: `NOT_STARTED` | Execution: `BLOCKED` | Verification: `UNVERIFIED`
-- **DoR Status:** BLOCKED (Awaiting Stage 4–6 & Final GO; Sprint 1 DECs APPROVED)
-- **Scope and Description:** [OP-ACC-04; Independent Tester & PR Reviewer: Sana Salimi] Wire authenticated Logout button in AppShell header sending Fetch POST + CSRF, resetting AuthProvider state, and navigating cleanly via React Router.
-- **Existing Implementation Evidence:** `frontend/src/components/layout/AppShell.tsx` (shell only) (`ae95865` / PR #10 (`da7eee1`); Tests: None for Logout action)
-- **Remaining Work:** Post-`GO` -> wire Header Logout button (`ACC-P05`), CSRF `POST`, `AuthProvider` reset, RTL tests.
-- **Acceptance Criteria:** Logout triggers OP-ACC-04 POST with CSRF header and clears client session state cleanly; subsequent protected route navigation redirects user as Guest; RTL tests pass.
-- **Test Method & Required Evidence:** PostgreSQL 17 checks (`django-verify` / `model-change-check`) and/or `frontend-verify` (`typecheck`, `lint`, `vitest`, `build`, Playwright) matching workstream; observed outputs posted in PR.
-- **DoR / DoD:** DoR requires `DEC-*` `APPROVED` + Stage 4–6 prerequisites + upstream tasks merged + final `GO`; DoD requires `ADR-001` compliance, CI green, reciprocal PR approval (`Sana Salimi`), and `Closes #<issue>`.
+### `[Task]: [S1-PB01-INT-01] پیاده‌سازی قرارداد ارتباطی و Mockهای API`
+- **Task ID:** `S1-PB01-INT-01` | **Parent PB:** `PB01` | **Sprint:** `Sprint 1` | **Workstream:** `Integration` | **Estimate:** `3` pts (`1` Existing + `1` Stage 4 Deferred + `1` Product Delivery) | **Priority:** `Critical`
+- **Implementer (Assignee):** `Abolfazl Rahmati` (`rhmti01`) | **Independent Tester & PR Reviewer:** `Sana Salimi` (`sanichi`)
+- **Contract / Operation Refs:** `OP-ACC-01`..`OP-ACC-07` (`docs/contracts/openapi.yaml`)
+- **Allowed Files / Expected Change Areas:** `frontend/src/mocks/**`, `docs/contracts/openapi.yaml` *(read-only reference unless Co-Signed)*
+- **Delivery Stage:** `Stage 1–2 (Existing) + Stage 4 Deferred (G7 CI) + Sprint 1 Product Delivery` | **Dependencies:** `None`
+- **Scope:** نگهداری `openapi.yaml` (`PR #15`) و ایجاد Mock Fixtureهای ایزوله در `frontend/src/mocks/` برای توسعه موازی FE؛ کار OpenAPI 3.1 Schema CI (Stage 4 `G7`) به Sprint بعدی موکول شده است.
+- **Acceptance Criteria:** صفر `DEC-*` باز برای Sprint 1؛ Mockهای ایزوله `frontend/src/mocks/` دقیقاً منطبق با `OP-ACC-01..07` آماده توسعه موازی FE هستند (بدون تغییر `openapi.yaml` و بدون ادعای انجام Stage 4 CI).
+- **Test Method & Evidence:** تطبیق Mockها با `docs/contracts/openapi.yaml` و Co-Signoff `rhmti01` + `sanichi`.
+- **DoR / DoD:** DoR: قفل `DEC-*` (انجام‌شده). DoD: تحویل Mockها و تأیید `sanichi`.
 
-### `[Task]: [S1-PB04-BE-01] Implement Profile View/Edit & Password Change Django Forms & JSON Endpoints`
-- **Task ID:** `S1-PB04-BE-01` | **Parent PB:** `PB04` | **Sprint:** `Sprint 1` | **Workstream:** `Backend` | **Estimate:** `2` pts (Provisional) | **Priority:** `Medium`
-- **Single DRI / Implementer (Assignee):** `Sana Salimi` | **Independent Tester (PR Reviewer):** `Abolfazl Rahmati`
-- **Dependencies (Native Blocking/Blocked-by):** `S1-PB02-BE-01`
-- **Status Dimensions:** Implementation: `NOT_STARTED` | Execution: `BLOCKED` | Verification: `UNVERIFIED`
-- **DoR Status:** BLOCKED (Awaiting Stage 4–6 & Final GO; Sprint 1 DECs APPROVED)
-- **Scope and Description:** [OP-ACC-05, OP-ACC-06, OP-ACC-07; Independent Tester & PR Reviewer: Abolfazl Rahmati] Build authenticated GET/PATCH /api/v1/auth/me/ (DEC-03: first_name & last_name mandatory/editable only; email/phone_number read-only; no username) and POST /api/v1/auth/password/change/ (DEC-04).
-- **Existing Implementation Evidence:** `backend/apps/accounts/models.py` (`46df0c6` / PR #2 (`46df0c6`); Tests: None for profile/password-change endpoints)
-- **Remaining Work:** Post-`GO` -> implement `OP-ACC-05` (`GET /me/`), `OP-ACC-06` (`PATCH /me/`), `OP-ACC-07` (`POST /password/change/`) + Django tests.
-- **Acceptance Criteria:** Authenticated GET returns SafeUser without internal username or password hash; PATCH updates non-empty first_name/last_name and rejects/ignores email/phone/is_staff/is_superuser changes (AC-05); password change updates session hash; guests receive AUTH_REQUIRED.
-- **Test Method & Required Evidence:** PostgreSQL 17 checks (`django-verify` / `model-change-check`) and/or `frontend-verify` (`typecheck`, `lint`, `vitest`, `build`, Playwright) matching workstream; observed outputs posted in PR.
-- **DoR / DoD:** DoR requires `DEC-*` `APPROVED` + Stage 4–6 prerequisites + upstream tasks merged + final `GO`; DoD requires `ADR-001` compliance, CI green, reciprocal PR approval (`Abolfazl Rahmati`), and `Closes #<issue>`.
+### `[Task]: [S1-PB01-FE-01] طراحی و پیاده‌سازی صفحه ثبت‌نام (ACC-P01)`
+- **Task ID:** `S1-PB01-FE-01` | **Parent PB:** `PB01` | **Sprint:** `Sprint 1` | **Workstream:** `Frontend` | **Estimate:** `3` pts (Product Delivery) | **Priority:** `High`
+- **Implementer (Assignee):** `Abolfazl Rahmati` (`rhmti01`) | **Independent Tester & PR Reviewer:** `Sana Salimi` (`sanichi`)
+- **Contract / Operation Refs:** `OP-ACC-01`, `OP-ACC-02` (`ACC-P01`)
+- **Allowed Files / Expected Change Areas:** `frontend/src/pages/**`, `frontend/src/components/**`, `frontend/src/lib/**`, `frontend/src/app/router.tsx`, `frontend/src/test/**`
+- **Delivery Stage:** `Product Delivery (Parallel w/ Mocks)` | **Dependencies:** `S1-PB01-INFRA-01; S1-PB01-INT-01; S1-PB02-FE-01`
+- **Scope:** صفحه مهمان `/register` (`ACC-P01`) با `react-hook-form`، Fetch + `X-CSRFToken`، نگاشت خطاهای سرور و هدایت به `/login` (`DEC-02`).
+- **Acceptance Criteria:** ارسال فرم معتبر `OP-ACC-02` را فراخوانی و به `/login` هدایت می‌کند؛ خطاهای `409 CONCURRENT_CONFLICT` (ایمیل یا تلفن تکراری) و `400 FIELD_INVALID` دقیقاً روی فیلد متناظر فرم نگاشت می‌شوند؛ کاربر واردشده ریدایرکت می‌شود؛ RTL پاس است.
+- **Test Method & Evidence:** `frontend-verify` (Vitest + RTL).
+- **DoR / DoD:** DoR: مجوز محدود Sprint 1 و ادغام `S1-PB02-FE-01`. DoD: تست محلی سبز و تأیید `sanichi`.
 
-### `[Task]: [S1-PB04-FE-01] Build Account Profile View (ACC-P03), Edit Form (ACC-P04) & Password Change UI`
-- **Task ID:** `S1-PB04-FE-01` | **Parent PB:** `PB04` | **Sprint:** `Sprint 1` | **Workstream:** `Frontend` | **Estimate:** `2` pts (Provisional) | **Priority:** `Medium`
-- **Single DRI / Implementer (Assignee):** `Abolfazl Rahmati` | **Independent Tester (PR Reviewer):** `Sana Salimi`
-- **Dependencies (Native Blocking/Blocked-by):** `S1-PB02-FE-01`
-- **Status Dimensions:** Implementation: `NOT_STARTED` | Execution: `BLOCKED` | Verification: `UNVERIFIED`
-- **DoR Status:** BLOCKED (Awaiting Stage 4–6 & Final GO; Sprint 1 DECs APPROVED)
-- **Scope and Description:** [OP-ACC-05, OP-ACC-06, OP-ACC-07; Independent Tester & PR Reviewer: Sana Salimi] Implement protected /profile (ACC-P03/ACC-P04) RHF UI pre-filled from API exposing mandatory first_name/last_name edits (email/phone_number read-only, no username) and authenticated password change (DEC-04), plus loading/success/error states and RTL tests.
-- **Existing Implementation Evidence:** `frontend/src/app/router.tsx` (stub only) (`ae95865` / PR #10 (`da7eee1`); Tests: None for `/profile`)
-- **Remaining Work:** Post-`GO` -> implement `/profile` (`ACC-P03`/`ACC-P04`) + password change UI (`DEC-03`, `DEC-04`), RTL tests.
-- **Acceptance Criteria:** Unauthenticated visitors redirect to /login; whitelisted fields load and update cleanly without username or security-flag controls; password change and field errors render clearly; RTL tests pass.
-- **Test Method & Required Evidence:** PostgreSQL 17 checks (`django-verify` / `model-change-check`) and/or `frontend-verify` (`typecheck`, `lint`, `vitest`, `build`, Playwright) matching workstream; observed outputs posted in PR.
-- **DoR / DoD:** DoR requires `DEC-*` `APPROVED` + Stage 4–6 prerequisites + upstream tasks merged + final `GO`; DoD requires `ADR-001` compliance, CI green, reciprocal PR approval (`Sana Salimi`), and `Closes #<issue>`.
+### `[Task]: [S1-PB02-BE-01] طراحی و پیاده‌سازی سازوکار احراز هویت (EmailOrPhoneBackend)`
+- **Task ID:** `S1-PB02-BE-01` | **Parent PB:** `PB02` | **Sprint:** `Sprint 1` | **Workstream:** `Backend` | **Estimate:** `2` pts (Stage 6 `MCR-001`) | **Priority:** `Critical`
+- **Implementer (Assignee):** `Sana Salimi` (`sanichi`) | **Independent Tester & PR Reviewer:** `Abolfazl Rahmati` (`rhmti01`)
+- **Contract / Operation Refs:** `NO-HTTP-API` *(MCR-001 §6 Auth Backend supporting `OP-ACC-03`)*
+- **Allowed Files / Expected Change Areas:** `backend/apps/accounts/backends.py`, `backend/config/settings.py`, `backend/apps/accounts/tests.py`
+- **Delivery Stage:** `Stage 6 (MCR-001 Foundation in Sprint 1)` | **Dependencies:** `S1-PB01-MODEL-01`
+- **Scope:** پیاده‌سازی `EmailOrPhoneBackend` و ثبت در `AUTHENTICATION_BACKENDS` برای ورود با ایمیل یا موبایل ۱۱ رقمی (`DEC-01`) با کنترل `is_active`.
+- **Acceptance Criteria:** ورود با ایمیل یا تلفن ۱۱ رقمی کاربر فعال موفق و سایر حالات (کاربر غیرفعال، رمز غلط، `username` داخلی) به‌صورت خنثی `None` است.
+- **Test Method & Evidence:** `django-verify` و تست واحد `authenticate()` در `backend/apps/accounts/tests.py`.
+- **DoR / DoD:** DoR: تکمیل `S1-PB01-MODEL-01`. DoD: تست سبز و تأیید `rhmti01`.
 
-### `[Task]: [S1-PB04-TEST-01] Implement Backend Accounts Auth, CSRF JSON Error & AC-01..05 Test Suite`
-- **Task ID:** `S1-PB04-TEST-01` | **Parent PB:** `PB04` | **Sprint:** `Sprint 1` | **Workstream:** `Testing` | **Estimate:** `3` pts (Provisional) | **Priority:** `High`
-- **Single DRI / Implementer (Assignee):** `Abolfazl Rahmati` | **Independent Tester (PR Reviewer):** `Sana Salimi`
-- **Dependencies (Native Blocking/Blocked-by):** `S1-PB01-BE-01; S1-PB02-BE-01; S1-PB03-BE-01; S1-PB04-BE-01`
-- **Status Dimensions:** Implementation: `NOT_STARTED` | Execution: `BLOCKED` | Verification: `UNVERIFIED`
-- **DoR Status:** BLOCKED (Awaiting Stage 4–6 & Final GO; Sprint 1 DECs APPROVED)
-- **Scope and Description:** [OP-ACC-01..07; Independent Tester for Sana BE; PR Reviewer: Sana Salimi] Implement cross-endpoint PostgreSQL API & security test suite covering MCR-001 registration, duplicate rejections, EmailOrPhoneBackend login/CSRF rotation, logout invalidation, profile whitelist, password change, and JSON error contracts.
-- **Existing Implementation Evidence:** `backend/apps/accounts/tests.py` (Phase 1 model tests only) (`46df0c6` / PR #2 (`46df0c6`); Tests: None for API/CSRF integration)
-- **Remaining Work:** Post-`GO` & `S1-PB01..04-BE-01` -> implement PostgreSQL `enforce_csrf_checks=True` API suite (`AC-01`–`AC-05`, `OP-ACC-01..07`).
-- **Acceptance Criteria:** 100% of AC-01..05, PB03 logout, OP-ACC-07, and enforce_csrf_checks=True boundary tests pass on PostgreSQL 17 with zero HTML 302/403 API leaks while preserving baseline accounts tests.
-- **Test Method & Required Evidence:** PostgreSQL 17 checks (`django-verify` / `model-change-check`) and/or `frontend-verify` (`typecheck`, `lint`, `vitest`, `build`, Playwright) matching workstream; observed outputs posted in PR.
-- **DoR / DoD:** DoR requires `DEC-*` `APPROVED` + Stage 4–6 prerequisites + upstream tasks merged + final `GO`; DoD requires `ADR-001` compliance, CI green, reciprocal PR approval (`Sana Salimi`), and `Closes #<issue>`.
+### `[Task]: [S1-PB02-BE-02] پیاده‌سازی زیرساخت امنیت نشست، CSRF و خطاهای API احراز هویت`
+- **Task ID:** `S1-PB02-BE-02` | **Parent PB:** `PB02` | **Sprint:** `Sprint 1` | **Workstream:** `Backend` | **Estimate:** `2` pts (Product Delivery) | **Priority:** `Critical`
+- **Implementer (Assignee):** `Sana Salimi` (`sanichi`) | **Independent Tester & PR Reviewer:** `Abolfazl Rahmati` (`rhmti01`)
+- **Contract / Operation Refs:** `OP-ACC-01` (`GET /api/v1/auth/csrf/`) + Core JSON Error Boundary
+- **Allowed Files / Expected Change Areas:** `backend/apps/core/*.py`, `backend/apps/accounts/{views.py,urls.py,tests.py}`, `backend/config/{settings.py,urls.py}`
+- **Delivery Stage:** `Product Delivery (After MCR-001 Foundation)` | **Dependencies:** `S1-PB01-INT-01; S1-PB02-BE-01`
+- **Scope:** پیاده‌سازی `GET /api/v1/auth/csrf/` (`OP-ACC-01`)، لایه مشترک خطای JSON در `apps/core` (`AUTH_REQUIRED`, `PERMISSION_DENIED`, `FIELD_INVALID`, `DATABASE_FAILURE`) و تنظیمات `DEC-33` بدون تغییر `/admin/`.
+- **Acceptance Criteria:** درخواست‌های API بدون نشست/CSRF فقط JSON برمی‌گردانند (بدون HTML 302/403)؛ `/admin/` دست‌نخورده می‌ماند.
+- **Test Method & Evidence:** `django-verify` با `enforce_csrf_checks=True` روی PostgreSQL 17.
+- **DoR / DoD:** DoR: ادغام `S1-PB02-BE-01`. DoD: تست سبز و تأیید `rhmti01`.
 
-### `[Task]: [S1-PB04-INT-02] Execute Live React-Django Session/CSRF Integration & GATE-ACC Playwright Smoke`
-- **Task ID:** `S1-PB04-INT-02` | **Parent PB:** `PB04` | **Sprint:** `Sprint 1` | **Workstream:** `Integration` | **Estimate:** `2` pts (Provisional) | **Priority:** `High`
-- **Single DRI / Implementer (Assignee):** `Abolfazl Rahmati` | **Independent Tester (PR Reviewer):** `Sana Salimi`
-- **Dependencies (Native Blocking/Blocked-by):** `S1-PB01-FE-01; S1-PB02-FE-01; S1-PB03-FE-01; S1-PB04-FE-01; S1-PB04-TEST-01`
-- **Status Dimensions:** Implementation: `NOT_STARTED` | Execution: `BLOCKED` | Verification: `UNVERIFIED`
-- **DoR Status:** BLOCKED (Awaiting Stage 4–6 & Final GO; Sprint 1 DECs APPROVED)
-- **Scope and Description:** [OP-ACC-01..07; Independent Tester & PR Reviewer: Sana Salimi] Integrate frontend Fetch client with live Django session/CSRF endpoints per DEC-33 and execute end-to-end Playwright browser Auth smoke suite on PostgreSQL 17.
-- **Existing Implementation Evidence:** `frontend/playwright.config.ts`, `frontend/e2e/smoke.spec.ts` (shell smoke only) (`ae95865` / PR #10 (`da7eee1`); Tests: None for live React-Django auth)
-- **Remaining Work:** Post-`GO`, FE & `TEST-01` (with `OP-ACC-01` CSRF bootstrap live) -> wire Vite proxy (`DEC-33`) and run live Playwright `GATE-ACC` auth smoke on PostgreSQL 17.
-- **Acceptance Criteria:** Real browser session persists across reload and invalidates upon POST logout; live duplicate-email/phone and bad-credential JSON errors map cleanly into RHF UI; GATE-ACC Playwright smoke passes.
-- **Test Method & Required Evidence:** PostgreSQL 17 checks (`django-verify` / `model-change-check`) and/or `frontend-verify` (`typecheck`, `lint`, `vitest`, `build`, Playwright) matching workstream; observed outputs posted in PR.
-- **DoR / DoD:** DoR requires `DEC-*` `APPROVED` + Stage 4–6 prerequisites + upstream tasks merged + final `GO`; DoD requires `ADR-001` compliance, CI green, reciprocal PR approval (`Sana Salimi`), and `Closes #<issue>`.
+### `[Task]: [S1-PB02-BE-03] پیاده‌سازی API ورود (OP-ACC-03)`
+- **Task ID:** `S1-PB02-BE-03` | **Parent PB:** `PB02` | **Sprint:** `Sprint 1` | **Workstream:** `Backend` | **Estimate:** `2` pts (Product Delivery) | **Priority:** `Critical`
+- **Implementer (Assignee):** `Sana Salimi` (`sanichi`) | **Independent Tester & PR Reviewer:** `Abolfazl Rahmati` (`rhmti01`)
+- **Contract / Operation Refs:** `OP-ACC-03` (`POST /api/v1/auth/login/`)
+- **Allowed Files / Expected Change Areas:** `backend/apps/accounts/{forms.py,views.py,urls.py,tests.py}`
+- **Delivery Stage:** `Product Delivery` | **Dependencies:** `S1-PB02-BE-01; S1-PB02-BE-02`
+- **Scope:** پیاده‌سازی `POST /api/v1/auth/login/` (`OP-ACC-03`) با `EmailOrPhoneBackend` و `login()` (چرخش داخلی CSRF بدون فراخوانی تکراری زائد) و پاسخ `401 AUTH_INVALID` خنثی.
+- **Acceptance Criteria:** `AC-03`, `AC-04`؛ ورود معتبر `sessionid` و `csrftoken` چرخیده و `SafeUser` برمی‌گرداند.
+- **Test Method & Evidence:** `django-verify` روی PostgreSQL 17.
+- **DoR / DoD:** DoR: ادغام `S1-PB02-BE-02`. DoD: تست سبز و تأیید `rhmti01`.
+
+### `[Task]: [S1-PB02-FE-01] پیاده‌سازی مدیریت وضعیت احراز هویت و حفاظت مسیرها`
+- **Task ID:** `S1-PB02-FE-01` | **Parent PB:** `PB02` | **Sprint:** `Sprint 1` | **Workstream:** `Frontend` | **Estimate:** `2` pts (Product Delivery) | **Priority:** `Critical`
+- **Implementer (Assignee):** `Abolfazl Rahmati` (`rhmti01`) | **Independent Tester & PR Reviewer:** `Sana Salimi` (`sanichi`)
+- **Contract / Operation Refs:** `OP-ACC-01` (`GET /api/v1/auth/csrf/`)
+- **Allowed Files / Expected Change Areas:** `frontend/src/lib/http.ts`, `frontend/src/app/**`, `frontend/src/components/**`, `frontend/src/test/**`
+- **Delivery Stage:** `Product Delivery (Parallel w/ Mocks)` | **Dependencies:** `S1-PB01-INFRA-01; S1-PB01-INT-01`
+- **Scope:** `AuthProvider` (React Context سبک)، ارتقای `http.ts` با `credentials: "include"` و `X-CSRFToken` و `ProtectedRoute`/`GuestOnlyRoute` بدون بازپخش خودکار عملیات مسدودشده (`10` §4).
+- **Acceptance Criteria:** بوت‌استرپ نشست با `OP-ACC-01` و هدایت امن در `AUTH_REQUIRED` با تست‌های RTL تایید می‌شوند.
+- **Test Method & Evidence:** `frontend-verify` (Vitest + RTL).
+- **DoR / DoD:** DoR: مجوز محدود Sprint 1 و ادغام `INFRA-01`/`INT-01`. DoD: تست محلی سبز و تأیید `sanichi`.
+
+### `[Task]: [S1-PB02-FE-02] طراحی و پیاده‌سازی صفحه ورود (ACC-P02)`
+- **Task ID:** `S1-PB02-FE-02` | **Parent PB:** `PB02` | **Sprint:** `Sprint 1` | **Workstream:** `Frontend` | **Estimate:** `2` pts (Product Delivery) | **Priority:** `Critical`
+- **Implementer (Assignee):** `Abolfazl Rahmati` (`rhmti01`) | **Independent Tester & PR Reviewer:** `Sana Salimi` (`sanichi`)
+- **Contract / Operation Refs:** `OP-ACC-03` (`ACC-P02`)
+- **Allowed Files / Expected Change Areas:** `frontend/src/pages/**`, `frontend/src/components/**`, `frontend/src/app/router.tsx`, `frontend/src/test/**`
+- **Delivery Stage:** `Product Delivery (Parallel w/ Mocks)` | **Dependencies:** `S1-PB02-FE-01`
+- **Scope:** صفحه `/login` (`ACC-P02`) با `react-hook-form` (`identifier`, `password`)، فراخوانی `OP-ACC-03`، بنر خنثی `AUTH_INVALID` و قفل ارسال.
+- **Acceptance Criteria:** ورود موفق `AuthProvider` را به‌روزرسانی و خطای ورود را بدون افشای جزئیات نمایش می‌دهد؛ دکمه Submit تا زمانی که `isSubmitting` برابر `true` است غیرفعال (`disabled`) می‌ماند؛ RTL پاس است.
+- **Test Method & Evidence:** `frontend-verify` (Vitest + RTL).
+- **DoR / DoD:** DoR: ادغام `S1-PB02-FE-01`. DoD: تست محلی سبز و تأیید `sanichi`.
+
+### `[Task]: [S1-PB03-BE-01] پیاده‌سازی API خروج و خاتمه نشست (OP-ACC-04)`
+- **Task ID:** `S1-PB03-BE-01` | **Parent PB:** `PB03` | **Sprint:** `Sprint 1` | **Workstream:** `Backend` | **Estimate:** `1` pt (Product Delivery) | **Priority:** `High`
+- **Implementer (Assignee):** `Sana Salimi` (`sanichi`) | **Independent Tester & PR Reviewer:** `Abolfazl Rahmati` (`rhmti01`)
+- **Contract / Operation Refs:** `OP-ACC-04` (`POST /api/v1/auth/logout/`)
+- **Allowed Files / Expected Change Areas:** `backend/apps/accounts/{views.py,urls.py,tests.py}`
+- **Delivery Stage:** `Product Delivery` | **Dependencies:** `S1-PB02-BE-02; S1-PB02-BE-03`
+- **Scope:** View `POST /api/v1/auth/logout/` (`OP-ACC-04`) نیازمند نشست و CSRF با اجرای `logout(request)` و رد `GET` (405).
+- **Acceptance Criteria:** `POST` معتبر نشست را باطل کرده و پاسخ دقیق OpenAPI `{"data":{"logged_out":true},"meta":null,"error":null}` را برمی‌گرداند به‌طوری‌که `OP-ACC-05` بعدی `AUTH_REQUIRED` بدهد؛ `GET` و `POST` بدون CSRF رد می‌شوند.
+- **Test Method & Evidence:** `django-verify` روی PostgreSQL 17.
+- **DoR / DoD:** DoR: ادغام `S1-PB02-BE-03`. DoD: تست سبز و تأیید `rhmti01`.
+
+### `[Task]: [S1-PB03-FE-01] پیاده‌سازی عملیات خروج در رابط کاربری (ACC-P05)`
+- **Task ID:** `S1-PB03-FE-01` | **Parent PB:** `PB03` | **Sprint:** `Sprint 1` | **Workstream:** `Frontend` | **Estimate:** `1` pt (Product Delivery) | **Priority:** `High`
+- **Implementer (Assignee):** `Abolfazl Rahmati` (`rhmti01`) | **Independent Tester & PR Reviewer:** `Sana Salimi` (`sanichi`)
+- **Contract / Operation Refs:** `OP-ACC-04` (`ACC-P05`)
+- **Allowed Files / Expected Change Areas:** `frontend/src/components/layout/AppShell.tsx`, `frontend/src/lib/**`, `frontend/src/test/**`
+- **Delivery Stage:** `Product Delivery (Parallel w/ Mocks)` | **Dependencies:** `S1-PB02-FE-01`
+- **Scope:** دکمه خروج در `AppShell` با ارسال `POST` + `X-CSRFToken` به `OP-ACC-04` و ریست `AuthProvider`.
+- **Acceptance Criteria:** خروج وضعیت نشست کلاینت را پاک و مسیر محافظت‌شده کاربر را به `/login` هدایت می‌کند؛ RTL پاس است.
+- **Test Method & Evidence:** `frontend-verify` (Vitest + RTL).
+- **DoR / DoD:** DoR: ادغام `S1-PB02-FE-01`. DoD: تست محلی سبز و تأیید `sanichi`.
+
+### `[Task]: [S1-PB04-BE-01] پیاده‌سازی API مشاهده و ویرایش پروفایل (OP-ACC-05, OP-ACC-06)`
+- **Task ID:** `S1-PB04-BE-01` | **Parent PB:** `PB04` | **Sprint:** `Sprint 1` | **Workstream:** `Backend` | **Estimate:** `2` pts (Product Delivery) | **Priority:** `Medium`
+- **Implementer (Assignee):** `Sana Salimi` (`sanichi`) | **Independent Tester & PR Reviewer:** `Abolfazl Rahmati` (`rhmti01`)
+- **Contract / Operation Refs:** `OP-ACC-05` (`GET /api/v1/auth/me/`), `OP-ACC-06` (`PATCH /api/v1/auth/me/`)
+- **Allowed Files / Expected Change Areas:** `backend/apps/accounts/{forms.py,views.py,urls.py,tests.py}`
+- **Delivery Stage:** `Product Delivery` | **Dependencies:** `S1-PB02-BE-02; S1-PB02-BE-03`
+- **Scope:** `GET`/`PATCH /api/v1/auth/me/` صرفاً روی `request.user` (`DEC-03`: فقط `first_name`/`last_name` قابل ویرایش؛ `email`/`phone_number` فقط‌خواندنی؛ رد/نادیده‌گرفتن فیلدهای امنیتی و بدون `username`).
+- **Acceptance Criteria:** `AC-05`؛ مهمان `AUTH_REQUIRED` می‌گیرد؛ تغییر فیلدهای امنیتی اعمال نمی‌شود.
+- **Test Method & Evidence:** `django-verify` روی PostgreSQL 17.
+- **DoR / DoD:** DoR: ادغام `S1-PB02-BE-03`. DoD: تست سبز و تأیید `rhmti01`.
+
+### `[Task]: [S1-PB04-BE-02] پیاده‌سازی API تغییر گذرواژه (OP-ACC-07)`
+- **Task ID:** `S1-PB04-BE-02` | **Parent PB:** `PB04` | **Sprint:** `Sprint 1` | **Workstream:** `Backend` | **Estimate:** `1` pt (Product Delivery) | **Priority:** `Medium`
+- **Implementer (Assignee):** `Sana Salimi` (`sanichi`) | **Independent Tester & PR Reviewer:** `Abolfazl Rahmati` (`rhmti01`)
+- **Contract / Operation Refs:** `OP-ACC-07` (`POST /api/v1/auth/password/change/`)
+- **Allowed Files / Expected Change Areas:** `backend/apps/accounts/{forms.py,views.py,urls.py,tests.py}`
+- **Delivery Stage:** `Product Delivery` | **Dependencies:** `S1-PB02-BE-02; S1-PB02-BE-03`
+- **Scope:** `POST /api/v1/auth/password/change/` (`OP-ACC-07`, `DEC-04`) با ۴ validator (`DEC-PWD-01`)، `update_session_auth_hash` و چرخش CSRF.
+- **Acceptance Criteria:** تغییر موفق رمز را به‌روزرسانی و نشست فعلی را حفظ می‌کند؛ رمز ضعیف یا فعلی غلط `400 FIELD_INVALID` برمی‌گرداند.
+- **Test Method & Evidence:** `django-verify` روی PostgreSQL 17.
+- **DoR / DoD:** DoR: ادغام `S1-PB02-BE-03`. DoD: تست سبز و تأیید `rhmti01`.
+
+### `[Task]: [S1-PB04-FE-01] طراحی و پیاده‌سازی صفحه پروفایل (ACC-P03, ACC-P04)`
+- **Task ID:** `S1-PB04-FE-01` | **Parent PB:** `PB04` | **Sprint:** `Sprint 1` | **Workstream:** `Frontend` | **Estimate:** `2` pts (Product Delivery) | **Priority:** `Medium`
+- **Implementer (Assignee):** `Abolfazl Rahmati` (`rhmti01`) | **Independent Tester & PR Reviewer:** `Sana Salimi` (`sanichi`)
+- **Contract / Operation Refs:** `OP-ACC-05`, `OP-ACC-06` (`ACC-P03`, `ACC-P04`)
+- **Allowed Files / Expected Change Areas:** `frontend/src/pages/**`, `frontend/src/components/**`, `frontend/src/app/router.tsx`, `frontend/src/test/**`
+- **Delivery Stage:** `Product Delivery (Parallel w/ Mocks)` | **Dependencies:** `S1-PB02-FE-01`
+- **Scope:** صفحه محافظت‌شده `/profile` (`ACC-P03`/`ACC-P04`) با نمایش `SafeUser` (فقط‌خواندنی `email`/`phone_number`) و فرم RHF ویرایش `first_name`/`last_name`.
+- **Acceptance Criteria:** مهمان به `/login` هدایت می‌شود؛ فقط فیلدهای مجاز نمایش و ویرایش می‌شوند و نمایش یا ارسال `username`، `is_staff` و `is_active` در رابط کاربری پروفایل اکیداً ممنوع است؛ RTL پاس است.
+- **Test Method & Evidence:** `frontend-verify` (Vitest + RTL).
+- **DoR / DoD:** DoR: ادغام `S1-PB02-FE-01`. DoD: تست محلی سبز و تأیید `sanichi`.
+
+### `[Task]: [S1-PB04-FE-02] طراحی و پیاده‌سازی فرم تغییر گذرواژه`
+- **Task ID:** `S1-PB04-FE-02` | **Parent PB:** `PB04` | **Sprint:** `Sprint 1` | **Workstream:** `Frontend` | **Estimate:** `1` pt (Product Delivery) | **Priority:** `Medium`
+- **Implementer (Assignee):** `Abolfazl Rahmati` (`rhmti01`) | **Independent Tester & PR Reviewer:** `Sana Salimi` (`sanichi`)
+- **Contract / Operation Refs:** `OP-ACC-07` (`ACC-P04`)
+- **Allowed Files / Expected Change Areas:** `frontend/src/pages/**`, `frontend/src/components/**`, `frontend/src/test/**`
+- **Delivery Stage:** `Product Delivery (Parallel w/ Mocks)` | **Dependencies:** `S1-PB04-FE-01`
+- **Scope:** کامپوننت فرم تغییر گذرواژه (`OP-ACC-07`) در `/profile` با RHF، قفل ارسال و نگاشت خطاها.
+- **Acceptance Criteria:** ارسال معتبر `OP-ACC-07` را با CSRF فراخوانی و خطاهای سرور را روی فیلدها نمایش می‌دهد؛ RTL پاس است.
+- **Test Method & Evidence:** `frontend-verify` (Vitest + RTL).
+- **DoR / DoD:** DoR: ادغام `S1-PB04-FE-01`. DoD: تست محلی سبز و تأیید `sanichi`.
+
+### `[Task]: [S1-PB04-TEST-01] طراحی و پیاده‌سازی تست‌های یکپارچه API`
+- **Task ID:** `S1-PB04-TEST-01` | **Parent PB:** `PB04` | **Sprint:** `Sprint 1` | **Workstream:** `Testing` | **Estimate:** `3` pts (Product Delivery) | **Priority:** `High`
+- **Implementer (Assignee):** `Abolfazl Rahmati` (`rhmti01`) *(تست مستقل Backend)* | **PR Reviewer:** `Sana Salimi` (`sanichi`) *(بررسی کیفیت Suite؛ نه تست مستقل BE خودش)*
+- **Contract / Operation Refs:** `OP-ACC-01`..`OP-ACC-07`
+- **Allowed Files / Expected Change Areas:** `backend/apps/accounts/test_*.py`
+- **Delivery Stage:** `Product Delivery (After Backend APIs)` | **Dependencies:** `S1-PB01-BE-01; S1-PB02-BE-03; S1-PB03-BE-01; S1-PB04-BE-01; S1-PB04-BE-02`
+- **Scope:** مجموعه تست مستقل API/CSRF (`enforce_csrf_checks=True`) روی PostgreSQL 17 برای تمام `OP-ACC-01..07` و `AC-01..05`.
+- **Acceptance Criteria:** ۱۰۰٪ `AC-01..05` و مرزهای CSRF/JSON بدون نشت HTML 302/403 و با حفظ تست‌های پایه پاس می‌شوند.
+- **Test Method & Evidence:** `django-verify` (`python manage.py test --verbosity 2`).
+- **DoR / DoD:** DoR: ادغام تمام APIهای Sprint 1. DoD: تست سبز و تأیید `sanichi`.
+
+### `[Task]: [S1-PB04-INT-02] یکپارچه‌سازی Frontend و Backend و تست پذیرش Sprint (GATE-ACC)`
+- **Task ID:** `S1-PB04-INT-02` | **Parent PB:** `PB04` | **Sprint:** `Sprint 1` | **Workstream:** `Integration` | **Estimate:** `2` pts (Product Delivery) | **Priority:** `High`
+- **Implementer (Assignee):** `Abolfazl Rahmati` (`rhmti01`) | **Independent Tester & PR Reviewer:** `Sana Salimi` (`sanichi`)
+- **Contract / Operation Refs:** `OP-ACC-01`..`OP-ACC-07` (`GATE-ACC`)
+- **Allowed Files / Expected Change Areas:** `frontend/e2e/**`, `frontend/src/**`, `frontend/vite.config.ts`
+- **Delivery Stage:** `Product Delivery (Live Integration)` | **Dependencies:** `S1-PB01-FE-01; S1-PB02-FE-02; S1-PB03-FE-01; S1-PB04-FE-02; S1-PB04-TEST-01`
+- **Scope:** جایگزینی Mockها با API زنده از طریق Vite Proxy (`DEC-33`) و اجرای Playwright E2E کامل `GATE-ACC` روی PostgreSQL 17.
+- **Acceptance Criteria:** نشست واقعی مرورگر در رفرش پایدار و با خروج باطل می‌شود؛ خطاهای زنده در UI نگاشت می‌شوند؛ `GATE-ACC` Playwright پاس است.
+- **Test Method & Evidence:** Playwright E2E + PostgreSQL 17 + `frontend-verify`.
+- **DoR / DoD:** DoR: تکمیل تمام FEها و `S1-PB04-TEST-01`. DoD: تست محلی و E2E سبز و تأیید `sanichi`.
 
 ### `[Task]: [S2-PB05-BE-01] Harden CategoryAdmin Permissions, Public Categories Read Endpoint & Tests`
 - **Task ID:** `S2-PB05-BE-01` | **Parent PB:** `PB05` | **Sprint:** `Sprint 2` | **Workstream:** `Backend` | **Estimate:** `2` pts (Provisional) | **Priority:** `High`
@@ -486,7 +548,7 @@
 ### `[Task]: [S2-PB06-BE-01] Implement Product Creation Form, Multipart Image Upload & Seller Auth View`
 - **Task ID:** `S2-PB06-BE-01` | **Parent PB:** `PB06` | **Sprint:** `Sprint 2` | **Workstream:** `Backend` | **Estimate:** `3` pts (Provisional) | **Priority:** `High`
 - **Single DRI / Implementer (Assignee):** `Sana Salimi` | **Independent Tester (PR Reviewer):** `Abolfazl Rahmati`
-- **Dependencies (Native Blocking/Blocked-by):** `S1-PB02-BE-01; S2-PB05-BE-01; S2-PB06-INT-01`
+- **Dependencies (Native Blocking/Blocked-by):** `S1-PB02-BE-02; S1-PB02-BE-03; S2-PB05-BE-01; S2-PB06-INT-01`
 - **Status Dimensions:** Implementation: `PARTIALLY_IMPLEMENTED` | Execution: `BLOCKED` | Verification: `UNVERIFIED`
 - **DoR Status:** BLOCKED (Sprint 2–4 OPEN DEC-* & Final GO)
 - **Scope and Description:** [OP-CAT-03; Peer Review: Abolfazl Rahmati] Build catalog ProductCreateForm and authenticated CSRF POST View handling optional category, optional multipart image validation (DEC-13, backend/media/), server seller=request.user (BR-03), and Sprint 3 AUCTION guard (BR-22).
@@ -875,43 +937,32 @@
 
 ---
 
-## D. Stage Boundary & Overlap Reconciliation (Zero New Tasks, `44` Tasks / `130` Pts Preserved)
-
-- **No Duplicate Sprint 1 CI Task (Rejected):** Frontend CI (`frontend-ci.yml`), automated OpenAPI 3.1 schema validation, and Agent Kit CI belong exclusively to **Stage 4 (`G7`)**. Stage 4 CI deliverables are reused as verification evidence for `S1-PB01-INFRA-01` and `S1-PB01-INT-01` without adding new Sprint tasks.
-- **Stage 6 `MCR-001` vs. `S1-PB01-BE-01` Boundary:**
-  - **Stage 6 (`G9–G10`, before `GO`):** Implements controlled `MCR-001` identity infrastructure (`accounts.User`, `CustomUserManager`, `EmailOrPhoneBackend`, `CustomUserAdmin` adaptation, existing-data remediation & migration preflight, forward-only migration `0003`, PostgreSQL constraint & regression verification).
-  - **Sprint 1 `S1-PB01-BE-01` (post-`GO`):** Implements product-level `OP-ACC-02` registration Form/View/URLs and API tests on top of Stage 6's verified `MCR-001` foundation (zero duplicate `MCR-001` implementation).
+---
 
 ---
 
-## E–I. Governance Summary Mappings & Targeted Dependency Verification
+## D. Stage Boundary & Fast-Track Reconciliation (`52` Tasks / `141` Full Scope Pts)
 
-- **E. Parent-to-Child Mapping:** `PB01` (4), `PB02` (2), `PB03` (2), `PB04` (4), `PB05` (1), `PB06` (3), `PB07` (2), `PB08` (2), `PB09` (3), `PB10` (4), `PB11` (3), `PB12` (3), `PB13` (2), `PB14` (4), `PB15` (2), `PB16` (3) = `44` tasks (`16` Parent PBs + `44` Sub-issues = `60` Issues).
-- **F. Targeted Dependency Verification (Beyond DAG Acyclicity):**
-  - Verified `0` DAG cycles and `0` invalid Task ID references via [validate_pm_dag.py](validate_pm_dag.py).
-  - **Execution Prerequisite Checks:**
-    1. *Stage 6 `MCR-001` -> Sprint 1 Auth:* `S1-PB01-BE-01` and `S1-PB02-BE-01` (`EmailOrPhoneBackend`) require Stage 6 `MCR-001` completion & `GO`.
-    2. *CSRF Bootstrap (`S1-PB02-BE-01` `OP-ACC-01`) -> Live Registration/Login Integration:* `S1-PB01-FE-01` and `S1-PB02-FE-01` build UI against `openapi.yaml` mocks (`S1-PB01-INT-01`); live browser integration (`S1-PB04-INT-02`) transitively requires `S1-PB02-BE-01` (`OP-ACC-01` + `OP-ACC-03`) via `S1-PB04-TEST-01`.
-    3. *Backend & Frontend Completion -> Live E2E (`S1-PB04-INT-02`):* `S1-PB04-INT-02` depends directly on `S1-PB01..04-FE-01` and `S1-PB04-TEST-01` (which depends on `S1-PB01..04-BE-01`), enforcing full BE+FE completion prior to live E2E.
-- **G. Historical Evidence Mapping:** See [historical-evidence-registry.md](historical-evidence-registry.md).
-- **H. Team Mapping:** `rhmti01` (`26` tasks / `78` pts) <-> `sanichi` (`18` tasks / `52` pts); `IMPLEMENTER != INDEPENDENT TESTER` on `44/44` tasks.
-- **I. Recommended Labels:** `type:parent-pb`, `type:child-task`, `ws:backend`, `ws:frontend`, `ws:integration`, `ws:testing`, `ws:infrastructure`, `sprint:01..04`, `status:blocked-dec`, `status:blocked-pre-go`, `priority:critical|high|medium`.
+- **Stage 4 (`G7` CI) & Stage 5 (`G8`) Deferral:** خطوط CI فرانت‌اند (`S1-PB01-INFRA-01`: 1 pt) و اعتبارسنجی OpenAPI 3.1 CI (`S1-PB01-INT-01`: 1 pt) و همچنین Stage 5 (`M3`) به Sprintهای بعدی موکول شده‌اند و به‌هیچ‌وجه تکمیل‌شده علامت نمی‌خورند.
+- **Stage 6 `MCR-001` Foundation Inside Sprint 1:** `S1-PB01-MODEL-01` (2), `S1-PB01-DB-01` (2), `S1-PB01-ADM-01` (1) و `S1-PB02-BE-01` (2) به‌عنوان ۴ تسک پایه آغازین Sprint 1 پس از Stage 3.8 / `G6` اجرا می‌شوند.
 
 ---
 
-## J. Manual Registration Sequence (`rhmti01` Only — Full 60-Issue Rollout)
+## E–I. Governance Summary & Rollout Scope
 
-1. Merge Stage 3 governance PR (`docs/p2-10-backlog-and-github-rollout`) after `sanichi` review.
-2. Create all **`4` Sprint Milestones** on GitHub.
-3. Create all **`16` Parent PB Issues** (`PB01`–`PB16`) using `product-backlog.yml` under their respective Milestones.
-4. Create all **`44` Child Sub-issues** using `feature-task.yml`, linking each as a Native GitHub Sub-issue of its Parent PB and linking Native **Blocking / Blocked by** dependencies (keeping Sprint 1 `status:blocked-pre-go` and Sprint 2–4 `status:blocked-dec`).
+- **Parent-to-Child Mapping:** Sprint 1 = `PB01` (7), `PB02` (5), `PB03` (2), `PB04` (6) = `20` Sub-issues (`41` Full Scope pts). Sprint 2–4 = `32` Sub-issues آینده (`100` pts) = جمع کل `52` Tasks / `141` pts.
+- **Team Mapping:** `rhmti01` (`28` tasks / `80` Full Scope pts) <-> `sanichi` (`24` tasks / `61` Full Scope pts); `IMPLEMENTER != INDEPENDENT TESTER` در `52/52` Task.
+- **Current GitHub Registration Policy:**
+  1. حفظ هر **`4` Sprint Milestone** روی GitHub (فقط به‌روزرسانی متن Milestone #1).
+  2. ثبت فقط **`4` Parent PB Issue + `20` Child Sub-issue** مربوط به Sprint 1.
+  3. Sprint 2–4 فعلاً **فقط Milestone** دارند و Issueهای آن‌ها در آغاز هر Sprint ثبت می‌شوند.
 
-## K. Sprint Capacity & Remaining Work Summary
+## J. Sprint Capacity & Remaining Work Summary
 
-| Sprint | PBs | Tasks | Prov. Pts | `rhmti01` Pts | `sanichi` Pts | Execution Status |
-|---|---|---|---|---|---|---|
-| Sprint 1 | `PB01`–`PB04` | 12 | 30 | 22 | 8 | `BLOCKED` (awaiting Stage 4–6 & final `GO`) |
-| Sprint 2 | `PB05`–`PB09` | 11 | 31 | 18 | 13 | `BLOCKED` (Sprint 2 `OPEN` `DEC-*` & `GO`) |
-| Sprint 3 | `PB10`–`PB13` | 12 | 39 | 23 | 16 | `BLOCKED` (Sprint 3 `OPEN` `DEC-*` & `GO`) |
-| Sprint 4 | `PB14`–`PB16` | 9 | 30 | 15 | 15 | `BLOCKED` (Sprint 4 `OPEN` `DEC-*` & `GO`) |
-| **Total** | **`PB01`–`PB16`** | **44** | **130** | **78** | **52** | **0 `TBD`, 0 cycles, 60 Issues** |
+| Sprint | PBs | Tasks | Full Scope Pts (Prov.) | Existing | Stage 4 Deferred | Stage 6 `MCR-001` | Remaining Product Delivery | Execution Status |
+|---|---|---|---|---|---|---|---|---|
+| Sprint 1 | `PB01`–`PB04` | 20 | **41** | 4 | 2 | 7 | **28** (`rhmti01`: 18, `sanichi`: 10) | Authorized to start after `Stage 3.8 / G6` (Fast-Track) |
+| Sprint 2 | `PB05`–`PB09` | 11 | **31** | 0 | 0 | 0 | **31** (`rhmti01`: 18, `sanichi`: 13) | `BLOCKED` (Milestone only; Sprint 2 `DEC-*`) |
+| Sprint 3 | `PB10`–`PB13` | 12 | **39** | 0 | 0 | 0 | **39** (`rhmti01`: 23, `sanichi`: 16) | `BLOCKED` (Milestone only; Sprint 3 `DEC-*`) |
+| Sprint 4 | `PB14`–`PB16` | 9 | **30** | 0 | 0 | 0 | **30** (`rhmti01`: 15, `sanichi`: 15) | `BLOCKED` (Milestone only; Sprint 4 `DEC-*`) |
+| **Total** | **`PB01`–`PB16`** | **52** | **141** | **4** | **2** | **7** | **128** | **0 `TBD`, 0 cycles** |
