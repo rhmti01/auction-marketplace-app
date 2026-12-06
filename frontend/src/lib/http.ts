@@ -1,9 +1,6 @@
 /**
- * Minimal Native Fetch API transport foundation (ADR-001).
- *
- * Intentionally avoids inventing base URLs, API paths, CSRF headers,
- * credentials policy, or JSON envelope schemas until P2-06 closes the
- * blocking Layer 2 decisions (DEC-14, DEC-28, DEC-31, DEC-32, DEC-33).
+ * آداپتور ارتباطی Native Fetch مطابق ADR-001 و DEC-33.
+ * پشتیبانی از کوکی نشست (`credentials: "include"`) و هدر `X-CSRFToken`.
  */
 export class HttpTransportError extends Error {
   readonly status: number;
@@ -23,6 +20,23 @@ export interface HttpJsonRequestInit extends Omit<RequestInit, "headers"> {
   headers?: HeadersInit;
 }
 
+const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+export function getCookie(name: string): string | null {
+  if (typeof document === "undefined" || !document.cookie) {
+    return null;
+  }
+  const prefix = `${encodeURIComponent(name)}=`;
+  const parts = document.cookie.split(";");
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith(prefix)) {
+      return decodeURIComponent(trimmed.slice(prefix.length));
+    }
+  }
+  return null;
+}
+
 /**
  * Executes a JSON request using the browser Native Fetch API.
  */
@@ -35,8 +49,20 @@ export async function requestJson<TResponse>(
     headers.set("Accept", "application/json");
   }
 
+  const method = (init.method ?? "GET").toUpperCase();
+  if (typeof init.body === "string" && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (UNSAFE_METHODS.has(method) && !headers.has("X-CSRFToken")) {
+    const csrfToken = getCookie("csrftoken");
+    if (csrfToken) {
+      headers.set("X-CSRFToken", csrfToken);
+    }
+  }
+
   const response = await globalThis.fetch(input, {
     ...init,
+    credentials: init.credentials ?? "include",
     headers,
   });
 
