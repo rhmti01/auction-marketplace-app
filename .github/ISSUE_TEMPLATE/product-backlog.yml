@@ -1,0 +1,100 @@
+name: Product Backlog Parent Issue (PB)
+description: Parent GitHub Issue for a Product Backlog item (PB01–PB16), grouping native Child Sub-issues under a Sprint Milestone.
+title: "[PB]: "
+labels:
+  - type:parent-pb
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Parent PB Governance (`docs/governance/source-of-truth.md` & `docs/project-management/github-workflow-governance.md`)
+        - **Parent Issue = Product Backlog Item (`PB01`–`PB16`)**; **Child Sub-issues = Engineering Tasks**.
+        - Do **not** auto-close a Parent PB when a single child PR merges; use non-closing references (`Related #PB-ISSUE` / `Part of #PB-ISSUE`).
+        - Parent PB closure requires **all** child sub-issues, PB acceptance criteria, and relevant integration/verification evidence.
+
+  - type: input
+    id: pb_id
+    attributes:
+      label: PB ID & Sprint Milestone
+      description: Exact PB identifier (`PB01`–`PB16`) and fixed Sprint (`Sprint 1`–`Sprint 4`).
+      placeholder: e.g. PB01 — Sprint 1
+    validations:
+      required: true
+
+  - type: textarea
+    id: user_story
+    attributes:
+      label: User Story
+      description: Role, goal, and business value from G09-T03 / Phase 2 specs.
+      placeholder: As a guest, I want to register an account so that I can participate as a buyer or seller.
+    validations:
+      required: true
+
+  - type: textarea
+    id: product_objective
+    attributes:
+      label: Product Objective
+      description: Clear summary of the deliverable outcome for this PB.
+    validations:
+      required: true
+
+  - type: input
+    id: requirements_refs
+    attributes:
+      label: Requirements, Business Rules & Contract References
+      description: Cite `FR-*`, `NFR-*`, `BR-*`, `INT-*`, `C1`–`C4`, `OP-*`, and `DEC-*` / `MCR-*` IDs.
+      placeholder: e.g. FR-01, FR-03, BR-01, OP-ACC-01, OP-ACC-02, MCR-001
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria (`AC-*`)
+      description: Cite `AC-01..25` and PB-level verification criteria.
+    validations:
+      required: true
+
+  - type: textarea
+    id: current_impl_summary
+    attributes:
+      label: Current Implementation Summary
+      description: Honest summary of what exists on `main` vs. what remains unimplemented.
+    validations:
+      required: true
+
+  - type: textarea
+    id: existing_impl_evidence
+    attributes:
+      label: Existing Implementation Evidence (Historical Commits / PRs / Files)
+      description: Cite verified files, commits, PRs, and test counts (never invent evidence).
+    validations:
+      required: true
+
+  - type: input
+    id: dependencies
+    attributes:
+      label: Dependencies & Blocking Gates
+      description: Upstream PBs, `DEC-*` gates (`APPROVED` vs `OPEN`), or `None`.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_child_tasks
+    attributes:
+      label: Expected Child Sub-Issues (Task IDs, DRI & Tested By)
+      description: List every Child Task ID from `task-register.csv` with Implementer and reciprocal Independent Tester (`rhmti01` <-> `sanichi`).
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: parent_dod
+    attributes:
+      label: Parent-Level Definition of Done
+      options:
+        - label: All linked native Child Sub-issues are completed and merged to `main` via peer-reviewed PRs (`IMPLEMENTER != INDEPENDENT TESTER`).
+          required: false
+        - label: All PB acceptance criteria (`AC-*`) and integration/E2E checks pass post-final-edit with observed evidence.
+          required: false
+        - label: Relevant documentation, OpenAPI contracts, and `CON-05` compliance notes remain synchronized.
+          required: false

@@ -1,7 +1,7 @@
 # GitHub Issues Architecture, DoR / DoD & Pull Request Governance
 
 **Authoritative Governance Baseline:**
-- Repository Templates: [.github/ISSUE_TEMPLATE/feature-task.yml](../../.github/ISSUE_TEMPLATE/feature-task.yml), [.github/ISSUE_TEMPLATE/contract-change.yml](../../.github/ISSUE_TEMPLATE/contract-change.yml), [.github/ISSUE_TEMPLATE/bug-report.yml](../../.github/ISSUE_TEMPLATE/bug-report.yml), [.github/pull_request_template.md](../../.github/pull_request_template.md)
+- Repository Templates: [.github/ISSUE_TEMPLATE/product-backlog.yml](../../.github/ISSUE_TEMPLATE/product-backlog.yml), [.github/ISSUE_TEMPLATE/feature-task.yml](../../.github/ISSUE_TEMPLATE/feature-task.yml), [.github/ISSUE_TEMPLATE/contract-change.yml](../../.github/ISSUE_TEMPLATE/contract-change.yml), [.github/ISSUE_TEMPLATE/bug-report.yml](../../.github/ISSUE_TEMPLATE/bug-report.yml), [.github/pull_request_template.md](../../.github/pull_request_template.md)
 - CI Workflow: [.github/workflows/backend-ci.yml](../../.github/workflows/backend-ci.yml) (`PostgreSQL Backend Checks`)
 - Live GitHub Ruleset Verified (`gh api` `ruleset_id: 28402872`, `protect-main`): Active on `~DEFAULT_BRANCH` (`main`), `deletion` blocked, `non_fast_forward` blocked, `pull_request` required (`required_approving_review_count: 1`, `require_code_owner_review: false`, `dismiss_stale_reviews_on_push: false`, `required_review_thread_resolution: false`, `allowed_merge_methods: ["merge", "squash", "rebase"]`), `required_status_checks`: `["PostgreSQL Backend Checks"]` (`strict_required_status_checks_policy: false`), `bypass_actors: []`.
 - `.github/CODEOWNERS`: Verified **absent** (`False`).
@@ -23,9 +23,9 @@
    - `Sprint 3: Direct Transactions and Auction Participation` (`PB10`–`PB13`)
    - `Sprint 4: Auction Settlement, Order History, and Administration` (`PB14`–`PB16`)
 2. **16 Parent Product Backlog Issues (`type:parent-pb`):**
-   - Created one per approved PB (`[PB01] User Registration` through `[PB16] Comprehensive Admin Management`), assigned to its fixed Sprint Milestone, tracking aggregate acceptance (`FR-*`, `AC-*`), linked child tasks via GitHub tasklists / Sub-issues, and parent PB-level `OPEN` `DEC-*` gates.
+   - Created one per approved PB (`[PB01] User Registration` through `[PB16] Comprehensive Admin Management`) using `product-backlog.yml`, assigned to its fixed Sprint Milestone, tracking aggregate acceptance (`FR-*`, `AC-*`), linked child tasks via **Native GitHub Sub-issues**, and parent PB-level `DEC-*` gates. Never auto-close a Parent PB on a single child PR.
 3. **44 Executable Child Task Issues (`type:child-task`):**
-   - Derived 1:1 from [task-register.csv](task-register.csv), organized cleanly across **Backend**, **Frontend**, **Integration**, **Testing**, and **Infrastructure**.
+   - Derived 1:1 from [task-register.csv](task-register.csv) as **Native GitHub Sub-issues** (`feature-task.yml`) with **Native GitHub Blocking / Blocked by** dependency links, organized cleanly across **Backend**, **Frontend**, **Integration**, **Testing**, and **Infrastructure**.
    - **Mandatory Single-DRI & Reciprocal Testing Rule (`IMPLEMENTER != INDEPENDENT TESTER`):** Every task Issue carries **strictly one Directly Responsible Assignee (`Abolfazl Rahmati` [`rhmti01`, `26` tasks] or `Sana Salimi` [`sanichi`, `18` Backend tasks])**, with zero `TBD` or external testers. The Independent Tester is named in the Issue body and assigned as the GitHub PR Reviewer upon PR creation (`rhmti01` <-> `sanichi`).
 
 ### Proposed GitHub Labels Taxonomy *(Not Yet Created on Remote)*
@@ -96,7 +96,7 @@ A child Task Issue is `Done` only when **all 10 gates** pass:
 
 | Control | Standard Policy | Current Live Repository Reality (`5d1003f` & Ruleset `28402872`) |
 |---|---|---|
-| **Branch Naming** | `feat/<issue>-<short-slug>`, `contract/<issue>-<slug>`, `fix/<issue>-<slug>`, `chore/<issue>-<slug>` branched strictly from up-to-date `main`. **Zero stacked phase branches.** | Verified active: branch `feat/p2-03b2-core-agent-kit-impl` off `main` (`5d1003f`). |
+| **Branch Naming** | `feat/<ISSUE-NUMBER>-<task-id>`, `test/<ISSUE-NUMBER>-<task-id>`, `docs/<ISSUE-NUMBER>-<task-id>`, `chore/<ISSUE-NUMBER>-<task-id>`, `contract/<ISSUE-NUMBER>-<slug>`, `fix/<ISSUE-NUMBER>-<slug>` branched strictly from up-to-date `main`. Use real GitHub Issue numbers after manual registration; **zero `develop` or stacked phase branches**. | Active on `main` (`40ccb85`, PR #16). |
 | **PR Title Format** | Conventional Commit style matching scope + linked ID, e.g. `feat(orders): implement atomic direct purchase (#25)` or `docs(contract): lock Sprint 1 Layer 2 auth API (#12)`. | Conventional commits practiced across PRs #1–#8. |
 | **Issue Linking** | Every PR MUST specify `Closes #<child-issue>` (or `Related #<parent-pb>`) plus `Task ID`, `Feature/PB/Page IDs`, `BR/INT IDs`, and `Owner Scope` per `.github/pull_request_template.md`. | Enforced manually via template; not CI-enforced on branch creation. |
 | **Review Boundaries** | - `Backend` PR (`Sana Salimi`): reviewed by `Abolfazl Rahmati`.<br>- `Frontend` / `Infrastructure` PR (`Abolfazl Rahmati`): reviewed by `Sana Salimi` *(once GitHub username `OQ-TEAM-01B` and repo collaborator permissions are verified; temporary self-lead governance applies only while collaborator access is pending)*.<br>- `Integration` / `Contract-Change` / `Model-Change` PR: **mandatory dual approval** by both `Abolfazl Rahmati` & `Sana Salimi` (see `contract-change.yml` line 116). | **`protect-main` requires `1` approving review** (`required_approving_review_count: 1`). Wait: note on GitHub PR author cannot self-approve own PR — confirming Sana Salimi's GitHub username and repo collaborator role (`OQ-TEAM-01B`) makes mutual `protect-main` approvals live! |

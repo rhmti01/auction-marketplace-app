@@ -153,6 +153,24 @@ body:
       required: true
 
   - type: textarea
+    id: existing_evidence
+    attributes:
+      label: Existing Implementation Evidence
+      description: Cite verified files, commits, PRs, migrations, or baseline tests already on `main` (or `None`).
+      placeholder: e.g. backend/apps/accounts/models.py (PR #2 46df0c6), docs/contracts/openapi.yaml (PR #15 6b72dc2)
+    validations:
+      required: true
+
+  - type: textarea
+    id: remaining_work
+    attributes:
+      label: Remaining Work
+      description: Concrete delta required to satisfy all acceptance criteria and DoD.
+      placeholder: e.g. Implement MCR-001 Strategy A + migration 0003 + OP-ACC-02 view/form/tests
+    validations:
+      required: true
+
+  - type: textarea
     id: allowed_files
     attributes:
       label: Allowed Files & Explicit Exclusions
