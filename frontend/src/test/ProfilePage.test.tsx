@@ -38,7 +38,7 @@ describe("S1-PB04-FE-01 ProfilePage (ACC-P03, ACC-P04)", () => {
     });
   });
 
-  it("loads OP-ACC-05 SafeUser, keeps email/phone read-only, and never exposes username/is_staff/is_active", async () => {
+  it("loads OP-ACC-05 SafeUser, keeps email/phone disabled and read-only, and never exposes username/is_staff/is_active", async () => {
     const fetchMock = vi.fn<typeof globalThis.fetch>(async (input) => {
       if (input === ACCOUNTS_ENDPOINTS.OP_ACC_01.path) {
         return new Response(
@@ -68,12 +68,16 @@ describe("S1-PB04-FE-01 ProfilePage (ACC-P03, ACC-P04)", () => {
     });
 
     expect(screen.getByLabelText("نام خانوادگی")).toHaveValue(MOCK_SAFE_USER.last_name);
-    const emailInput = screen.getByLabelText("ایمیل (فقط‌خواندنی)");
-    const phoneInput = screen.getByLabelText("شماره موبایل (فقط‌خواندنی)");
+    const emailInput = screen.getByLabelText("ایمیل");
+    const phoneInput = screen.getByLabelText("شماره موبایل");
     expect(emailInput).toHaveValue(MOCK_SAFE_USER.email);
     expect(emailInput).toHaveAttribute("readonly");
+    expect(emailInput).toBeDisabled();
+    expect(emailInput).toHaveAttribute("tabindex", "-1");
     expect(phoneInput).toHaveValue(MOCK_SAFE_USER.phone_number);
     expect(phoneInput).toHaveAttribute("readonly");
+    expect(phoneInput).toBeDisabled();
+    expect(phoneInput).toHaveAttribute("tabindex", "-1");
 
     expect(screen.queryByText(/username/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/is_staff/i)).not.toBeInTheDocument();
