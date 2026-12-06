@@ -3,11 +3,13 @@ from unittest.mock import patch
 
 from django.contrib import admin
 from django.contrib.auth import authenticate, get_user_model
-from django.contrib.auth.models import Group, Permission
+from django.contrib.auth.models import AnonymousUser, Group, Permission
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.test import Client, TestCase
+from django.test import Client, RequestFactory, TestCase
 from django.urls import reverse
+
+from apps.core.api import api_login_required, json_success
 
 from .admin import CustomUserAdmin
 
@@ -589,3 +591,121 @@ class RegisterApiTests(TestCase):
         self.assertIsNone(body["data"])
         self.assertEqual(body["error"]["code"], "CONCURRENT_CONFLICT")
         self.assertEqual(body["field_errors"], {})
+
+
+class CsrfAndAuthInfraTests(TestCase):
+    """OP-ACC-01 and Core JSON Error/CSRF boundary tests (S1-PB02-BE-02)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user(
+            email="infra.user@example.com",
+            phone_number="09120000601",
+            first_name="Infra",
+            last_name="Tester",
+            password="StrongPassword!94",
+        )
+        cls.csrf_url = reverse("accounts:csrf")
+        cls.register_url = reverse("accounts:register")
+
+    def test_csrf_endpoint_guest_and_authenticated(self):
+        client = Client(enforce_csrf_checks=True)
+        guest_res = client.get(self.csrf_url)
+        self.assertEqual(guest_res.status_code, 200)
+        self.assertIn("csrftoken", client.cookies)
+        self.assertFalse(client.cookies["csrftoken"]["httponly"])
+        self.assertEqual(
+            guest_res.json(),
+            {
+                "data": {"authenticated": False, "user": None},
+                "meta": None,
+                "error": None,
+            },
+        )
+
+        client.force_login(self.user)
+        auth_res = client.get(self.csrf_url)
+        self.assertEqual(auth_res.status_code, 200)
+        body = auth_res.json()
+        self.assertIsNone(body["meta"])
+        self.assertIsNone(body["error"])
+        self.assertTrue(body["data"]["authenticated"])
+        self.assertEqual(body["data"]["user"]["email"], "infra.user@example.com")
+        self.assertNotIn("username", body["data"]["user"])
+
+    def test_csrf_bootstrap_allows_subsequent_post_request(self):
+        client = Client(enforce_csrf_checks=True)
+        client.get(self.csrf_url)
+        token = client.cookies["csrftoken"].value
+
+        res = client.post(
+            self.register_url,
+            data=json.dumps(
+                {
+                    "first_name": "Boot",
+                    "last_name": "Strapped",
+                    "email": "bootstrapped@example.com",
+                    "phone_number": "09120000602",
+                    "password": "StrongPassword!94",
+                    "password_confirmation": "StrongPassword!94",
+                }
+            ),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=token,
+        )
+        self.assertEqual(res.status_code, 201)
+
+    def test_api_csrf_failure_returns_json_while_admin_preserves_html(self):
+        client = Client(enforce_csrf_checks=True)
+
+        api_res = client.post(
+            self.register_url,
+            data=json.dumps({}),
+            content_type="application/json",
+        )
+        self.assertEqual(api_res.status_code, 403)
+        self.assertTrue(api_res["Content-Type"].startswith("application/json"))
+        self.assertEqual(
+            api_res.json(),
+            {
+                "data": None,
+                "error": {
+                    "code": "PERMISSION_DENIED",
+                    "message": "CSRF verification failed or permission denied.",
+                },
+                "field_errors": {},
+            },
+        )
+
+        admin_res = client.post("/admin/login/", data={"username": "x", "password": "y"})
+        self.assertEqual(admin_res.status_code, 403)
+        self.assertTrue(admin_res["Content-Type"].startswith("text/html"))
+
+    def test_api_login_required_returns_json_401_without_html_redirect(self):
+        factory = RequestFactory()
+
+        @api_login_required
+        def protected_view(request):
+            return json_success({"ok": True})
+
+        anon_req = factory.get("/api/v1/auth/me/")
+        anon_req.user = AnonymousUser()
+        anon_res = protected_view(anon_req)
+        self.assertEqual(anon_res.status_code, 401)
+        self.assertEqual(
+            json.loads(anon_res.content),
+            {
+                "data": None,
+                "error": {
+                    "code": "AUTH_REQUIRED",
+                    "message": "Authentication credentials were not provided.",
+                },
+                "field_errors": {},
+            },
+        )
+
+        auth_req = factory.get("/api/v1/auth/me/")
+        auth_req.user = self.user
+        auth_res = protected_view(auth_req)
+        self.assertEqual(auth_res.status_code, 200)
+        self.assertEqual(json.loads(auth_res.content)["data"], {"ok": True})
