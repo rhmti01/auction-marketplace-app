@@ -1,13 +1,18 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router";
-import { describe, expect, it } from "vitest";
+import { createMemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "@/app/App";
 import { appRoutes } from "@/app/router";
+import { MOCK_SAFE_USER } from "@/mocks";
 
 describe("S1-PB01-INFRA-01 Application Shell & Router", () => {
-  it("renders the RTL Persian shell and desktop primary navigation on root path", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("renders the RTL Persian shell and desktop primary navigation on root path", async () => {
     const router = createMemoryRouter(appRoutes, { initialEntries: ["/"] });
     const { container } = render(<App router={router} />);
 
@@ -53,28 +58,54 @@ describe("S1-PB01-INFRA-01 Application Shell & Router", () => {
     const mobileNav = screen.getByRole("navigation", { name: "ناوبری موبایل" });
     await user.click(within(mobileNav).getByRole("link", { name: "ثبت‌نام" }));
 
-    expect(
-      screen.getByRole("heading", { level: 1, name: "ایجاد حساب کاربری" }),
-    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { level: 1, name: "ایجاد حساب کاربری" }),
+      ).toBeInTheDocument();
+    });
     expect(screen.queryByRole("navigation", { name: "ناوبری موبایل" })).not.toBeInTheDocument();
   });
 
   it.each([
     ["/login", "ورود به حساب کاربری"],
     ["/register", "ایجاد حساب کاربری"],
-    ["/profile", "پروفایل کاربری"],
-  ])("resolves Sprint 1 route %s", (path, headingText) => {
+  ])("resolves guest Sprint 1 route %s", async (path, headingText) => {
     const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
-    render(<RouterProvider router={router} />);
+    render(<App router={router} />);
 
-    expect(screen.getByRole("heading", { level: 1, name: headingText })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { level: 1, name: headingText })).toBeInTheDocument();
+    });
+  });
+
+  it("resolves protected /profile route for authenticated users", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof globalThis.fetch>().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            data: { authenticated: true, user: MOCK_SAFE_USER },
+            meta: null,
+            error: null,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      ),
+    );
+
+    const router = createMemoryRouter(appRoutes, { initialEntries: ["/profile"] });
+    render(<App router={router} />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { level: 1, name: "پروفایل کاربری" })).toBeInTheDocument();
+    });
   });
 
   it("renders neutral fallback notice with accessible heading for unconfigured paths", () => {
     const router = createMemoryRouter(appRoutes, {
       initialEntries: ["/unconfigured-path"],
     });
-    render(<RouterProvider router={router} />);
+    render(<App router={router} />);
 
     expect(
       screen.getByRole("heading", { level: 1, name: "صفحه مورد نظر یافت نشد" }),

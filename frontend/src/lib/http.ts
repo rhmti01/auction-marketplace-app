@@ -1,6 +1,7 @@
 /**
  * آداپتور ارتباطی Native Fetch مطابق ADR-001 و DEC-33.
- * پشتیبانی از کوکی نشست (`credentials: "include"`) و هدر `X-CSRFToken`.
+ * پشتیبانی از کوکی نشست (`credentials: "include"`)، هدر `X-CSRFToken`
+ * و اطلاع‌رسانی خطای `401 AUTH_REQUIRED` بدون بازپخش خودکار عملیات مسدودشده.
  */
 export class HttpTransportError extends Error {
   readonly status: number;
@@ -21,6 +22,29 @@ export interface HttpJsonRequestInit extends Omit<RequestInit, "headers"> {
 }
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+type AuthRequiredListener = () => void;
+const authRequiredListeners = new Set<AuthRequiredListener>();
+
+export function subscribeAuthRequired(listener: AuthRequiredListener): () => void {
+  authRequiredListeners.add(listener);
+  return () => {
+    authRequiredListeners.delete(listener);
+  };
+}
+
+export function isAuthRequiredError(error: unknown): boolean {
+  if (!(error instanceof HttpTransportError) || error.status !== 401) {
+    return false;
+  }
+  if (typeof error.body === "object" && error.body !== null) {
+    const candidate = error.body as { error?: { code?: unknown } };
+    if (candidate.error?.code !== undefined) {
+      return candidate.error.code === "AUTH_REQUIRED";
+    }
+  }
+  return true;
+}
 
 export function getCookie(name: string): string | null {
   if (typeof document === "undefined" || !document.cookie) {
@@ -77,7 +101,13 @@ export async function requestJson<TResponse>(
   }
 
   if (!response.ok) {
-    throw new HttpTransportError(response.status, response.statusText, parsedBody);
+    const error = new HttpTransportError(response.status, response.statusText, parsedBody);
+    if (isAuthRequiredError(error)) {
+      for (const listener of authRequiredListeners) {
+        listener();
+      }
+    }
+    throw error;
   }
 
   return parsedBody as TResponse;

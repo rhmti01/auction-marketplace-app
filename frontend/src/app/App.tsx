@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { RouterProvider } from "react-router";
 
+import { AuthProvider } from "@/app/AuthProvider";
 import { createAppRouter } from "@/app/router";
 
 export type AppProps = {
@@ -17,5 +18,9 @@ export function App({ router }: AppProps) {
     return null;
   }
 
-  return <RouterProvider router={activeRouter} />;
+  return (
+    <AuthProvider>
+      <RouterProvider router={activeRouter} />
+    </AuthProvider>
+  );
 }

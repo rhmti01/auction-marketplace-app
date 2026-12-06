@@ -1,8 +1,9 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router";
+import { createMemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { App } from "@/app/App";
 import { appRoutes } from "@/app/router";
 import {
   ACCOUNTS_ENDPOINTS,
@@ -28,7 +29,7 @@ describe("S1-PB01-FE-01 RegisterPage (ACC-P01)", () => {
     vi.stubGlobal("fetch", fetchSpy);
 
     const router = createMemoryRouter(appRoutes, { initialEntries: ["/register"] });
-    render(<RouterProvider router={router} />);
+    render(<App router={router} />);
 
     await waitFor(() => {
       expect(screen.getByLabelText("نام")).toBeInTheDocument();
@@ -64,7 +65,7 @@ describe("S1-PB01-FE-01 RegisterPage (ACC-P01)", () => {
     vi.stubGlobal("fetch", vi.fn(mockFetch));
 
     const router = createMemoryRouter(appRoutes, { initialEntries: ["/register"] });
-    render(<RouterProvider router={router} />);
+    render(<App router={router} />);
 
     await waitFor(() => {
       expect(screen.getByLabelText("ایمیل")).toBeInTheDocument();
@@ -91,30 +92,28 @@ describe("S1-PB01-FE-01 RegisterPage (ACC-P01)", () => {
 
   it("maps 400 FIELD_INVALID server errors onto matching fields", async () => {
     const user = userEvent.setup();
-    const fetchMock = vi
-      .fn<typeof globalThis.fetch>()
-      .mockResolvedValueOnce(
-        new Response(
+    const fetchMock = vi.fn<typeof globalThis.fetch>(async (input) => {
+      if (input === ACCOUNTS_ENDPOINTS.OP_ACC_01.path) {
+        return new Response(
           JSON.stringify({ data: { authenticated: false, user: null }, meta: null, error: null }),
           { status: 200, headers: { "Content-Type": "application/json" } },
-        ),
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            data: null,
-            error: { code: "FIELD_INVALID", message: "لطفاً خطاهای فرم را اصلاح کنید." },
-            field_errors: {
-              email: [{ message: "فرمت ایمیل در سرور تایید نشد.", code: "invalid" }],
-            },
-          }),
-          { status: 400, headers: { "Content-Type": "application/json" } },
-        ),
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          data: null,
+          error: { code: "FIELD_INVALID", message: "لطفاً خطاهای فرم را اصلاح کنید." },
+          field_errors: {
+            email: [{ message: "فرمت ایمیل در سرور تایید نشد.", code: "invalid" }],
+          },
+        }),
+        { status: 400, headers: { "Content-Type": "application/json" } },
       );
+    });
     vi.stubGlobal("fetch", fetchMock);
 
     const router = createMemoryRouter(appRoutes, { initialEntries: ["/register"] });
-    render(<RouterProvider router={router} />);
+    render(<App router={router} />);
 
     await waitFor(() => {
       expect(screen.getByLabelText("ایمیل")).toBeInTheDocument();
@@ -135,7 +134,7 @@ describe("S1-PB01-FE-01 RegisterPage (ACC-P01)", () => {
   });
 
   it("redirects already-authenticated users away from /register", async () => {
-    const fetchMock = vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(
+    const fetchMock = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
       new Response(
         JSON.stringify({
           data: { authenticated: true, user: MOCK_SAFE_USER },
@@ -148,7 +147,7 @@ describe("S1-PB01-FE-01 RegisterPage (ACC-P01)", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const router = createMemoryRouter(appRoutes, { initialEntries: ["/register"] });
-    render(<RouterProvider router={router} />);
+    render(<App router={router} />);
 
     await waitFor(() => {
       expect(
