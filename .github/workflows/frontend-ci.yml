@@ -1,0 +1,141 @@
+name: Frontend CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  frontend-checks:
+    name: Frontend Quality & Unit Tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Enforce ADR-001 frontend excluded dependencies
+        working-directory: .
+        run: |
+          python -m pip install --upgrade pip pyyaml
+          python .agents/base/scripts/forbidden_stack_scan.py --root . --profile .agents/project/profile.yaml frontend
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Run Vitest unit and component tests
+        run: npm run test
+
+  e2e-gate-acc:
+    name: Playwright E2E (PostgreSQL 17)
+    needs: frontend-checks
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: auction_marketplace_ci
+          POSTGRES_USER: auction_marketplace_ci_user
+          POSTGRES_PASSWORD: ci_only_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U auction_marketplace_ci_user -d auction_marketplace_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DJANGO_SECRET_KEY: ci-only-non-production-secret-key-auction-marketplace
+      DJANGO_DEBUG: "False"
+      POSTGRES_DB: auction_marketplace_ci
+      POSTGRES_USER: auction_marketplace_ci_user
+      POSTGRES_PASSWORD: ci_only_test_password
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install frontend dependencies and Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Apply Django migrations on PostgreSQL 17
+        working-directory: backend
+        run: python manage.py migrate --noinput
+
+      - name: Run Playwright GATE-ACC E2E against live Django and Vite
+        run: |
+          python backend/manage.py runserver 127.0.0.1:8000 --noreload &
+          DJANGO_PID=$!
+          trap "kill $DJANGO_PID || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/api/v1/auth/csrf/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/api/v1/auth/csrf/ >/dev/null
+          cd frontend
+          npm run test:e2e
