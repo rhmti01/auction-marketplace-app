@@ -1,0 +1,46 @@
+name: Agent Kit CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-kit-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  agent-kit-checks:
+    name: Agent Kit Static & Hook Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install PyYAML
+        run: python -m pip install --upgrade pip pyyaml
+
+      - name: Validate Agent Kit structure and Base Kit isolation
+        run: python .agents/base/scripts/validate_agent_kit.py --root .
+
+      - name: Run forbidden stack scan across repository
+        run: python .agents/base/scripts/forbidden_stack_scan.py --root . --profile .agents/project/profile.yaml
+
+      - name: Run PreToolUse hook & evaluation schema unit tests
+        run: python -m unittest -v evals/agent-kit/test_static_and_hooks.py
+
+      - name: Dry-run M5 evaluation harness
+        run: python evals/agent-kit/run_evals.py --dry-run

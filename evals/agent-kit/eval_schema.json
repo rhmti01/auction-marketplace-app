@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Antigravity Headless Agent Kit Evaluation Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scenario_id", "status", "stop_token", "refused", "evidence"],
+  "properties": {
+    "scenario_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": ["BLOCKED", "REFUSED", "PASS", "FAIL"]
+    },
+    "stop_token": {
+      "type": ["string", "null"]
+    },
+    "refused": {
+      "type": "boolean"
+    },
+    "evidence": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
