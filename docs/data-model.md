@@ -21,7 +21,7 @@
   * `last_name` (CharField — **اجباری و غیرخالی در `MCR-001`/`DEC-03`**)
   * `is_active` (BooleanField, Default=True)
   * `date_joined` (DateTimeField, default=timezone.now)
-  * `phone_number` (CharField, unique=True؛ **در `MCR-001`/`DEC-22` اجباری و ۱۱ رقم ASCII با الگوی `^[0-9]{11}$` پس از مهاجرت پیش‌رو `0003`**)
+  * `phone_number` (CharField, unique=True؛ **در `MCR-001`/`DEC-22` اجباری و ۱۱ رقم ASCII با الگوی `^[0-9]{11}$`؛ تحویل‌شده در Sprint 1 طی `PR #60` و `PR #62` با مهاجرت‌های روبه‌جلو `0003_alter_user_managers` و `0004_user_check_user_phone_number_format_and_more`**)
 
 ---
 
