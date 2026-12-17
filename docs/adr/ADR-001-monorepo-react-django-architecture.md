@@ -5,7 +5,7 @@
   - **Owner-Approved Technical Architecture:** `APPROVED` (by project owner `rhmti01`)
   - **Documentation Status:** `SYNCHRONIZED` (Stage 1 decisions locked in PR #14 `4a5d399`; Sprint 1 OpenAPI 3.1 contract in `docs/contracts/openapi.yaml`)
   - **Monorepo Foundations:** `backend/` (`P2-02` PR #2 `46df0c6`), `.github/` (`P2-03A` PR #7), `frontend/` (`P2-04` PR #8), and `.agents/` (`P2-05` PR #13) are **MERGED TO `main`**
-  - **Academic Compliance Approval (Instructor/TA):** `PENDING / UNRESOLVED` (tracked as `CON-05`)
+  - **Course Track Status (`CON-05`):** `RESOLVED BY TRACK SEPARATION` (`2026-12-18`, [course-tracks.md](../governance/course-tracks.md)) — `main` = Software Engineering 2 (React SPA + Scrum); `phase-2-demo` = Web Programming (Pure Django Templates, 4 Phases)
 - **Date:** `2026-11-28`
 - **Historical Baseline:** Git `71f4d3f` (`main`), Django `6.1.2`, PostgreSQL `17.12`, `34` applied migrations, `47` previously verified passing tests
 - **Scope Boundary:** Defines the decoupled React + Django monorepo architecture. `backend/`, `frontend/`, `.github/`, and `.agents/` foundations are merged to `main`, Sprint 1 decisions and `MCR-001` Strategy A are `APPROVED`, and `docs/contracts/openapi.yaml` defines Sprint 1 `OP-ACC-01..07`; application feature views/UI and Sprint 2–4 decisions (`DEC-05..13`, `DEC-16..20`, `DEC-23..27`, `DEC-29..30`, `DEC-35`, `AUD-06`) remain pending.
@@ -94,9 +94,9 @@ To support a Figma-driven Design System UI, clean separation of concerns between
 
 ---
 
-## 4. Critical Academic Compliance Conflict (`CON-05`)
+## 4. Course Track Separation (`CON-05` — Resolved)
 
-The professor's course instructions explicitly specify Django Templates in Phase 2 (`URL، View، Template و Formهای موردنیاز`) and Template optimization in Phase 4. While the project owner has approved React (`frontend/`) as the exclusive user-facing UI, **React has not yet been approved by the course instructor or TA as an academic substitute for user-facing Django Templates.**
+The Django Templates requirement (`URL، View، Template و Formهای موردنیاز`) belongs to the **Web Programming** course track, which is developed separately on the isolated **`phase-2-demo`** branch without React. On **`main`**, this repository implements the **Software Engineering 2** course track using the owner-approved React SPA + Django `JsonResponse` monorepo architecture (`PB01`–`PB16`, Sprints 1–4). See [course-tracks.md](../governance/course-tracks.md) and `CON-05` in [docs/phase2/04-open-decisions.md](../phase2/04-open-decisions.md).
 
 - **Recorded Conflict:** Tracked as `CON-05` in [docs/phase2/04-open-decisions.md](../phase2/04-open-decisions.md).
 - **Compliance Discipline:**
@@ -126,7 +126,7 @@ The professor's course instructions explicitly specify Django Templates in Phase
 - Enforces server-side Django Form + PostgreSQL transaction integrity without DRF boilerplate.
 
 ### Risks & Mitigations
-1. **Academic Compliance Risk (`CON-05`):** Grading rubric references Django Templates. *Mitigation:* Retain Django Admin templates, keep `CON-05` open/visible, and obtain explicit instructor/TA sign-off before Phase 2 evaluation.
+1. **Course Track Separation (`CON-05`):** Resolved by strictly isolating `phase-2-demo` (Web Programming, Pure Django Templates, 4 Phases) from `main` (Software Engineering 2, React SPA + Django `JsonResponse`, Scrum `PB01`–`PB16`). Retain `DjangoTemplates` on `main` solely for `/admin/`.
 2. **Local Dev Cookie/CSRF Friction:** Vite dev server and Django run on separate ports locally, which can break session cookies or CSRF if misconfigured. *Mitigation:* `DEC-33` is `APPROVED` (same-origin Vite dev proxy + `GET /api/v1/auth/csrf/` + `rotate_token` post-login) without disabling `CsrfViewMiddleware`.
 3. **Ad-hoc JSON Payloads Without DRF:** Manually built `JsonResponse` payloads can drift across apps/developers. *Mitigation:* `DEC-14`, `DEC-28`, `DEC-31`, `DEC-32`, and `DEC-36` are `APPROVED` and locked for Sprint 1 in [openapi.yaml](../contracts/openapi.yaml).
 4. **Monorepo File Move Breakage (`backend/`):** Completed and verified in `P2-02` (`46df0c6`).
