@@ -78,7 +78,7 @@ No task Issue may enter `Ready` or start feature coding unless **all 11 conditio
 
 A child Task Issue is `Done` only when **all 10 gates** pass:
 
-1. **Implementation Minimal & Compliant:** Code resides strictly inside `Allowed-Files` on a clean branch from `main`, honors `ADR-001` (zero DRF, zero SQLite fallback, zero Next.js/Redux/Zustand/TanStack Query, `/admin/` `DjangoTemplates` untouched), preserves all 34 migrations, and includes zero out-of-scope features or committed secrets/handoff files.
+1. **Implementation Minimal & Compliant:** Code resides strictly inside `Allowed-Files` on a clean branch from `main`, honors `ADR-001` (zero DRF, zero SQLite fallback, zero Next.js/Redux/Zustand/TanStack Query, `/admin/` `DjangoTemplates` untouched), preserves the `34` historical Phase 1 baseline migrations (plus approved forward-only `MCR-001` `accounts/0003` and `0004` = `36` total migrations), and includes zero out-of-scope features or committed secrets/handoff files.
 2. **Automated Tests Added & Passing:** Relevant positive & negative tests execute and pass cleanly post-final-edit:
    - *Backend:* `python manage.py check`, `makemigrations --check --dry-run`, `migrate --noinput`, Django unit/API/Form/CSRF JSON error tests + 47 baseline tests + multi-threaded PostgreSQL 17 `DB-G08` concurrency proofs where applicable.
    - *Frontend:* `tsc --noEmit`, Vitest + RTL component tests (all loading/success/empty/error/permission states), `vite build`.

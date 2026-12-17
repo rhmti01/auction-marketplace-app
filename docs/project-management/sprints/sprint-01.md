@@ -72,10 +72,10 @@
 - **Delivery Stage:** `Stage 6 (G9-G10)` *(Prerequisite for `GO`; paired cleanly with `S1-PB01-MODEL-01`)*
 - **Estimate:** `2` *(Full Scope: 2 | Existing: 0 | Stage 4: 0 | Stage 6: 2 | Post-GO: 0)*
 - **Dependencies:** `S1-PB01-MODEL-01`
-- **Scope Description:** انجام Preflight داده‌های موجود بدون حذف یا جعل رکورد، تولید و اعمال Migration روبه‌جلو `0003` (شماره پیش‌بینی‌شده پس از `0002_alter_user_email.py`) برای اجباری و یکتاسازی `phone_number` و قیدهای `MCR-001`، ضمن حفظ دست‌نخورده `0001_initial.py` و `0002_alter_user_email.py`.
+- **Scope Description:** انجام Preflight داده‌های موجود بدون حذف یا جعل رکورد، تولید و اعمال Migration روبه‌جلو (در طراحی اولیه `0003`؛ در اجرای واقعی طی دو PR به‌صورت `0003_alter_user_managers` در `PR #60` و `0004_user_check_user_phone_number_format_and_more` در `PR #62`) برای اجباری و یکتاسازی `phone_number` و قیدهای `MCR-001`، ضمن حفظ دست‌نخورده `0001_initial.py` و `0002_alter_user_email.py`.
 - **Acceptance Criteria:**
   1. Preflight پایگاه داده روی داده‌های موجود انجام شده است؛ هیچ رکوردی حذف یا با داده جعلی پر نشده و Migrationهای تاریخی `0001_initial.py` و `0002_alter_user_email.py` بدون تغییر حفظ شده‌اند.
-  2. `makemigrations --check --dry-run` بدون خطا پاس می‌شود و Migration روبه‌جلو روی PostgreSQL 17 با حفظ ۲۹ قید و ۳۴ Migration پایه اعمال می‌گردد.
+  2. `makemigrations --check --dry-run` بدون خطا پاس می‌شود و Migrationهای روبه‌جلو (`0003` و `0004`) روی PostgreSQL 17 با حفظ ۲۹ قید و ۳۴ Migration پایه اعمال می‌گردند (مجموع ۳۶ Migration و ۳۱ قید دامنه).
 - **Test Method:** اجرای `model-change-check` و `django-verify` (`test_migrations.py`, `test_integrity.py`) روی PostgreSQL 17.
 - **Definition of Done:** سبز شدن `PostgreSQL Backend Checks` در CI و تأیید PR توسط `Abolfazl Rahmati`.
 

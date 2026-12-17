@@ -199,7 +199,7 @@
   1. Staff Admin CRUD works and non-staff users are denied (`AC-24`); deleting a `Category` leaves `Product` rows intact with `category=None` (`BR-10`).
   2. `OP-CAT-01` returns deterministic ordered JSON cleanly without auth.
 - **Definition of Ready Gate:** Blocked on `S1-PB01-INT-01` & `DEC-17,24,28,31,32`.
-- **Definition of Done:** `PostgreSQL Backend Checks` CI green; 34 migrations unchanged; PR merged.
+- **Definition of Done:** `PostgreSQL Backend Checks` CI green; `34` Phase 1 baseline + `2` `MCR-001` (`36` total) migrations unchanged; PR merged.
 
 #### `S2-PB06-BE-01` — Implement Product Creation Form, Multipart Image Upload & Seller Auth View
 - **Unique Task ID:** `S2-PB06-BE-01`

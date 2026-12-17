@@ -7,7 +7,7 @@
 ```mermaid
 flowchart TD
     %% Sprint 1 (20 Target-Based Tasks)
-    S1MOD["S1-PB01-MODEL-01 (User Model - Sana, Stg6)"] --> S1DB["S1-PB01-DB-01 (Migration 0003 - Sana, Stg6)"]
+    S1MOD["S1-PB01-MODEL-01 (User Model + 0003 - Sana, Stg6)"] --> S1DB["S1-PB01-DB-01 (Migration 0004 Constraints - Sana, Stg6)"]
     S1MOD --> S1ADM["S1-PB01-ADM-01 (User Admin - Sana, Stg6)"]
     S1MOD --> S1BE2A["S1-PB02-BE-01 (EmailOrPhoneBackend - Sana, Stg6)"]
 
@@ -137,7 +137,7 @@ flowchart TD
 1. **Longest Critical Path (11 Steps, `37` Provisional Pts):**
    `S1-PB01-INT-01` → `S1-PB02-BE-02` → `S1-PB02-BE-03` → `S2-PB06-BE-01` → `S2-PB09-BE-01` → `S3-PB11-BE-01` → `S3-PB12-BE-01` → `S4-PB14-BE-01` → `S4-PB14-BE-02` → `S4-PB16-BE-02` → `S4-PB16-TEST-01`.
 2. **Contract-First Parallelism Gates:** Each domain's `Integration` contract task (`S1-PB01-INT-01`, `S2-PB06-INT-01`, `S3-PB10-INT-01`, `S3-PB11-INT-01`, `S4-PB14-INT-01`) closes target `DEC-*` gates and updates [api-contract-register.md](api-contract-register.md) / OpenAPI 3.1 (`DEC-36` **`APPROVED`** -> [docs/contracts/openapi.yaml](../contracts/openapi.yaml)), unblocking completely parallel Frontend (React + mocks + RTL) and Backend (Django Forms/Views + PostgreSQL tests) work inside every Sprint.
-3. **Database vs. API Readiness:** All 6 Django models and 34 PostgreSQL migrations are **already implemented**, **Sana Salimi** (`sanichi`) is confirmed as **Backend DRI**, `OQ-TEAM-01A/B/C` (`rhmti01` <-> `sanichi` reciprocal cross-testing, no unassigned testers) are **CLOSED**, and Sprint 1 HTTP/Accounts decisions (`DEC-01..04, 14, 15, 21, 22, 28, 31..33, 36, 37, DEC-PWD-01, MCR-001`) are **`APPROVED`** and locked in [openapi.yaml](../contracts/openapi.yaml). Only Sprint 2–4 domain decisions (`DEC-05..13, 16..20, 23..27, 29..30, 35`, `AUD-06`) and `CON-05` remain `OPEN`.
+3. **Database vs. API Readiness:** All 6 Django models (`34` Phase 1 baseline migrations; `36` total migrations post-`MCR-001` `0003`/`0004` in Sprint 1) are implemented, **Sana Salimi** (`sanichi`) is confirmed as **Backend DRI**, `OQ-TEAM-01A/B/C` (`rhmti01` <-> `sanichi` reciprocal cross-testing, no unassigned testers) are **CLOSED**, and Sprint 1 HTTP/Accounts decisions (`DEC-01..04, 14, 15, 21, 22, 28, 31..33, 36, 37, DEC-PWD-01, MCR-001`) are **`APPROVED`** and locked in [openapi.yaml](../contracts/openapi.yaml). Only Sprint 2–4 domain decisions (`DEC-05..13, 16..20, 23..27, 29..30, 35`, `AUD-06`) and `CON-05` remain `OPEN`.
 4. **Cross-Sprint Structural Coupling (`OQ-PM-01`):** `PB06` (*Product Creation*) & `PB09` (*Product Details*) sit in Sprint 2, while `PB11` (*Auction Setup*, `C1` atomic `Product+Auction`) sits in Sprint 3. Sprint 2 implements `DIRECT` creation end-to-end and mounts clean Auction slots wired to live persistence in `S3-PB11-*`.
 
 ---

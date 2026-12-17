@@ -1,10 +1,10 @@
 # MCR-001: `accounts.User` Identity Contract & Strategy A Design Record
 
 - **Change Request ID:** `MCR-001`
-- **Status:** `APPROVED` (Design Approved on `2026-12-06` by Project Lead `rhmti01` in [04-open-decisions.md](../04-open-decisions.md); implementation deferred to Sprint 1 Backend task `S1-PB01-BE-01` under `model-change-check` + `django-verify`)
+- **Status:** `APPROVED` & **IMPLEMENTED IN SPRINT 1** (Design Approved on `2026-12-06` by Project Lead `rhmti01` in [04-open-decisions.md](../04-open-decisions.md); implemented in `PR #60` [`S1-PB01-MODEL-01`], `PR #62` [`S1-PB01-DB-01`], `PR #63` [`S1-PB01-ADM-01`], and `PR #66` [`S1-PB02-BE-01`])
 - **Target App & Model:** `backend/apps/accounts/models.py` (`accounts.User`)
 - **Governance Authority:** [05-database-contract.md](../05-database-contract.md) §6, [04-open-decisions.md](../04-open-decisions.md) (`DEC-01`, `DEC-03`, `DEC-21`, `DEC-22`, `DEC-PWD-01`, `MCR-001`)
-- **Baseline Preserved:** `main` (`3896faa` / `4a5d399`), `34` applied migrations (`accounts` `0001`–`0002`), `29` PostgreSQL constraints, `47` baseline tests
+- **Baseline Preserved & Post-MCR Count:** Phase 1 baseline `main` (`3896faa` / `4a5d399`), `34` historical applied migrations (`accounts` `0001`–`0002`), `29` Phase 1 PostgreSQL constraints, `47` baseline tests preserved untouched; `MCR-001` forward delivery (`PR #60` `0003` + `PR #62` `0004`) brings codebase totals to **`36` migrations** (`accounts` `0001`–`0004`) and **`31` domain PostgreSQL constraints** (`+2` on `accounts_user`).
 
 > **Scope Notice:** This document is a **formal design and schema-change record**. It does **not** implement model, form, backend, or migration changes in Stage 2.
 
@@ -28,7 +28,7 @@ Project Lead (`rhmti01`) approved **Strategy A**:
 - **Auto-generate internal-only `username`** in a custom `UserManager` (`CustomUserManager`) so `AbstractUser`'s database column remains populated and unique without user-facing exposure.
 - **Authenticate via `EmailOrPhoneBackend`**, accepting a single `identifier` (trimmed/lowercased `email` or 11-digit ASCII `phone_number`).
 - **Preserve Django `Groups`, `Permissions`, and all existing ForeignKey relationships** (`Product.seller`, `Bid.bidder`, `Order.buyer`).
-- **Use forward-only migration `0003`** and **preserve historical migrations `0001` and `0002` untouched**.
+- **Use forward-only migrations** (`0003` in design record; delivered sequentially in Sprint 1 as `0003_alter_user_managers.py` [`PR #60`] and `0004_user_check_user_phone_number_format_and_more.py` [`PR #62`]) and **preserve historical migrations `0001` and `0002` untouched**.
 
 ---
 
@@ -83,12 +83,12 @@ Project Lead (`rhmti01`) approved **Strategy A**:
 
 ---
 
-## 7. Migration `0003` & Historical Migration Preservation Policy
+## 7. Forward-Only Migrations (`0003` & `0004`) & Historical Migration Preservation Policy
 
 - **Preserve `0001_initial.py` and `0002_alter_user_email.py` untouched:** Never edit, delete, or squash existing migrations.
-- **Forward-only Migration `0003` (`accounts/migrations/0003_*.py`):**
-  - Aligns `phone_number` field definition (`max_length=11` or `15` with `^[0-9]{11}$` validator, `unique=True`, non-null/required for new records while safely handling any pre-existing Phase 1 superuser record without silent data loss).
-  - Adds any `CheckConstraint` / validator metadata approved during `S1-PB01-BE-01` without breaking existing `34` baseline migrations or `29` PostgreSQL constraints.
+- **Forward-only Migrations (`accounts/migrations/0003_*.py` & `0004_*.py` — Implementation Reconciliation):** While the Stage 2 design predicted a single `0003` migration, Sprint 1 separated `S1-PB01-MODEL-01` (`PR #60`) and `S1-PB01-DB-01` (`PR #62`), producing two sequential forward-only migrations while preserving `0001_initial.py` and `0002_alter_user_email.py` untouched:
+  - **`0003_alter_user_managers.py` (`PR #60` / `S1-PB01-MODEL-01`):** `-- (no-op)` SQL DDL registering `CustomUserManager`; model validation enforces required 11-digit ASCII `phone_number` (`^[0-9]{11}$`), normalized unique `email`, and mandatory `first_name`/`last_name` for new records.
+  - **`0004_user_check_user_phone_number_format_and_more.py` (`PR #62` / `S1-PB01-DB-01`):** Adds PostgreSQL `CheckConstraint`s `check_user_phone_number_format` (`Q(phone_number__isnull=True) | Q(phone_number__regex=r"^[0-9]{11}$")`, safely preserving pre-existing Phase 1 `NULL` records without silent data loss) and `check_user_email_normalized` (`Q(email=Lower("email"))`), leaving all `34` baseline migrations and `29` existing constraints intact (bringing codebase totals to `36` migrations and `31` domain constraints).
   - Must pass `python manage.py makemigrations --check --dry-run`, `migrate --noinput`, and `model-change-check`.
 
 ---
@@ -110,7 +110,7 @@ Project Lead (`rhmti01`) approved **Strategy A**:
   2. Registration requires `first_name`, `last_name`, normalized unique `email`, unique 11-digit ASCII `phone_number` (`^[0-9]{11}$`), `password`, and `password_confirmation` (never stored).
   3. Login authenticates via `EmailOrPhoneBackend` using `identifier` (email or 11-digit phone) + `password`.
   4. Internal `username` never appears in public API payloads, forms, or UI.
-  5. Forward-only migration `0003` applies cleanly on PostgreSQL 17 with `0001`/`0002` untouched, passing `model-change-check` and `django-verify`.
+  5. Forward-only migrations `0003_alter_user_managers.py` (`PR #60`) and `0004_user_check_user_phone_number_format_and_more.py` (`PR #62`) apply cleanly on PostgreSQL 17 with `0001`/`0002` untouched, passing `model-change-check` and `django-verify` (`84` tests passing on `test_auction_marketplace_db`; local dev DB `auction_marketplace_db` requires explicit migration authorization before applying `0003`/`0004`).
 - **Approval Provenance:**
   - Approved by Project Lead **Abolfazl Rahmati (`rhmti01`)** on **`2026-12-06`** in [04-open-decisions.md](../04-open-decisions.md) (`MCR-001`, `DEC-01`, `DEC-03`, `DEC-21`, `DEC-22`, `DEC-PWD-01`).
-  - Pending Backend implementation & reciprocal review by **Sana Salimi (`sanichi`)** and **Abolfazl Rahmati (`rhmti01`)** in Sprint 1.
+  - Implemented and independently reviewed across `PR #60` (`rhmti01`), `PR #62` (`rhmti01`), `PR #63` (`rhmti01`), and `PR #66` (`rhmti01`) by **Sana Salimi (`sanichi`)** and **Abolfazl Rahmati (`rhmti01`)** in Sprint 1.
