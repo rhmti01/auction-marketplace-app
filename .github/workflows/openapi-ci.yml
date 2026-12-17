@@ -1,0 +1,50 @@
+name: OpenAPI CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openapi-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  openapi-validate:
+    name: OpenAPI 3.1 Schema Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install OpenAPI validator dependencies
+        run: |
+          python -m pip install --upgrade pip pyyaml openapi-spec-validator
+
+      - name: Validate docs/contracts/openapi.yaml (OpenAPI 3.1)
+        run: |
+          python -c "
+          import yaml
+          from openapi_spec_validator import validate
+
+          with open('docs/contracts/openapi.yaml', 'r', encoding='utf-8') as f:
+              spec = yaml.safe_load(f)
+
+          version = str(spec.get('openapi', ''))
+          assert version.startswith('3.1.'), f'Expected OpenAPI 3.1.x, got {version}'
+          validate(spec)
+          print(f'OK: Valid OpenAPI {version} specification ({len(spec.get(\"paths\", {}))} paths)')
+          "

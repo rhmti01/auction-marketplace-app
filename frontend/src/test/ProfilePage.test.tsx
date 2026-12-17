@@ -64,6 +64,7 @@ describe("S1-PB04-FE-01 ProfilePage (ACC-P03, ACC-P04)", () => {
     render(<App router={router} />);
 
     await waitFor(() => {
+      expect(screen.queryByText("در حال بارگذاری اطلاعات پروفایل...")).not.toBeInTheDocument();
       expect(screen.getByLabelText("نام")).toHaveValue(MOCK_SAFE_USER.first_name);
     });
 
@@ -119,6 +120,7 @@ describe("S1-PB04-FE-01 ProfilePage (ACC-P03, ACC-P04)", () => {
     render(<App router={router} />);
 
     await waitFor(() => {
+      expect(screen.queryByText("در حال بارگذاری اطلاعات پروفایل...")).not.toBeInTheDocument();
       expect(screen.getByLabelText("نام")).toHaveValue(MOCK_SAFE_USER.first_name);
     });
 
@@ -192,6 +194,7 @@ describe("S1-PB04-FE-01 ProfilePage (ACC-P03, ACC-P04)", () => {
     render(<App router={router} />);
 
     await waitFor(() => {
+      expect(screen.queryByText("در حال بارگذاری اطلاعات پروفایل...")).not.toBeInTheDocument();
       expect(screen.getByLabelText("نام")).toHaveValue(MOCK_SAFE_USER.first_name);
     });
 
