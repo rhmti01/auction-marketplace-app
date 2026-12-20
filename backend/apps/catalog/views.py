@@ -6,7 +6,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.core.api import api_login_required, json_error, json_success, parse_json_object
 
-from .forms import ProductUpdateForm
+from .forms import ProductCreateForm, ProductUpdateForm
 from .models import Category, Product
 
 
@@ -179,8 +179,15 @@ def seller_products_view(request):
     )
 
 
-@require_GET
-def product_list_view(request):
+@require_http_methods(["GET", "POST"])
+def product_list_create_view(request):
+    """OP-CAT-02 (GET) & OP-CAT-03 (POST) /api/v1/products/."""
+    if request.method == "GET":
+        return _product_list_get(request)
+    return _product_create_post(request)
+
+
+def _product_list_get(request):
     """OP-CAT-02: Public GET /api/v1/products/ with search, category slug, and pagination."""
     pagination = _parse_pagination_params(request)
     if pagination is None:
@@ -235,6 +242,50 @@ def product_list_view(request):
         },
         status=200,
     )
+
+
+@api_login_required
+def _product_create_post(request):
+    """OP-CAT-03: POST /api/v1/products/ with multipart/form-data or JSON."""
+    content_type = (request.content_type or "").lower()
+    if content_type.startswith("application/json"):
+        payload, error_response = parse_json_object(request)
+        if error_response is not None:
+            return error_response
+        form = ProductCreateForm(data=payload)
+    else:
+        form = ProductCreateForm(data=request.POST, files=request.FILES)
+
+    if not form.is_valid():
+        return json_error(
+            code="FIELD_INVALID",
+            message="Please correct the highlighted fields.",
+            status=400,
+            field_errors=form.errors.get_json_data(),
+        )
+
+    try:
+        with transaction.atomic():
+            product = form.save(commit=False)
+            product.seller = request.user
+            product.is_available = True
+            product.full_clean()
+            product.save()
+    except ValidationError as exc:
+        return json_error(
+            code="FIELD_INVALID",
+            message="Please correct the highlighted fields.",
+            status=400,
+            field_errors=exc.message_dict if hasattr(exc, "message_dict") else {},
+        )
+    except DatabaseError:
+        return json_error(
+            code="DATABASE_FAILURE",
+            message="An unexpected server error occurred. Please try again.",
+            status=500,
+        )
+
+    return json_success(serialize_product_detail(product, request.user), status=201)
 
 
 @require_http_methods(["GET", "PATCH", "POST"])

@@ -18,7 +18,7 @@ def validate_integer_toman_price(raw_price, cleaned_price) -> Decimal:
     ):
         raise ValidationError("قیمت باید عدد صحیح مثبت (تومان) باشد.", code="invalid")
     if cleaned_price is None or cleaned_price < 1:
-        raise ValidationError("قیمت باید بزرگ‌تر از صفر باشد.", code="min_value")
+        raise ValidationError("قیمت باید بزرگتر از صفر باشد.", code="min_value")
     return Decimal(cleaned_price)
 
 
@@ -53,6 +53,58 @@ def validate_uploaded_product_image(image):
         )
 
     return image
+
+
+class ProductCreateForm(forms.ModelForm):
+    """Validation ModelForm for OP-CAT-03 product creation (DEC-13, DEC-20, BR-22)."""
+
+    price = forms.IntegerField(min_value=1, required=True)
+    category = forms.ModelChoiceField(queryset=Category.objects.all(), required=False)
+
+    class Meta:
+        model = Product
+        fields = ["title", "description", "price", "sale_type", "category", "image"]
+
+    def clean_title(self):
+        value = (self.cleaned_data.get("title") or "").strip()
+        if not value:
+            raise ValidationError("عنوان کالا الزامی است.", code="required")
+        return value
+
+    def clean_description(self):
+        value = (self.cleaned_data.get("description") or "").strip()
+        if not value:
+            raise ValidationError("توضیحات کالا الزامی است.", code="required")
+        return value
+
+    def clean_price(self):
+        return validate_integer_toman_price(
+            self.data.get("price"),
+            self.cleaned_data.get("price"),
+        )
+
+    def clean_sale_type(self):
+        sale_type = self.cleaned_data.get("sale_type")
+        if sale_type == Product.SaleType.AUCTION:
+            raise ValidationError(
+                "ثبت کالای مزایدهای بدون ثبت مزایده همزمان در این مرحله مجاز نیست.",
+                code="auction_not_supported",
+            )
+        if sale_type != Product.SaleType.DIRECT:
+            raise ValidationError("نوع فروش نامعتبر است.", code="invalid_choice")
+        return sale_type
+
+    def clean_image(self):
+        return validate_uploaded_product_image(self.cleaned_data.get("image"))
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if "seller" in self.data:
+            raise ValidationError(
+                "تعیین فروشنده توسط کلاینت مجاز نیست.",
+                code="forbidden_field",
+            )
+        return cleaned_data
 
 
 class ProductUpdateForm(forms.Form):
