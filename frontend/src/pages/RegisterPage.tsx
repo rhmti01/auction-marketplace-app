@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
 
+import { BrandLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -99,13 +100,17 @@ export function RegisterPage() {
 
   if (checkingSession) {
     return (
-      <section className="mx-auto w-full max-w-md py-6" aria-label="ایجاد حساب کاربری">
-        <Card>
-          <CardHeader>
+      <section className="mx-auto w-full max-w-lg py-10" aria-label="ایجاد حساب کاربری">
+        <Card className="overflow-hidden rounded-2xl border-[#E2E8F0] bg-white shadow-[0_12px_32px_rgba(13,43,89,0.06)]">
+          <CardHeader className="space-y-2 py-8 text-center">
             <CardTitle>
-              <h1 className="text-xl font-semibold tracking-tight">ایجاد حساب کاربری</h1>
+              <h1 className="text-2xl font-bold tracking-tight text-[#0D2B59]">
+                ایجاد حساب کاربری
+              </h1>
             </CardTitle>
-            <CardDescription>در حال بررسی وضعیت نشست...</CardDescription>
+            <CardDescription className="text-sm text-[#64748B]">
+              در حال بررسی وضعیت نشست...
+            </CardDescription>
           </CardHeader>
         </Card>
       </section>
@@ -113,24 +118,28 @@ export function RegisterPage() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-md py-4" aria-labelledby="register-heading">
-      <Card>
-        <CardHeader>
+    <section className="mx-auto w-full max-w-lg py-6 sm:py-10" aria-labelledby="register-heading">
+      <Card className="overflow-hidden rounded-2xl border-[#E2E8F0] bg-white shadow-[0_12px_32px_rgba(13,43,89,0.06)]">
+        <CardHeader className="space-y-3 pb-4 pt-7 text-center">
+          <div className="mx-auto flex items-center justify-center gap-2.5">
+            <BrandLogo size={36} />
+            <span className="text-base font-extrabold text-[#0D2B59]">مزایده نگار</span>
+          </div>
           <CardTitle>
-            <h1 id="register-heading" className="text-xl font-semibold tracking-tight">
+            <h1 id="register-heading" className="text-2xl font-bold tracking-tight text-[#0D2B59]">
               ایجاد حساب کاربری
             </h1>
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-sm leading-relaxed text-[#64748B]">
             برای شرکت در مزایده‌ها یا ثبت کالا، حساب کاربری خود را با ایمیل و شماره موبایل بسازید.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-6 pb-8 pt-2 sm:px-8">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
             {serverBannerError ? (
               <div
                 role="alert"
-                className="border-destructive/50 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-sm"
+                className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#991B1B]"
               >
                 {serverBannerError}
               </div>
@@ -138,7 +147,7 @@ export function RegisterPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label htmlFor="first_name" className="block text-sm font-medium">
+                <label htmlFor="first_name" className="block text-sm font-semibold text-[#0D2B59]">
                   نام
                 </label>
                 <input
@@ -146,20 +155,20 @@ export function RegisterPage() {
                   type="text"
                   autoComplete="given-name"
                   aria-invalid={Boolean(errors.first_name)}
-                  className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
+                  className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
                   {...register("first_name", {
                     required: "نام الزامی است.",
                   })}
                 />
                 {errors.first_name ? (
-                  <p role="alert" className="text-destructive text-xs">
+                  <p role="alert" className="text-xs font-medium text-[#B91C1C]">
                     {errors.first_name.message}
                   </p>
                 ) : null}
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="last_name" className="block text-sm font-medium">
+                <label htmlFor="last_name" className="block text-sm font-semibold text-[#0D2B59]">
                   نام خانوادگی
                 </label>
                 <input
@@ -167,13 +176,13 @@ export function RegisterPage() {
                   type="text"
                   autoComplete="family-name"
                   aria-invalid={Boolean(errors.last_name)}
-                  className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
+                  className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
                   {...register("last_name", {
                     required: "نام خانوادگی الزامی است.",
                   })}
                 />
                 {errors.last_name ? (
-                  <p role="alert" className="text-destructive text-xs">
+                  <p role="alert" className="text-xs font-medium text-[#B91C1C]">
                     {errors.last_name.message}
                   </p>
                 ) : null}
@@ -181,7 +190,7 @@ export function RegisterPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="email" className="block text-sm font-medium">
+              <label htmlFor="email" className="block text-sm font-semibold text-[#0D2B59]">
                 ایمیل
               </label>
               <input
@@ -191,20 +200,20 @@ export function RegisterPage() {
                 autoComplete="email"
                 placeholder="name@example.com"
                 aria-invalid={Boolean(errors.email)}
-                className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-left text-sm outline-none focus-visible:ring-2"
+                className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-left text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
                 {...register("email", {
                   required: "ایمیل الزامی است.",
                 })}
               />
               {errors.email ? (
-                <p role="alert" className="text-destructive text-xs">
+                <p role="alert" className="text-xs font-medium text-[#B91C1C]">
                   {errors.email.message}
                 </p>
               ) : null}
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="phone_number" className="block text-sm font-medium">
+              <label htmlFor="phone_number" className="block text-sm font-semibold text-[#0D2B59]">
                 شماره موبایل (۱۱ رقم)
               </label>
               <input
@@ -215,7 +224,7 @@ export function RegisterPage() {
                 autoComplete="tel"
                 placeholder="09123456789"
                 aria-invalid={Boolean(errors.phone_number)}
-                className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-left text-sm outline-none focus-visible:ring-2"
+                className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-left text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
                 {...register("phone_number", {
                   required: "شماره موبایل الزامی است.",
                   pattern: {
@@ -225,69 +234,81 @@ export function RegisterPage() {
                 })}
               />
               {errors.phone_number ? (
-                <p role="alert" className="text-destructive text-xs">
+                <p role="alert" className="text-xs font-medium text-[#B91C1C]">
                   {errors.phone_number.message}
                 </p>
               ) : null}
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="password" className="block text-sm font-medium">
-                گذرواژه
-              </label>
-              <input
-                id="password"
-                type="password"
-                dir="ltr"
-                autoComplete="new-password"
-                aria-invalid={Boolean(errors.password)}
-                className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-left text-sm outline-none focus-visible:ring-2"
-                {...register("password", {
-                  required: "گذرواژه الزامی است.",
-                  minLength: {
-                    value: 8,
-                    message: "گذرواژه باید حداقل ۸ کاراکتر باشد.",
-                  },
-                })}
-              />
-              {errors.password ? (
-                <p role="alert" className="text-destructive text-xs">
-                  {errors.password.message}
-                </p>
-              ) : null}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label htmlFor="password" className="block text-sm font-semibold text-[#0D2B59]">
+                  گذرواژه
+                </label>
+                <input
+                  id="password"
+                  type="password"
+                  dir="ltr"
+                  autoComplete="new-password"
+                  aria-invalid={Boolean(errors.password)}
+                  className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-left text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
+                  {...register("password", {
+                    required: "گذرواژه الزامی است.",
+                    minLength: {
+                      value: 8,
+                      message: "گذرواژه باید حداقل ۸ کاراکتر باشد.",
+                    },
+                  })}
+                />
+                {errors.password ? (
+                  <p role="alert" className="text-xs font-medium text-[#B91C1C]">
+                    {errors.password.message}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="password_confirmation"
+                  className="block text-sm font-semibold text-[#0D2B59]"
+                >
+                  تکرار گذرواژه
+                </label>
+                <input
+                  id="password_confirmation"
+                  type="password"
+                  dir="ltr"
+                  autoComplete="new-password"
+                  aria-invalid={Boolean(errors.password_confirmation)}
+                  className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-left text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
+                  {...register("password_confirmation", {
+                    required: "تکرار گذرواژه الزامی است.",
+                    validate: (value, formValues) =>
+                      value === formValues.password || "تکرار گذرواژه با گذرواژه مطابقت ندارد.",
+                  })}
+                />
+                {errors.password_confirmation ? (
+                  <p role="alert" className="text-xs font-medium text-[#B91C1C]">
+                    {errors.password_confirmation.message}
+                  </p>
+                ) : null}
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="password_confirmation" className="block text-sm font-medium">
-                تکرار گذرواژه
-              </label>
-              <input
-                id="password_confirmation"
-                type="password"
-                dir="ltr"
-                autoComplete="new-password"
-                aria-invalid={Boolean(errors.password_confirmation)}
-                className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-left text-sm outline-none focus-visible:ring-2"
-                {...register("password_confirmation", {
-                  required: "تکرار گذرواژه الزامی است.",
-                  validate: (value, formValues) =>
-                    value === formValues.password || "تکرار گذرواژه با گذرواژه مطابقت ندارد.",
-                })}
-              />
-              {errors.password_confirmation ? (
-                <p role="alert" className="text-destructive text-xs">
-                  {errors.password_confirmation.message}
-                </p>
-              ) : null}
-            </div>
-
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              className="mt-2 h-11 w-full rounded-xl bg-[#0D47A1] text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#0A3882]"
+              disabled={isSubmitting}
+            >
               {isSubmitting ? "در حال ثبت‌نام..." : "ثبت‌نام"}
             </Button>
 
-            <p className="text-muted-foreground text-center text-sm">
+            <p className="pt-1 text-center text-sm text-[#64748B]">
               قبلاً ثبت‌نام کرده‌اید؟{" "}
-              <Link to="/login" className="text-primary font-medium underline underline-offset-4">
+              <Link
+                to="/login"
+                className="font-bold text-[#0D47A1] underline decoration-[#0D47A1]/40 underline-offset-4 transition-colors hover:text-[#0D2B59]"
+              >
                 ورود به حساب کاربری
               </Link>
             </p>

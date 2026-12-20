@@ -129,29 +129,36 @@ export function ProfilePage() {
   };
 
   return (
-    <section className="mx-auto w-full max-w-xl space-y-6 py-2" aria-labelledby="profile-heading">
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h1 id="profile-heading" className="text-xl font-semibold tracking-tight">
-              پروفایل کاربری
-            </h1>
-          </CardTitle>
-          <CardDescription>
-            مشاهده اطلاعات حساب و ویرایش نام و نام خانوادگی (ایمیل و شماره موبایل فقط‌خواندنی
-            هستند).
-          </CardDescription>
+    <section className="mx-auto w-full max-w-2xl space-y-6 py-4" aria-labelledby="profile-heading">
+      <Card className="overflow-hidden rounded-2xl border-[#E2E8F0] bg-white shadow-[0_12px_32px_rgba(13,43,89,0.06)]">
+        <CardHeader className="border-b border-[#F1F5F9] pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <CardTitle>
+                <h1 id="profile-heading" className="text-2xl font-bold tracking-tight text-[#0D2B59]">
+                  پروفایل کاربری
+                </h1>
+              </CardTitle>
+              <CardDescription className="mt-1.5 text-sm text-[#64748B]">
+                مشاهده اطلاعات حساب و ویرایش نام و نام خانوادگی (ایمیل و شماره موبایل فقط‌خواندنی
+                هستند).
+              </CardDescription>
+            </div>
+            <span className="inline-flex items-center rounded-full bg-[#E8EFFA] px-3 py-1 text-xs font-semibold text-[#0D47A1]">
+              حساب واحد خریدار و فروشنده
+            </span>
+          </div>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-6 px-6 pb-7 pt-6 sm:px-8">
           {loadingProfile ? (
-            <p className="text-muted-foreground text-sm">در حال بارگذاری اطلاعات پروفایل...</p>
+            <p className="text-sm text-[#64748B]">در حال بارگذاری اطلاعات پروفایل...</p>
           ) : null}
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
             {saveMessage ? (
               <div
                 role="status"
-                className="border-primary/30 bg-primary/10 text-foreground rounded-md border px-3 py-2 text-sm"
+                className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-3 text-sm font-medium text-[#065F46]"
               >
                 {saveMessage}
               </div>
@@ -160,7 +167,7 @@ export function ProfilePage() {
             {serverError ? (
               <div
                 role="alert"
-                className="border-destructive/50 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-sm"
+                className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#991B1B]"
               >
                 {serverError}
               </div>
@@ -168,7 +175,10 @@ export function ProfilePage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label htmlFor="profile_first_name" className="block text-sm font-medium">
+                <label
+                  htmlFor="profile_first_name"
+                  className="block text-sm font-semibold text-[#0D2B59]"
+                >
                   نام
                 </label>
                 <input
@@ -176,21 +186,24 @@ export function ProfilePage() {
                   type="text"
                   autoComplete="given-name"
                   aria-invalid={Boolean(errors.first_name)}
-                  className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
+                  className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
                   {...register("first_name", {
                     required: "نام الزامی است.",
                     validate: (value) => value.trim().length > 0 || "نام نمی‌تواند خالی باشد.",
                   })}
                 />
                 {errors.first_name ? (
-                  <p role="alert" className="text-destructive text-xs">
+                  <p role="alert" className="text-xs font-medium text-[#B91C1C]">
                     {errors.first_name.message}
                   </p>
                 ) : null}
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="profile_last_name" className="block text-sm font-medium">
+                <label
+                  htmlFor="profile_last_name"
+                  className="block text-sm font-semibold text-[#0D2B59]"
+                >
                   نام خانوادگی
                 </label>
                 <input
@@ -198,7 +211,7 @@ export function ProfilePage() {
                   type="text"
                   autoComplete="family-name"
                   aria-invalid={Boolean(errors.last_name)}
-                  className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
+                  className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
                   {...register("last_name", {
                     required: "نام خانوادگی الزامی است.",
                     validate: (value) =>
@@ -206,7 +219,7 @@ export function ProfilePage() {
                   })}
                 />
                 {errors.last_name ? (
-                  <p role="alert" className="text-destructive text-xs">
+                  <p role="alert" className="text-xs font-medium text-[#B91C1C]">
                     {errors.last_name.message}
                   </p>
                 ) : null}
@@ -215,7 +228,10 @@ export function ProfilePage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label htmlFor="profile_email" className="block text-sm font-medium">
+                <label
+                  htmlFor="profile_email"
+                  className="block text-sm font-semibold text-[#0D2B59]"
+                >
                   ایمیل
                 </label>
                 <input
@@ -226,12 +242,15 @@ export function ProfilePage() {
                   disabled
                   tabIndex={-1}
                   value={profile?.email ?? ""}
-                  className="border-input bg-muted text-muted-foreground pointer-events-none w-full cursor-not-allowed select-none rounded-md border px-3 py-2 text-left text-sm"
+                  className="pointer-events-none h-11 w-full cursor-not-allowed select-none rounded-xl border border-[#E2E8F0] bg-[#F1F5F9] px-3.5 text-left text-sm text-[#64748B]"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="profile_phone_number" className="block text-sm font-medium">
+                <label
+                  htmlFor="profile_phone_number"
+                  className="block text-sm font-semibold text-[#0D2B59]"
+                >
                   شماره موبایل
                 </label>
                 <input
@@ -242,12 +261,16 @@ export function ProfilePage() {
                   disabled
                   tabIndex={-1}
                   value={profile?.phone_number ?? ""}
-                  className="border-input bg-muted text-muted-foreground pointer-events-none w-full cursor-not-allowed select-none rounded-md border px-3 py-2 text-left text-sm"
+                  className="pointer-events-none h-11 w-full cursor-not-allowed select-none rounded-xl border border-[#E2E8F0] bg-[#F1F5F9] px-3.5 text-left text-sm text-[#64748B]"
                 />
               </div>
             </div>
 
-            <Button type="submit" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              className="h-10 rounded-xl bg-[#0D47A1] px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#0A3882]"
+              disabled={isSubmitting}
+            >
               {isSubmitting ? "در حال ذخیره..." : "ذخیره تغییرات"}
             </Button>
           </form>
