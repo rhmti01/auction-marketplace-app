@@ -16,19 +16,23 @@ interface NavItem {
 
 const GUEST_NAV_ITEMS: readonly NavItem[] = [
   { to: "/", label: "خانه", end: true },
+  { to: "/products", label: "کاتالوگ کالاها", end: true },
   { to: "/login", label: "ورود", end: false },
   { to: "/register", label: "ثبت‌نام", end: false },
 ];
 
 const AUTH_NAV_ITEMS: readonly NavItem[] = [
-  { to: "/", label: "خانه", end: true },
-  { to: "/profile", label: "پروفایل", end: false },
+  { to: "/", label: "صفحه اصلی", end: true },
+  { to: "/products", label: "کاتالوگ کالاها", end: true },
+  { to: "/seller/products", label: "کالاهای من", end: false },
+  { to: "/bids", label: "مزایده‌های من", end: false },
+  { to: "/orders", label: "سفارش‌های من", end: false },
 ];
 
 /**
  * پوسته واکنش‌گرای برنامه مطابق دیزاین سیستم «مزایده نگار» (Figma 66:1074 / S2-PB05-DS-02):
  * نوار اعتماد سرمه‌ای بالا، لوگوی بدون متن، کپسول ناوبری مرکزی بدون آیکون،
- * تفکیک منوی مهمان و کاربر واردشده، حذف کامل فوتر و حفظ خروج POST (PB03).
+ * تفکیک منوی مهمان و کاربر واردشده، قرارگیری دکمه پروفایل کنار خروج، حذف کامل فوتر و حفظ خروج POST (PB03).
  */
 export function AppShell() {
   const { isAuthenticated, clearSession } = useAuth();
@@ -105,15 +109,25 @@ export function AppShell() {
           {/* ناحیه اکشن‌ها (دسکتاپ) */}
           <div className="hidden items-center gap-2 md:flex">
             {isAuthenticated ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={loggingOut}
-                onClick={handleLogout}
-              >
-                {loggingOut ? "در حال خروج..." : "خروج"}
-              </Button>
+              <>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="border-[#BFDBFE] bg-[#E8EFFA] text-[#0D47A1] hover:bg-[#DBEAFE]"
+                >
+                  <Link to="/profile">پروفایل</Link>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={loggingOut}
+                  onClick={handleLogout}
+                >
+                  {loggingOut ? "در حال خروج..." : "خروج"}
+                </Button>
+              </>
             ) : null}
           </div>
 
@@ -163,16 +177,28 @@ export function AppShell() {
               ))}
 
               {isAuthenticated ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="mt-2 justify-center"
-                  disabled={loggingOut}
-                  onClick={handleLogout}
-                >
-                  {loggingOut ? "در حال خروج..." : "خروج"}
-                </Button>
+                <div className="mt-2 flex flex-col gap-2">
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="justify-center border-[#BFDBFE] bg-[#E8EFFA] text-[#0D47A1] hover:bg-[#DBEAFE]"
+                  >
+                    <Link to="/profile" onClick={() => setMobileMenuOpen(false)}>
+                      پروفایل
+                    </Link>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="justify-center"
+                    disabled={loggingOut}
+                    onClick={handleLogout}
+                  >
+                    {loggingOut ? "در حال خروج..." : "خروج"}
+                  </Button>
+                </div>
               ) : null}
             </div>
           </nav>
