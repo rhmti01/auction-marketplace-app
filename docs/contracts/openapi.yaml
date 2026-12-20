@@ -1,12 +1,14 @@
 openapi: 3.1.0
 info:
-  title: Auction Marketplace API (Sprint 1 — Accounts & Authentication)
-  version: 0.1.0
+  title: Auction Marketplace API (Sprint 1–2 — Accounts & Catalog)
+  version: 0.2.0
   description: >
     Canonical Layer 2 HTTP contract for Sprint 1 (`PB01`–`PB04`, `accounts` & authentication)
-    under ADR-001 (pure Django Views + Django Forms + JsonResponse, Django Session + CSRF,
-    zero DRF, zero Bearer/JWT). Catalog, Orders, and Auctions endpoints are out of scope for
-    Sprint 1 and remain deferred until their respective Layer 2 decision gates close.
+    and Sprint 2 (`PB05`–`PB09`, `catalog`) under ADR-001 (pure Django Views + Django Forms +
+    JsonResponse, Django Session + CSRF, zero DRF, zero Bearer/JWT). Orders and Auctions write
+    endpoints remain deferred to Sprint 3–4 until their respective Layer 2 decision gates close.
+    In Sprint 2 (`OQ-PM-01`), `OP-CAT-03` ships `DIRECT` creation end-to-end and rejects orphan
+    `AUCTION` creation until Sprint 3 activates atomic `C1` (`Product+Auction`).
   contact:
     name: Abolfazl Rahmati (rhmti01) & Sana Salimi (sanichi)
 
@@ -19,6 +21,8 @@ tags:
     description: CSRF bootstrap, registration, session login/logout, and password change (PB01–PB04)
   - name: Profile
     description: Authenticated current-user profile retrieval and permitted updates (PB04)
+  - name: Catalog
+    description: Public categories/catalog search/detail and authenticated seller product management (PB05–PB09)
 
 paths:
   /api/v1/auth/csrf/:
@@ -354,6 +358,261 @@ paths:
         "500":
           $ref: "#/components/responses/DatabaseFailure"
 
+  /api/v1/categories/:
+    get:
+      tags:
+        - Catalog
+      summary: List product categories ordered by name
+      description: >
+        Public read-only list of product categories ordered alphabetically by `name`.
+        Admin CRUD remains exclusively in Django Admin (`/admin/`, `NO-HTTP-API`).
+        Traceability: OP-CAT-01 | PB05 | FR-07 | BR-06, BR-10 | DEC-24, DEC-28, DEC-31, DEC-32.
+      operationId: OP-CAT-01
+      responses:
+        "200":
+          description: Sorted category list returned.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryListSuccessResponse"
+              example:
+                data:
+                  - id: 1
+                    name: "کالای دیجیتال"
+                    slug: "digital-goods"
+                  - id: 2
+                    name: "کلکسیون و عتیقه"
+                    slug: "collectibles"
+                meta: null
+                error: null
+        "500":
+          $ref: "#/components/responses/DatabaseFailure"
+
+  /api/v1/products/:
+    get:
+      tags:
+        - Catalog
+      summary: List, search, and filter available catalog products
+      description: >
+        Public catalog listing (`CAT-P01` / `CAT-P07`) hiding unavailable/closed products by default
+        (`DEC-05`). Supports combined case-insensitive title search (`search`) and `Category.slug`
+        filtering (`DEC-24`). Default sort is `-created_at` with `page_size=12` (`DEC-27`).
+        Never leaks seller email, phone number, or internal username (`DEC-26`).
+        Traceability: OP-CAT-02 | PB08 | FR-08 | AC-09 | DEC-05, DEC-15, DEC-20, DEC-24, DEC-26, DEC-27, DEC-31, DEC-32.
+      operationId: OP-CAT-02
+      parameters:
+        - name: search
+          in: query
+          required: false
+          description: Case-insensitive substring filter on `Product.title`.
+          schema:
+            type: string
+            maxLength: 200
+        - name: category
+          in: query
+          required: false
+          description: Exact `Category.slug` filter (`DEC-24`).
+          schema:
+            type: string
+            maxLength: 120
+        - name: page
+          in: query
+          required: false
+          description: 1-based page number (`DEC-27`).
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: page_size
+          in: query
+          required: false
+          description: Items per page (default `12`, max `48`, `DEC-27`).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 48
+            default: 12
+      responses:
+        "200":
+          description: Paginated list of available public product cards.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductCardListSuccessResponse"
+        "400":
+          $ref: "#/components/responses/FieldInvalid"
+        "500":
+          $ref: "#/components/responses/DatabaseFailure"
+
+    post:
+      tags:
+        - Catalog
+      summary: Create a new seller product (DIRECT end-to-end; AUCTION guarded until Sprint 3)
+      description: >
+        Authenticated CSRF-protected product creation (`CAT-P03`). Accepts `multipart/form-data`
+        (when uploading an optional `image`: `JPEG`/`PNG`/`WebP`, max `5MB`, `DEC-13`) or
+        `application/json` when no image file is attached. Price is a positive integer Toman
+        amount (`DEC-20`, persisted in `Decimal(12,2)`). Server always assigns `seller = request.user`
+        and `is_available = true` (`BR-03`). Under `OQ-PM-01` / `BR-22`, `sale_type = AUCTION` is
+        rejected in Sprint 2 with `400 FIELD_INVALID` until Sprint 3 activates atomic `C1` creation.
+        Traceability: OP-CAT-03 | PB06 | FR-04..06 | BR-03, BR-07..10, BR-22 | AC-06 | DEC-09, DEC-13, DEC-20, DEC-24, DEC-31, DEC-32, DEC-33, OQ-PM-01.
+      operationId: OP-CAT-03
+      security:
+        - sessionAuth: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ProductCreateRequest"
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductCreateRequest"
+      responses:
+        "201":
+          description: Product created with server-assigned seller and availability.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductDetailSuccessResponse"
+        "400":
+          $ref: "#/components/responses/FieldInvalid"
+        "401":
+          $ref: "#/components/responses/AuthRequired"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "500":
+          $ref: "#/components/responses/DatabaseFailure"
+
+  /api/v1/products/mine/:
+    get:
+      tags:
+        - Catalog
+      summary: List products owned by the authenticated seller
+      description: >
+        Protected seller inventory list (`CAT-P05`) filtered strictly by `seller_id == request.user.id`.
+        Includes both available and unavailable products along with server-computed edit-lock flags
+        (`DEC-07`, `DEC-08`, `BR-11`, `BR-12`). Default sort is `-created_at` with `page_size=12` (`DEC-27`).
+        Traceability: OP-CAT-04 | PB07 | BR-05, BR-11, BR-12 | DEC-05, DEC-06, DEC-07, DEC-08, DEC-20, DEC-27, DEC-31, DEC-32.
+      operationId: OP-CAT-04
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: page_size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 48
+            default: 12
+      responses:
+        "200":
+          description: Paginated list of the authenticated seller's products.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerProductListSuccessResponse"
+        "401":
+          $ref: "#/components/responses/AuthRequired"
+        "500":
+          $ref: "#/components/responses/DatabaseFailure"
+
+  /api/v1/products/{product_id}/:
+    get:
+      tags:
+        - Catalog
+      summary: Retrieve product details with safe seller DTO and capability flags
+      description: >
+        Public product detail (`CAT-P02`). Unavailable/closed products remain readable with
+        `is_available: false` and trading disabled (`DEC-05`); closed non-ordered items must never
+        be labeled as "Sold" (`BR-14`). Seller DTO exposes only `id`, `first_name`, and `last_name`
+        (`DEC-26`). `auction` is a nullable `INT-04` slot populated in Sprint 3 (`PB11`).
+        Traceability: OP-CAT-05 | PB09 | FR-09 | BR-09, BR-14 | DEC-05, DEC-20, DEC-26, DEC-31, DEC-32.
+      operationId: OP-CAT-05
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        "200":
+          description: Product detail returned.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductDetailSuccessResponse"
+        "404":
+          $ref: "#/components/responses/ResourceNotFound"
+        "500":
+          $ref: "#/components/responses/DatabaseFailure"
+
+    patch:
+      tags:
+        - Catalog
+      summary: Update permitted fields of an owned product with row-locked immutability checks
+      description: >
+        Authenticated owner-only partial update (`CAT-P04`). Executes inside `transaction.atomic()`
+        with `select_for_update()` and `full_clean()`. Immutable fields (`sale_type`, `price`,
+        `seller`, and auction schedule) are frozen once an `Order`/`Bid` exists or the auction has
+        started (`DEC-07`, `DEC-08`, `BR-11`, `BR-12`). Seller deletion is disallowed in Sprint 2
+        core (`DEC-06`; no `DELETE` operation). Accepts `multipart/form-data` or `application/json`.
+        Traceability: OP-CAT-06 | PB07 | BR-11, BR-12, BR-15 | DEC-06, DEC-07, DEC-08, DEC-13, DEC-20, DEC-31, DEC-32, DEC-33.
+      operationId: OP-CAT-06
+      security:
+        - sessionAuth: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/CsrfHeader"
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ProductUpdateRequest"
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdateRequest"
+      responses:
+        "200":
+          description: Product updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductDetailSuccessResponse"
+        "400":
+          $ref: "#/components/responses/FieldInvalid"
+        "401":
+          $ref: "#/components/responses/AuthRequired"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/ResourceNotFound"
+        "409":
+          $ref: "#/components/responses/ConcurrentConflict"
+        "500":
+          $ref: "#/components/responses/DatabaseFailure"
+
 components:
   securitySchemes:
     sessionAuth:
@@ -627,6 +886,400 @@ components:
         message:
           type: string
 
+    SaleType:
+      type: string
+      enum:
+        - DIRECT
+        - AUCTION
+
+    Category:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - slug
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 120
+
+    PublicSeller:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - first_name
+        - last_name
+      description: Public privacy-safe seller display DTO (DEC-26; zero email, phone_number, or username).
+      properties:
+        id:
+          type: integer
+          format: int64
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        last_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+
+    ProductCapabilities:
+      type: object
+      additionalProperties: false
+      required:
+        - is_owner
+        - can_edit
+        - can_direct_purchase
+        - can_bid
+      properties:
+        is_owner:
+          type: boolean
+        can_edit:
+          type: boolean
+        can_direct_purchase:
+          type: boolean
+        can_bid:
+          type: boolean
+
+    ProductEditLocks:
+      type: object
+      additionalProperties: false
+      required:
+        - sale_type_locked
+        - price_locked
+        - seller_locked
+        - schedule_locked
+      properties:
+        sale_type_locked:
+          type: boolean
+        price_locked:
+          type: boolean
+        seller_locked:
+          type: boolean
+        schedule_locked:
+          type: boolean
+
+    AuctionSummarySlot:
+      oneOf:
+        - type: "null"
+        - type: object
+          additionalProperties: true
+      description: Nullable INT-04 slot reserved for Sprint 3 PB11 auction summary data (always null in Sprint 2).
+
+    ProductCard:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - price
+        - image_url
+        - category
+        - sale_type
+        - is_available
+        - created_at
+        - auction_summary
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+          maxLength: 200
+        price:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Positive integer Toman amount (DEC-20; persisted in Decimal(12,2)).
+        image_url:
+          type:
+            - string
+            - "null"
+        category:
+          oneOf:
+            - $ref: "#/components/schemas/Category"
+            - type: "null"
+        sale_type:
+          $ref: "#/components/schemas/SaleType"
+        is_available:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        auction_summary:
+          $ref: "#/components/schemas/AuctionSummarySlot"
+
+    SellerProductItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - price
+        - image_url
+        - category
+        - sale_type
+        - is_available
+        - created_at
+        - updated_at
+        - edit_locks
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+          maxLength: 200
+        price:
+          type: integer
+          format: int64
+          minimum: 1
+        image_url:
+          type:
+            - string
+            - "null"
+        category:
+          oneOf:
+            - $ref: "#/components/schemas/Category"
+            - type: "null"
+        sale_type:
+          $ref: "#/components/schemas/SaleType"
+        is_available:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        edit_locks:
+          $ref: "#/components/schemas/ProductEditLocks"
+
+    ProductDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - description
+        - price
+        - image_url
+        - category
+        - sale_type
+        - is_available
+        - created_at
+        - updated_at
+        - seller
+        - capabilities
+        - edit_locks
+        - auction
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        price:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Positive integer Toman amount (DEC-20; persisted in Decimal(12,2)).
+        image_url:
+          type:
+            - string
+            - "null"
+        category:
+          oneOf:
+            - $ref: "#/components/schemas/Category"
+            - type: "null"
+        sale_type:
+          $ref: "#/components/schemas/SaleType"
+        is_available:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        seller:
+          $ref: "#/components/schemas/PublicSeller"
+        capabilities:
+          $ref: "#/components/schemas/ProductCapabilities"
+        edit_locks:
+          $ref: "#/components/schemas/ProductEditLocks"
+        auction:
+          $ref: "#/components/schemas/AuctionSummarySlot"
+
+    ProductCreateRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - description
+        - price
+        - sale_type
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          minLength: 1
+        price:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Positive integer Toman amount (DEC-20).
+        sale_type:
+          $ref: "#/components/schemas/SaleType"
+        category:
+          type:
+            - integer
+            - "null"
+          format: int64
+        image:
+          type:
+            - string
+            - "null"
+          format: binary
+          description: Optional image file (JPEG, PNG, or WebP; max 5MB per DEC-13).
+
+    ProductUpdateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          minLength: 1
+        price:
+          type: integer
+          format: int64
+          minimum: 1
+        sale_type:
+          $ref: "#/components/schemas/SaleType"
+        category:
+          type:
+            - integer
+            - "null"
+          format: int64
+        image:
+          type:
+            - string
+            - "null"
+          format: binary
+          description: Optional replacement image (JPEG, PNG, or WebP; max 5MB per DEC-13).
+        remove_image:
+          type: boolean
+          description: When true, removes the existing product image if allowed.
+
+    PaginationMeta:
+      type: object
+      additionalProperties: false
+      required:
+        - page
+        - page_size
+        - total_items
+        - total_pages
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 48
+        total_items:
+          type: integer
+          minimum: 0
+        total_pages:
+          type: integer
+          minimum: 0
+
+    CategoryListSuccessResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - meta
+        - error
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Category"
+        meta:
+          type: "null"
+        error:
+          type: "null"
+
+    ProductCardListSuccessResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - meta
+        - error
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductCard"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+        error:
+          type: "null"
+
+    SellerProductListSuccessResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - meta
+        - error
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SellerProductItem"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+        error:
+          type: "null"
+
+    ProductDetailSuccessResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - meta
+        - error
+      properties:
+        data:
+          $ref: "#/components/schemas/ProductDetail"
+        meta:
+          type: "null"
+        error:
+          type: "null"
+
     ErrorEnvelope:
       type: object
       additionalProperties: false
@@ -700,6 +1353,19 @@ components:
             error:
               code: "PERMISSION_DENIED"
               message: "CSRF verification failed or permission denied."
+            field_errors: {}
+
+    ResourceNotFound:
+      description: Requested resource was not found.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+          example:
+            data: null
+            error:
+              code: "RESOURCE_NOT_FOUND"
+              message: "Requested resource was not found."
             field_errors: {}
 
     ConcurrentConflict:
