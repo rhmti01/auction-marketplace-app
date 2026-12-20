@@ -19,7 +19,8 @@ describe("S1-PB01-INFRA-01 Application Shell & Router", () => {
     expect(container.querySelector('[dir="rtl"][lang="fa"]')).toBeInTheDocument();
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("main")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /بازارچه مزایده/i })).toHaveAttribute("href", "/");
+    expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /مزایده نگار/i })).toHaveAttribute("href", "/");
     expect(
       screen.getByRole("heading", { level: 1, name: "زیرساخت فرانت‌اند آماده است" }),
     ).toBeInTheDocument();
@@ -34,10 +35,7 @@ describe("S1-PB01-INFRA-01 Application Shell & Router", () => {
       "href",
       "/register",
     );
-    expect(within(desktopNav).getByRole("link", { name: "پروفایل" })).toHaveAttribute(
-      "href",
-      "/profile",
-    );
+    expect(within(desktopNav).queryByRole("link", { name: "پروفایل" })).not.toBeInTheDocument();
   });
 
   it("toggles mobile navigation menu and navigates to product routes", async () => {
