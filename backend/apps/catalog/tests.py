@@ -626,3 +626,110 @@ class SellerProductsAndUpdateApiTests(TestCase):
         auction_product.refresh_from_db()
         self.assertEqual(auction_product.price, Decimal("400000.00"))
         self.assertEqual(auction_product.sale_type, Product.SaleType.AUCTION)
+
+
+class CatalogListSearchApiTests(TestCase):
+    """OP-CAT-02 (GET /api/v1/products/) search, slug filter, pagination, and query-count tests."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.seller = User.objects.create_user(
+            email="catalog.public@example.com",
+            phone_number="09120001301",
+            first_name="Public",
+            last_name="Seller",
+            password="StrongPassword!94",
+        )
+        cls.cat_tech = Category.objects.create(name="Technology", slug="technology")
+        cls.cat_art = Category.objects.create(name="Art", slug="art-pb08")
+
+        cls.p_tech_laptop = Product.objects.create(
+            seller=cls.seller,
+            category=cls.cat_tech,
+            title="Gaming Laptop Pro",
+            description="High-end laptop",
+            price=Decimal("45000000.00"),
+            sale_type=Product.SaleType.DIRECT,
+            is_available=True,
+        )
+        cls.p_art_painting = Product.objects.create(
+            seller=cls.seller,
+            category=cls.cat_art,
+            title="Laptop Sketch Art",
+            description="Ink sketch of a laptop",
+            price=Decimal("1200000.00"),
+            sale_type=Product.SaleType.DIRECT,
+            is_available=True,
+        )
+        cls.p_tech_mouse = Product.objects.create(
+            seller=cls.seller,
+            category=cls.cat_tech,
+            title="Wireless Mouse",
+            description="Ergonomic mouse",
+            price=Decimal("900000.00"),
+            sale_type=Product.SaleType.DIRECT,
+            is_available=True,
+        )
+        cls.p_unavailable = Product.objects.create(
+            seller=cls.seller,
+            category=cls.cat_tech,
+            title="Unavailable Gaming Laptop",
+            description="Sold out",
+            price=Decimal("30000000.00"),
+            sale_type=Product.SaleType.DIRECT,
+            is_available=False,
+        )
+        cls.url = reverse("catalog:product_list_create")
+
+    def test_public_list_hides_unavailable_orders_desc_and_leaks_no_pii(self):
+        res = self.client.get(self.url)
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertIsNone(body["error"])
+        self.assertEqual(
+            body["meta"],
+            {"page": 1, "page_size": 12, "total_items": 3, "total_pages": 1},
+        )
+        returned_ids = [item["id"] for item in body["data"]]
+        self.assertEqual(
+            returned_ids,
+            [self.p_tech_mouse.id, self.p_art_painting.id, self.p_tech_laptop.id],
+        )
+        self.assertNotIn(self.p_unavailable.id, returned_ids)
+
+        for item in body["data"]:
+            for forbidden in ("seller", "email", "phone_number", "username"):
+                self.assertNotIn(forbidden, item)
+
+    def test_combined_title_search_and_category_slug_filter_intersection(self):
+        # Title search "laptop" matches 2 available items across 2 categories
+        res_search = self.client.get(f"{self.url}?search=laptop")
+        self.assertEqual(res_search.status_code, 200)
+        self.assertEqual(
+            {item["id"] for item in res_search.json()["data"]},
+            {self.p_tech_laptop.id, self.p_art_painting.id},
+        )
+
+        # Combined search="laptop" + category="technology" gives exact intersection (AC-09)
+        res_combined = self.client.get(f"{self.url}?search=laptop&category=technology")
+        self.assertEqual(res_combined.status_code, 200)
+        self.assertEqual(
+            [item["id"] for item in res_combined.json()["data"]],
+            [self.p_tech_laptop.id],
+        )
+
+    def test_constant_query_count_and_pagination_validation(self):
+        with self.assertNumQueries(2):
+            res = self.client.get(f"{self.url}?page=1&page_size=2")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(
+            res.json()["meta"],
+            {"page": 1, "page_size": 2, "total_items": 3, "total_pages": 2},
+        )
+        self.assertEqual(len(res.json()["data"]), 2)
+
+        for bad_query in ("page=0", "page_size=49", f"search={'a' * 201}"):
+            with self.subTest(bad_query=bad_query):
+                bad_res = self.client.get(f"{self.url}?{bad_query}")
+                self.assertEqual(bad_res.status_code, 400)
+                self.assertEqual(bad_res.json()["error"]["code"], "FIELD_INVALID")

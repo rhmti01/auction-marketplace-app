@@ -52,6 +52,21 @@ def serialize_seller_product_item(product: Product) -> dict:
     }
 
 
+def serialize_product_card(product: Product) -> dict:
+    """Serialize ProductCard for OP-CAT-02 without leaking seller PII (DEC-26)."""
+    return {
+        "id": product.id,
+        "title": product.title,
+        "price": int(product.price),
+        "image_url": product.image.url if product.image else None,
+        "category": _serialize_category(product.category),
+        "sale_type": product.sale_type,
+        "is_available": product.is_available,
+        "created_at": product.created_at.isoformat(),
+        "auction_summary": None,
+    }
+
+
 def serialize_product_detail(product: Product, request_user=None) -> dict:
     """Serialize ProductDetail matching docs/contracts/openapi.yaml."""
     is_owner = bool(
@@ -145,6 +160,64 @@ def seller_products_view(request):
         else:
             page_obj = paginator.get_page(page_num)
             items = [serialize_seller_product_item(p) for p in page_obj.object_list]
+    except DatabaseError:
+        return json_error(
+            code="DATABASE_FAILURE",
+            message="An unexpected server error occurred. Please try again.",
+            status=500,
+        )
+
+    return json_success(
+        items,
+        meta={
+            "page": page_num,
+            "page_size": page_size,
+            "total_items": paginator.count,
+            "total_pages": paginator.num_pages,
+        },
+        status=200,
+    )
+
+
+@require_GET
+def product_list_view(request):
+    """OP-CAT-02: Public GET /api/v1/products/ with search, category slug, and pagination."""
+    pagination = _parse_pagination_params(request)
+    if pagination is None:
+        return json_error(
+            code="FIELD_INVALID",
+            message="Invalid pagination parameters.",
+            status=400,
+        )
+    page_num, page_size = pagination
+
+    search = (request.GET.get("search") or "").strip()
+    category_slug = (request.GET.get("category") or "").strip()
+
+    if len(search) > 200 or len(category_slug) > 120:
+        return json_error(
+            code="FIELD_INVALID",
+            message="Invalid filter parameters.",
+            status=400,
+        )
+
+    try:
+        queryset = (
+            Product.objects.filter(is_available=True)
+            .select_related("category", "seller")
+            .order_by("-created_at")
+        )
+        if search:
+            queryset = queryset.filter(title__icontains=search)
+        if category_slug:
+            queryset = queryset.filter(category__slug=category_slug)
+
+        paginator = Paginator(queryset, page_size)
+        if page_num > paginator.num_pages and paginator.count > 0:
+            items = []
+        else:
+            page_obj = paginator.get_page(page_num)
+            items = [serialize_product_card(p) for p in page_obj.object_list]
     except DatabaseError:
         return json_error(
             code="DATABASE_FAILURE",
