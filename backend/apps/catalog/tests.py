@@ -1,11 +1,14 @@
 from decimal import Decimal
 
+from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connection, transaction
 from django.db.models.deletion import ProtectedError
 from django.test import TestCase
+from django.urls import reverse
 
+from apps.catalog.admin import CategoryAdmin
 from apps.catalog.models import Category, Product
 
 User = get_user_model()
@@ -230,3 +233,88 @@ class CatalogModelConstraintTests(TestCase):
                 price=Decimal("25.00"),
             )
             connection.check_constraints()
+
+
+class CategoryAdminTests(TestCase):
+    """Django Admin CRUD permission and SET_NULL preservation tests (AC-24, BR-10)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.staff_admin = User.objects.create_superuser(
+            email="cat.admin@example.com",
+            phone_number="09120001001",
+            first_name="Cat",
+            last_name="Admin",
+            password="StrongPassword!94",
+        )
+        cls.non_staff_user = User.objects.create_user(
+            email="cat.buyer@example.com",
+            phone_number="09120001002",
+            first_name="Regular",
+            last_name="User",
+            password="StrongPassword!94",
+        )
+        cls.category = Category.objects.create(name="Collectibles", slug="collectibles")
+        cls.product = Product.objects.create(
+            seller=cls.staff_admin,
+            category=cls.category,
+            title="Vintage Coin",
+            description="Rare coin",
+            price=Decimal("500.00"),
+            sale_type=Product.SaleType.DIRECT,
+        )
+
+    def test_category_admin_is_registered_and_configured(self):
+        registered = admin.site._registry[Category]
+        self.assertIsInstance(registered, CategoryAdmin)
+        self.assertEqual(registered.list_display, ["name", "slug"])
+        self.assertIn("name", registered.search_fields)
+        self.assertIn("slug", registered.search_fields)
+        self.assertEqual(registered.ordering, ["name"])
+
+    def test_non_staff_user_is_blocked_from_category_admin(self):
+        self.client.force_login(self.non_staff_user)
+        urls = [
+            reverse("admin:catalog_category_changelist"),
+            reverse("admin:catalog_category_add"),
+            reverse("admin:catalog_category_change", args=[self.category.pk]),
+            reverse("admin:catalog_category_delete", args=[self.category.pk]),
+        ]
+        for url in urls:
+            with self.subTest(url=url):
+                res = self.client.get(url)
+                self.assertEqual(res.status_code, 302)
+
+    def test_staff_admin_crud_and_delete_preserves_product_set_null(self):
+        self.client.force_login(self.staff_admin)
+
+        changelist_url = reverse("admin:catalog_category_changelist")
+        add_url = reverse("admin:catalog_category_add")
+
+        list_res = self.client.get(changelist_url)
+        self.assertEqual(list_res.status_code, 200)
+        self.assertContains(list_res, "Collectibles")
+
+        add_res = self.client.post(
+            add_url,
+            data={"name": "Antiques", "slug": "antiques"},
+        )
+        self.assertEqual(add_res.status_code, 302)
+        created = Category.objects.get(slug="antiques")
+
+        change_url = reverse("admin:catalog_category_change", args=[created.pk])
+        change_res = self.client.post(
+            change_url,
+            data={"name": "Antiques Updated", "slug": "antiques-updated"},
+        )
+        self.assertEqual(change_res.status_code, 302)
+        created.refresh_from_db()
+        self.assertEqual(created.name, "Antiques Updated")
+
+        delete_url = reverse("admin:catalog_category_delete", args=[self.category.pk])
+        delete_res = self.client.post(delete_url, data={"post": "yes"})
+        self.assertEqual(delete_res.status_code, 302)
+        self.assertFalse(Category.objects.filter(pk=self.category.pk).exists())
+
+        self.product.refresh_from_db()
+        self.assertIsNone(self.product.category)
