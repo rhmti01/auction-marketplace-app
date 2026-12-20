@@ -70,8 +70,8 @@ describe("S1-PB03-FE-01 Logout Action (ACC-P05)", () => {
       expect(screen.getByRole("heading", { level: 1, name: "پروفایل کاربری" })).toBeInTheDocument();
     });
 
-    const desktopNav = screen.getByRole("navigation", { name: "ناوبری اصلی" });
-    const logoutButton = within(desktopNav).getByRole("button", { name: "خروج" });
+    const header = screen.getByRole("banner");
+    const logoutButton = within(header).getByRole("button", { name: "خروج" });
     await user.click(logoutButton);
 
     await waitFor(() => {

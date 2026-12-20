@@ -1,27 +1,41 @@
 import { useState } from "react";
-import { Layers, LogOut, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router";
 
 import { useAuth } from "@/app/auth-context";
+import { BrandLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { logoutSession } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-const NAV_ITEMS = [
+interface NavItem {
+  to: string;
+  label: string;
+  end: boolean;
+}
+
+const GUEST_NAV_ITEMS: readonly NavItem[] = [
   { to: "/", label: "خانه", end: true },
   { to: "/login", label: "ورود", end: false },
   { to: "/register", label: "ثبت‌نام", end: false },
+];
+
+const AUTH_NAV_ITEMS: readonly NavItem[] = [
+  { to: "/", label: "خانه", end: true },
   { to: "/profile", label: "پروفایل", end: false },
-] as const;
+];
 
 /**
- * پوسته واکنش‌گرای برنامه برای ناوبری اسپرینت ۱ (DEC-28) و عملیات خروج (ACC-P05).
- * شامل ناوبری خطی دسکتاپ و منوی بازشونده موبایل با چیدمان راست‌به‌چپ.
+ * پوسته واکنش‌گرای برنامه مطابق دیزاین سیستم «مزایده نگار» (Figma 66:1074 / S2-PB05-DS-02):
+ * نوار اعتماد سرمه‌ای بالا، لوگوی بدون متن، کپسول ناوبری مرکزی بدون آیکون،
+ * تفکیک منوی مهمان و کاربر واردشده، حذف کامل فوتر و حفظ خروج POST (PB03).
  */
 export function AppShell() {
   const { isAuthenticated, clearSession } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+
+  const navItems = isAuthenticated ? AUTH_NAV_ITEMS : GUEST_NAV_ITEMS;
 
   const handleLogout = async () => {
     if (loggingOut) {
@@ -41,49 +55,67 @@ export function AppShell() {
 
   return (
     <div dir="rtl" lang="fa" className="bg-background text-foreground flex min-h-screen flex-col">
-      <header className="border-b">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
+      <header className="bg-card border-b border-border">
+        {/* نوار اعتماد سرمه‌ای بالا */}
+        <div className="bg-navy text-white">
+          <div className="mx-auto flex h-9 max-w-6xl items-center justify-between px-4 text-xs sm:px-6">
+            <span className="font-medium text-auction">
+              تالار معاملات دیجیتال — بازارچه مزایده و فروش مستقیم
+            </span>
+            <span className="hidden text-white/80 sm:inline">
+              احراز هویت امن نشست • بدون پرداخت آنلاین
+            </span>
+          </div>
+        </div>
+
+        {/* هدر اصلی سفید */}
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight"
+            className="inline-flex items-center gap-2.5 text-base font-bold tracking-tight text-navy"
           >
-            <Layers className="size-4" aria-hidden="true" />
-            <span>بازارچه مزایده</span>
+            <BrandLogo size={36} className="shrink-0" />
+            <span>مزایده نگار</span>
           </Link>
 
-          <nav aria-label="ناوبری اصلی" className="hidden items-center gap-1 md:flex">
-            {NAV_ITEMS.map((item) => (
+          {/* کپسول ناوبری مرکزی بدون آیکون */}
+          <nav
+            aria-label="ناوبری اصلی"
+            className="hidden items-center gap-1 rounded-full border border-border bg-secondary/50 p-1 md:flex"
+          >
+            {navItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                    "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
                     isActive
-                      ? "bg-secondary text-secondary-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                      ? "bg-[#E8EFFA] text-[#0D47A1]"
+                      : "text-muted-foreground hover:text-foreground",
                   )
                 }
               >
                 {item.label}
               </NavLink>
             ))}
+          </nav>
 
+          {/* ناحیه اکشن‌ها (دسکتاپ) */}
+          <div className="hidden items-center gap-2 md:flex">
             {isAuthenticated ? (
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                className="mr-2 gap-1.5"
                 disabled={loggingOut}
                 onClick={handleLogout}
               >
-                <LogOut className="size-4" aria-hidden="true" />
-                <span>{loggingOut ? "در حال خروج..." : "خروج"}</span>
+                {loggingOut ? "در حال خروج..." : "خروج"}
               </Button>
             ) : null}
-          </nav>
+          </div>
 
           <Button
             type="button"
@@ -103,14 +135,15 @@ export function AppShell() {
           </Button>
         </div>
 
+        {/* منوی موبایل هم‌سطح بدون آیکون */}
         {mobileMenuOpen ? (
           <nav
             id="mobile-navigation"
             aria-label="ناوبری موبایل"
-            className="border-t px-4 py-3 md:hidden"
+            className="border-t border-border bg-card px-4 py-3 md:hidden"
           >
             <div className="flex flex-col gap-1">
-              {NAV_ITEMS.map((item) => (
+              {navItems.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
@@ -118,10 +151,10 @@ export function AppShell() {
                   onClick={() => setMobileMenuOpen(false)}
                   className={({ isActive }) =>
                     cn(
-                      "rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                      "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                       isActive
-                        ? "bg-secondary text-secondary-foreground"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                        ? "bg-[#E8EFFA] text-[#0D47A1]"
+                        : "text-muted-foreground hover:text-foreground",
                     )
                   }
                 >
@@ -134,12 +167,11 @@ export function AppShell() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="mt-2 justify-start gap-1.5"
+                  className="mt-2 justify-center"
                   disabled={loggingOut}
                   onClick={handleLogout}
                 >
-                  <LogOut className="size-4" aria-hidden="true" />
-                  <span>{loggingOut ? "در حال خروج..." : "خروج"}</span>
+                  {loggingOut ? "در حال خروج..." : "خروج"}
                 </Button>
               ) : null}
             </div>
@@ -147,16 +179,9 @@ export function AppShell() {
         ) : null}
       </header>
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-8 sm:px-6">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-8 sm:px-6">
         <Outlet />
       </main>
-
-      <footer className="border-t">
-        <div className="text-muted-foreground mx-auto flex max-w-5xl items-center justify-between px-4 py-4 text-xs sm:px-6">
-          <span>سامانه مزایده و حراج آنلاین</span>
-          <span>اسپرینت ۱ — زیرساخت ناوبری و پراکسی</span>
-        </div>
-      </footer>
     </div>
   );
 }
