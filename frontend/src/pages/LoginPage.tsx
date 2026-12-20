@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import { useAuth } from "@/app/auth-context";
+import { BrandLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -86,24 +87,28 @@ export function LoginPage() {
   };
 
   return (
-    <section className="mx-auto w-full max-w-md py-4" aria-labelledby="login-heading">
-      <Card>
-        <CardHeader>
+    <section className="mx-auto w-full max-w-md py-8 sm:py-12" aria-labelledby="login-heading">
+      <Card className="overflow-hidden rounded-2xl border-[#E2E8F0] bg-white shadow-[0_12px_32px_rgba(13,43,89,0.06)]">
+        <CardHeader className="space-y-3 pb-4 pt-7 text-center">
+          <div className="mx-auto flex items-center justify-center gap-2.5">
+            <BrandLogo size={36} />
+            <span className="text-base font-extrabold text-[#0D2B59]">مزایده نگار</span>
+          </div>
           <CardTitle>
-            <h1 id="login-heading" className="text-xl font-semibold tracking-tight">
+            <h1 id="login-heading" className="text-2xl font-bold tracking-tight text-[#0D2B59]">
               ورود به حساب کاربری
             </h1>
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-sm leading-relaxed text-[#64748B]">
             با ایمیل یا شماره موبایل ۱۱ رقمی و گذرواژه خود وارد سامانه شوید.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        <CardContent className="px-6 pb-8 pt-2 sm:px-8">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
             {locationState?.registered && !authBannerError ? (
               <div
                 role="status"
-                className="border-primary/30 bg-primary/10 text-foreground rounded-md border px-3 py-2 text-sm"
+                className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-3 text-sm font-medium text-[#065F46]"
               >
                 ثبت‌نام با موفقیت انجام شد. اکنون می‌توانید وارد حساب کاربری خود شوید.
               </div>
@@ -112,14 +117,14 @@ export function LoginPage() {
             {authBannerError ? (
               <div
                 role="alert"
-                className="border-destructive/50 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-sm"
+                className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#991B1B]"
               >
                 {authBannerError}
               </div>
             ) : null}
 
-            <div className="space-y-1.5">
-              <label htmlFor="identifier" className="block text-sm font-medium">
+            <div className="space-y-2">
+              <label htmlFor="identifier" className="block text-sm font-semibold text-[#0D2B59]">
                 ایمیل یا شماره موبایل
               </label>
               <input
@@ -128,20 +133,20 @@ export function LoginPage() {
                 dir="ltr"
                 autoComplete="username"
                 aria-invalid={Boolean(errors.identifier)}
-                className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-left text-sm outline-none focus-visible:ring-2"
+                className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-left text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
                 {...register("identifier", {
                   required: "ایمیل یا شماره موبایل الزامی است.",
                 })}
               />
               {errors.identifier ? (
-                <p role="alert" className="text-destructive text-xs">
+                <p role="alert" className="text-xs font-medium text-[#B91C1C]">
                   {errors.identifier.message}
                 </p>
               ) : null}
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="password" className="block text-sm font-medium">
+            <div className="space-y-2">
+              <label htmlFor="password" className="block text-sm font-semibold text-[#0D2B59]">
                 گذرواژه
               </label>
               <input
@@ -150,25 +155,32 @@ export function LoginPage() {
                 dir="ltr"
                 autoComplete="current-password"
                 aria-invalid={Boolean(errors.password)}
-                className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-left text-sm outline-none focus-visible:ring-2"
+                className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-left text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
                 {...register("password", {
                   required: "گذرواژه الزامی است.",
                 })}
               />
               {errors.password ? (
-                <p role="alert" className="text-destructive text-xs">
+                <p role="alert" className="text-xs font-medium text-[#B91C1C]">
                   {errors.password.message}
                 </p>
               ) : null}
             </div>
 
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              className="h-11 w-full rounded-xl bg-[#0D47A1] text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#0A3882]"
+              disabled={isSubmitting}
+            >
               {isSubmitting ? "در حال ورود..." : "ورود"}
             </Button>
 
-            <p className="text-muted-foreground text-center text-sm">
+            <p className="pt-1 text-center text-sm text-[#64748B]">
               حساب کاربری ندارید؟{" "}
-              <Link to="/register" className="text-primary font-medium underline underline-offset-4">
+              <Link
+                to="/register"
+                className="font-bold text-[#0D47A1] underline decoration-[#0D47A1]/40 underline-offset-4 transition-colors hover:text-[#0D2B59]"
+              >
                 ثبت‌نام
               </Link>
             </p>

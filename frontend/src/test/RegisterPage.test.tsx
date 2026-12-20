@@ -151,7 +151,7 @@ describe("S1-PB01-FE-01 RegisterPage (ACC-P01)", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole("heading", { level: 1, name: "زیرساخت فرانت‌اند آماده است" }),
+        screen.getByRole("heading", { level: 1, name: "خرید مستقیم یا رقابت در مزایده؛ شفاف، سریع و امن" }),
       ).toBeInTheDocument();
     });
   });

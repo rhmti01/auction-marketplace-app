@@ -22,7 +22,10 @@ describe("S1-PB01-INFRA-01 Application Shell & Router", () => {
     expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /مزایده نگار/i })).toHaveAttribute("href", "/");
     expect(
-      screen.getByRole("heading", { level: 1, name: "زیرساخت فرانت‌اند آماده است" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "خرید مستقیم یا رقابت در مزایده؛ شفاف، سریع و امن",
+      }),
     ).toBeInTheDocument();
 
     const desktopNav = screen.getByRole("navigation", { name: "ناوبری اصلی" });
