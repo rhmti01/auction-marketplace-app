@@ -1061,4 +1061,37 @@ class ProductDetailApiTests(TestCase):
         unavail_res = self.client.get(unavail_url)
         self.assertEqual(unavail_res.status_code, 200)
         unavail_data = unavail_res.json()["data"]
-        self.assertFalse(unavail_data
+        self.assertFalse(unavail_data["is_available"])
+        self.assertFalse(unavail_data["capabilities"]["can_direct_purchase"])
+        self.assertFalse(unavail_data["capabilities"]["can_bid"])
+
+    def test_owner_sees_is_owner_true_and_can_direct_purchase_false(self):
+        self.client.force_login(self.seller)
+        avail_url = reverse("catalog:product_detail_update", args=[self.available_direct.id])
+        res = self.client.get(avail_url)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(
+            res.json()["data"]["capabilities"],
+            {
+                "is_owner": True,
+                "can_edit": True,
+                "can_direct_purchase": False,
+                "can_bid": False,
+            },
+        )
+
+    def test_missing_product_returns_404_resource_not_found(self):
+        missing_url = reverse("catalog:product_detail_update", args=[999999])
+        res = self.client.get(missing_url)
+        self.assertEqual(res.status_code, 404)
+        self.assertEqual(
+            res.json(),
+            {
+                "data": None,
+                "error": {
+                    "code": "RESOURCE_NOT_FOUND",
+                    "message": "Product not found.",
+                },
+                "field_errors": {},
+            },
+        )
