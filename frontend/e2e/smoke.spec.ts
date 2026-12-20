@@ -16,10 +16,13 @@ test("application shell starts, renders, and handles unconfigured route fallback
 
   await page.goto("/");
 
-  await expect(page).toHaveTitle(/بازارچه مزایده/);
+  await expect(page).toHaveTitle(/مزایده نگار/);
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(
-    page.getByRole("heading", { level: 1, name: "زیرساخت فرانت‌اند آماده است" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "خرید مستقیم یا رقابت در مزایده؛ شفاف، سریع و امن",
+    }),
   ).toBeVisible();
 
   await page.goto("/unknown-foundation-route");
@@ -28,7 +31,10 @@ test("application shell starts, renders, and handles unconfigured route fallback
   ).toBeVisible();
   await page.getByRole("link", { name: "بازگشت به صفحه اصلی" }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "زیرساخت فرانت‌اند آماده است" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "خرید مستقیم یا رقابت در مزایده؛ شفاف، سریع و امن",
+    }),
   ).toBeVisible();
 
   expect(pageErrors).toEqual([]);
