@@ -733,3 +733,107 @@ class CatalogListSearchApiTests(TestCase):
                 bad_res = self.client.get(f"{self.url}?{bad_query}")
                 self.assertEqual(bad_res.status_code, 400)
                 self.assertEqual(bad_res.json()["error"]["code"], "FIELD_INVALID")
+
+
+class ProductDetailApiTests(TestCase):
+    """OP-CAT-05 (GET /api/v1/products/<id>/) detail, safe seller DTO, and capability flags."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.seller = User.objects.create_user(
+            email="seller.detail@example.com",
+            phone_number="09120001401",
+            first_name="Detail",
+            last_name="Seller",
+            password="StrongPassword!94",
+        )
+        cls.buyer = User.objects.create_user(
+            email="buyer.detail@example.com",
+            phone_number="09120001402",
+            first_name="Detail",
+            last_name="Buyer",
+            password="StrongPassword!94",
+        )
+        cls.category = Category.objects.create(name="Watches", slug="watches-pb09")
+        cls.available_direct = Product.objects.create(
+            seller=cls.seller,
+            category=cls.category,
+            title="Classic Watch",
+            description="Automatic movement",
+            price=Decimal("8500000.00"),
+            sale_type=Product.SaleType.DIRECT,
+            is_available=True,
+        )
+        cls.unavailable_direct = Product.objects.create(
+            seller=cls.seller,
+            category=cls.category,
+            title="Closed Watch",
+            description="No longer available",
+            price=Decimal("5000000.00"),
+            sale_type=Product.SaleType.DIRECT,
+            is_available=False,
+        )
+
+    def test_guest_and_buyer_detail_on_available_and_unavailable_product(self):
+        avail_url = reverse("catalog:product_detail_update", args=[self.available_direct.id])
+        guest_res = self.client.get(avail_url)
+        self.assertEqual(guest_res.status_code, 200)
+        body = guest_res.json()
+        self.assertIsNone(body["meta"])
+        self.assertIsNone(body["error"])
+        data = body["data"]
+        self.assertEqual(data["id"], self.available_direct.id)
+        self.assertEqual(data["price"], 8500000)
+        self.assertEqual(data["seller"], {"id": self.seller.id, "first_name": "Detail", "last_name": "Seller"})
+        for forbidden in ("email", "phone_number", "username"):
+            self.assertNotIn(forbidden, data["seller"])
+        self.assertEqual(
+            data["capabilities"],
+            {
+                "is_owner": False,
+                "can_edit": False,
+                "can_direct_purchase": True,
+                "can_bid": False,
+            },
+        )
+        self.assertIsNone(data["auction"])
+
+        # Unavailable product remains readable (DEC-05) with trading disabled.
+        unavail_url = reverse("catalog:product_detail_update", args=[self.unavailable_direct.id])
+        unavail_res = self.client.get(unavail_url)
+        self.assertEqual(unavail_res.status_code, 200)
+        unavail_data = unavail_res.json()["data"]
+        self.assertFalse(unavail_data["is_available"])
+        self.assertFalse(unavail_data["capabilities"]["can_direct_purchase"])
+        self.assertFalse(unavail_data["capabilities"]["can_bid"])
+
+    def test_owner_sees_is_owner_true_and_can_direct_purchase_false(self):
+        self.client.force_login(self.seller)
+        avail_url = reverse("catalog:product_detail_update", args=[self.available_direct.id])
+        res = self.client.get(avail_url)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(
+            res.json()["data"]["capabilities"],
+            {
+                "is_owner": True,
+                "can_edit": True,
+                "can_direct_purchase": False,
+                "can_bid": False,
+            },
+        )
+
+    def test_missing_product_returns_404_resource_not_found(self):
+        missing_url = reverse("catalog:product_detail_update", args=[999999])
+        res = self.client.get(missing_url)
+        self.assertEqual(res.status_code, 404)
+        self.assertEqual(
+            res.json(),
+            {
+                "data": None,
+                "error": {
+                    "code": "RESOURCE_NOT_FOUND",
+                    "message": "Product not found.",
+                },
+                "field_errors": {},
+            },
+        )

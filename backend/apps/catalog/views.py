@@ -237,9 +237,41 @@ def product_list_view(request):
     )
 
 
-@require_http_methods(["PATCH", "POST"])
-@api_login_required
+@require_http_methods(["GET", "PATCH", "POST"])
 def product_detail_update_view(request, product_id: int):
+    """OP-CAT-05 (GET) & OP-CAT-06 (PATCH/POST) /api/v1/products/{product_id}/."""
+    if request.method == "GET":
+        return _product_detail_get(request, product_id)
+    return _product_detail_patch(request, product_id)
+
+
+def _product_detail_get(request, product_id: int):
+    """OP-CAT-05: Public GET /api/v1/products/{product_id}/ with safe seller DTO."""
+    try:
+        product = (
+            Product.objects.select_related("category", "seller", "auction", "order")
+            .filter(pk=product_id)
+            .first()
+        )
+    except DatabaseError:
+        return json_error(
+            code="DATABASE_FAILURE",
+            message="An unexpected server error occurred. Please try again.",
+            status=500,
+        )
+
+    if product is None:
+        return json_error(
+            code="RESOURCE_NOT_FOUND",
+            message="Product not found.",
+            status=404,
+        )
+
+    return json_success(serialize_product_detail(product, request.user), status=200)
+
+
+@api_login_required
+def _product_detail_patch(request, product_id: int):
     """OP-CAT-06: PATCH/POST /api/v1/products/{product_id}/ with row-locked immutability."""
     content_type = (request.content_type or "").lower()
     if content_type.startswith("application/json"):
