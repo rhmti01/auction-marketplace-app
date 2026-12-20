@@ -1,12 +1,17 @@
+import io
+import json
+import tempfile
 from decimal import Decimal
 
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, connection, transaction
 from django.db.models.deletion import ProtectedError
-from django.test import TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from PIL import Image
 
 from apps.catalog.admin import CategoryAdmin
 from apps.catalog.models import Category, Product
@@ -318,3 +323,251 @@ class CategoryAdminTests(TestCase):
 
         self.product.refresh_from_db()
         self.assertIsNone(self.product.category)
+
+
+class ProductCreateApiTests(TestCase):
+    """OP-CAT-03 (POST /api/v1/products/) tests with CSRF, multipart, and BR-22."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.seller = User.objects.create_user(
+            email="seller.cat@example.com",
+            phone_number="09120001101",
+            first_name="Seller",
+            last_name="One",
+            password="StrongPassword!94",
+        )
+        cls.other_user = User.objects.create_user(
+            email="other.cat@example.com",
+            phone_number="09120001102",
+            first_name="Other",
+            last_name="User",
+            password="StrongPassword!94",
+        )
+        cls.category = Category.objects.create(name="Electronics", slug="electronics-api")
+        cls.csrf_url = reverse("accounts:csrf")
+        cls.login_url = reverse("accounts:login")
+        cls.products_url = reverse("catalog:product_list_create")
+
+    def setUp(self):
+        super().setUp()
+        self._tmp_media = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp_media.cleanup)
+        self._media_override = override_settings(MEDIA_ROOT=self._tmp_media.name)
+        self._media_override.enable()
+        self.addCleanup(self._media_override.disable)
+
+        self.client = Client(enforce_csrf_checks=True)
+        self.client.get(self.csrf_url)
+        self.csrf_token = self.client.cookies["csrftoken"].value
+
+    def _login_seller(self):
+        res = self.client.post(
+            self.login_url,
+            data=json.dumps(
+                {"identifier": "seller.cat@example.com", "password": "StrongPassword!94"}
+            ),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(res.status_code, 200)
+        self.csrf_token = self.client.cookies["csrftoken"].value
+
+    def _make_test_image(self, fmt="PNG", filename="test.png", content_type="image/png"):
+        buf = io.BytesIO()
+        Image.new("RGB", (10, 10), color="red").save(buf, format=fmt)
+        return SimpleUploadedFile(filename, buf.getvalue(), content_type=content_type)
+
+    def test_guest_and_csrf_enforcement(self):
+        guest_res = self.client.post(
+            self.products_url,
+            data=json.dumps(
+                {
+                    "title": "Phone",
+                    "description": "Nice phone",
+                    "price": 100000,
+                    "sale_type": "DIRECT",
+                }
+            ),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(guest_res.status_code, 401)
+        self.assertEqual(guest_res.json()["error"]["code"], "AUTH_REQUIRED")
+
+        self._login_seller()
+        no_csrf = self.client.post(
+            self.products_url,
+            data=json.dumps({}),
+            content_type="application/json",
+        )
+        self.assertEqual(no_csrf.status_code, 403)
+        self.assertEqual(no_csrf.json()["error"]["code"], "PERMISSION_DENIED")
+
+    def test_create_direct_product_json_with_and_without_category(self):
+        self._login_seller()
+
+        res_with_cat = self.client.post(
+            self.products_url,
+            data=json.dumps(
+                {
+                    "title": "  Mechanical Keyboard  ",
+                    "description": "  Tactile switches  ",
+                    "price": 2500000,
+                    "sale_type": "DIRECT",
+                    "category": self.category.id,
+                }
+            ),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(res_with_cat.status_code, 201)
+        body = res_with_cat.json()
+        self.assertIsNone(body["meta"])
+        self.assertIsNone(body["error"])
+        data = body["data"]
+        self.assertEqual(data["title"], "Mechanical Keyboard")
+        self.assertEqual(data["price"], 2500000)
+        self.assertEqual(data["sale_type"], "DIRECT")
+        self.assertTrue(data["is_available"])
+        self.assertIsNone(data["image_url"])
+        self.assertEqual(data["category"]["id"], self.category.id)
+        self.assertEqual(data["seller"], {"id": self.seller.id, "first_name": "Seller", "last_name": "One"})
+        for forbidden in ("email", "phone_number", "username"):
+            self.assertNotIn(forbidden, data["seller"])
+
+        res_no_cat = self.client.post(
+            self.products_url,
+            data=json.dumps(
+                {
+                    "title": "Uncategorized Item",
+                    "description": "No category",
+                    "price": 50000,
+                    "sale_type": "DIRECT",
+                }
+            ),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(res_no_cat.status_code, 201)
+        self.assertIsNone(res_no_cat.json()["data"]["category"])
+
+    def test_create_direct_product_multipart_with_valid_image(self):
+        self._login_seller()
+        image = self._make_test_image(fmt="JPEG", filename="item.jpg", content_type="image/jpeg")
+
+        res = self.client.post(
+            self.products_url,
+            data={
+                "title": "Camera",
+                "description": "DSLR camera",
+                "price": "12000000",
+                "sale_type": "DIRECT",
+                "category": str(self.category.id),
+                "image": image,
+            },
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(res.status_code, 201)
+        data = res.json()["data"]
+        self.assertIsNotNone(data["image_url"])
+        self.assertIn("/media/products/", data["image_url"])
+
+    def test_rejects_auction_fake_seller_invalid_price_and_invalid_image(self):
+        self._login_seller()
+        initial_count = Product.objects.count()
+
+        json_cases = [
+            (
+                "orphan_auction_br22",
+                {
+                    "title": "Auction Item",
+                    "description": "Should be blocked",
+                    "price": 100000,
+                    "sale_type": "AUCTION",
+                },
+                "sale_type",
+            ),
+            (
+                "fake_seller_br03",
+                {
+                    "title": "Spoofed Seller",
+                    "description": "Should be blocked",
+                    "price": 100000,
+                    "sale_type": "DIRECT",
+                    "seller": self.other_user.id,
+                },
+                "__all__",
+            ),
+            (
+                "zero_price",
+                {
+                    "title": "Free Item",
+                    "description": "Invalid price",
+                    "price": 0,
+                    "sale_type": "DIRECT",
+                },
+                "price",
+            ),
+            (
+                "decimal_price",
+                {
+                    "title": "Decimal Item",
+                    "description": "Invalid decimal price",
+                    "price": 100.5,
+                    "sale_type": "DIRECT",
+                },
+                "price",
+            ),
+        ]
+
+        for label, payload, expected_field in json_cases:
+            with self.subTest(case=label):
+                res = self.client.post(
+                    self.products_url,
+                    data=json.dumps(payload),
+                    content_type="application/json",
+                    HTTP_X_CSRFTOKEN=self.csrf_token,
+                )
+                self.assertEqual(res.status_code, 400)
+                body = res.json()
+                self.assertEqual(body["error"]["code"], "FIELD_INVALID")
+                self.assertIn(expected_field, body["field_errors"])
+
+        # Invalid image format
+        bad_file = SimpleUploadedFile("bad.txt", b"not-an-image", content_type="text/plain")
+        bad_img_res = self.client.post(
+            self.products_url,
+            data={
+                "title": "Bad Image",
+                "description": "Invalid file",
+                "price": "100000",
+                "sale_type": "DIRECT",
+                "image": bad_file,
+            },
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(bad_img_res.status_code, 400)
+        self.assertIn("image", bad_img_res.json()["field_errors"])
+
+        # Oversized image (> 5MB)
+        oversized = SimpleUploadedFile(
+            "big.png",
+            b"0" * (5 * 1024 * 1024 + 1),
+            content_type="image/png",
+        )
+        big_img_res = self.client.post(
+            self.products_url,
+            data={
+                "title": "Big Image",
+                "description": "Too large",
+                "price": "100000",
+                "sale_type": "DIRECT",
+                "image": oversized,
+            },
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+        self.assertEqual(big_img_res.status_code, 400)
+        self.assertIn("image", big_img_res.json()["field_errors"])
+
+        self.assertEqual(Product.objects.count(), initial_count)
