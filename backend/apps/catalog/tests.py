@@ -1,11 +1,12 @@
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.db import IntegrityError, connection, transaction
+from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.db.models.deletion import ProtectedError
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 
 from apps.catalog.admin import CategoryAdmin
@@ -318,3 +319,62 @@ class CategoryAdminTests(TestCase):
 
         self.product.refresh_from_db()
         self.assertIsNone(self.product.category)
+
+
+class CategoryApiTests(TestCase):
+    """OP-CAT-01 (GET /api/v1/categories/) public read-only endpoint tests."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.cat_b = Category.objects.create(name="Books", slug="books")
+        cls.cat_a = Category.objects.create(name="Art", slug="art")
+        cls.cat_c = Category.objects.create(name="Electronics", slug="electronics")
+        cls.url = reverse("catalog:category_list")
+
+    def test_public_get_returns_categories_ordered_by_name(self):
+        res = self.client.get(self.url)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(
+            res.json(),
+            {
+                "data": [
+                    {"id": self.cat_a.id, "name": "Art", "slug": "art"},
+                    {"id": self.cat_b.id, "name": "Books", "slug": "books"},
+                    {"id": self.cat_c.id, "name": "Electronics", "slug": "electronics"},
+                ],
+                "meta": None,
+                "error": None,
+            },
+        )
+
+    def test_empty_categories_returns_empty_list(self):
+        Category.objects.all().delete()
+        res = self.client.get(self.url)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json(), {"data": [], "meta": None, "error": None})
+
+    def test_non_get_methods_are_rejected(self):
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.get(reverse("accounts:csrf"))
+        token = csrf_client.cookies["csrftoken"].value
+
+        for method in ("post", "patch", "delete"):
+            with self.subTest(method=method):
+                res = getattr(csrf_client, method)(self.url, HTTP_X_CSRFTOKEN=token)
+                self.assertEqual(res.status_code, 405)
+
+    def test_database_error_returns_500_database_failure(self):
+        with patch.object(Category.objects, "order_by", side_effect=DatabaseError("db down")):
+            res = self.client.get(self.url)
+        self.assertEqual(res.status_code, 500)
+        self.assertEqual(
+            res.json(),
+            {
+                "data": None,
+                "error": {
+                    "code": "DATABASE_FAILURE",
+                    "message": "An unexpected server error occurred. Please try again.",
+                },
+                "field_errors": {},
+            },
+        )
