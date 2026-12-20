@@ -31,7 +31,7 @@ export function FoundationShellPage() {
   const { isAuthenticated } = useAuth();
 
   return (
-    <div className="space-y-12 py-4 sm:space-y-14 sm:py-8">
+    <div className="space-y-16 py-6 sm:space-y-24 sm:py-12">
       {/* بخش Hero */}
       <section
         aria-labelledby="landing-hero-heading"
@@ -106,7 +106,7 @@ export function FoundationShellPage() {
       </section>
 
       {/* بخش ۳ گام */}
-      <section aria-labelledby="how-it-works-heading" className="space-y-6">
+      <section aria-labelledby="how-it-works-heading" className="space-y-8">
         <h2
           id="how-it-works-heading"
           className="text-center text-lg font-extrabold text-[#0D2B59] sm:text-xl"
@@ -130,7 +130,7 @@ export function FoundationShellPage() {
       </section>
 
       {/* بخش دو مسیر شفاف معامله */}
-      <section aria-labelledby="two-paths-heading" className="space-y-6">
+      <section aria-labelledby="two-paths-heading" className="space-y-8">
         <h2
           id="two-paths-heading"
           className="text-center text-lg font-extrabold text-[#0D2B59] sm:text-xl"
