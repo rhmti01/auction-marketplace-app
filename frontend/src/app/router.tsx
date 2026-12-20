@@ -3,8 +3,10 @@ import { createBrowserRouter, type RouteObject } from "react-router";
 import { GuestOnlyRoute, ProtectedRoute } from "@/components/auth/RouteGuards";
 import { AppShell } from "@/components/layout/AppShell";
 import { CreateProductPage } from "@/pages/CreateProductPage";
+import { EditProductPage } from "@/pages/EditProductPage";
 import { FoundationShellPage } from "@/pages/FoundationShellPage";
 import { LoginPage } from "@/pages/LoginPage";
+import { MyProductsPage } from "@/pages/MyProductsPage";
 import { NotFoundShellPage } from "@/pages/NotFoundShellPage";
 import { ProfilePage } from "@/pages/ProfilePage";
 import { RegisterPage } from "@/pages/RegisterPage";
@@ -44,6 +46,14 @@ export const appRoutes: RouteObject[] = [
           {
             path: "products/new",
             element: <CreateProductPage />,
+          },
+          {
+            path: "seller/products",
+            element: <MyProductsPage />,
+          },
+          {
+            path: "products/:id/edit",
+            element: <EditProductPage />,
           },
         ],
       },
