@@ -41,7 +41,7 @@ describe("S1-PB02-FE-02 LoginPage (ACC-P02)", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole("heading", { level: 1, name: "زیرساخت فرانت‌اند آماده است" }),
+        screen.getByRole("heading", { level: 1, name: "خرید مستقیم یا رقابت در مزایده؛ شفاف، سریع و امن" }),
       ).toBeInTheDocument();
     });
 
@@ -121,7 +121,7 @@ describe("S1-PB02-FE-02 LoginPage (ACC-P02)", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole("heading", { level: 1, name: "زیرساخت فرانت‌اند آماده است" }),
+        screen.getByRole("heading", { level: 1, name: "خرید مستقیم یا رقابت در مزایده؛ شفاف، سریع و امن" }),
       ).toBeInTheDocument();
     });
   });

@@ -33,7 +33,7 @@ describe("S1-PB03-FE-01 Logout Action (ACC-P05)", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole("heading", { level: 1, name: "زیرساخت فرانت‌اند آماده است" }),
+        screen.getByRole("heading", { level: 1, name: "خرید مستقیم یا رقابت در مزایده؛ شفاف، سریع و امن" }),
       ).toBeInTheDocument();
     });
 

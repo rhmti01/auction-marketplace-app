@@ -59,11 +59,11 @@ export function AppShell() {
         {/* نوار اعتماد سرمه‌ای بالا */}
         <div className="bg-navy text-white">
           <div className="mx-auto flex h-9 max-w-6xl items-center justify-between px-4 text-xs sm:px-6">
-            <span className="font-medium text-auction">
-              تالار معاملات دیجیتال — بازارچه مزایده و فروش مستقیم
+            <span className="font-bold text-[#FFC226]">
+              مزایده نگار — سامانه شفاف فروش مستقیم و مزایده آنلاین کالا
             </span>
             <span className="hidden text-white/80 sm:inline">
-              احراز هویت امن نشست • بدون پرداخت آنلاین
+              حساب واحد خریدار و فروشنده • زمان مرجع سرور • بدون پرداخت آنلاین
             </span>
           </div>
         </div>
