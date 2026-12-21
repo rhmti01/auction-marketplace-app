@@ -154,7 +154,7 @@ export function MyProductsPage() {
             return (
               <Card
                 key={item.id}
-                className="flex flex-col justify-between overflow-hidden rounded-2xl border-[#E2E8F0] bg-white shadow-[0_4px_16px_rgba(13,43,89,0.04)]"
+                className="flex flex-col justify-between overflow-hidden rounded-2xl border-[#E2E8F0] bg-white pt-0 shadow-[0_4px_16px_rgba(13,43,89,0.04)]"
               >
                 <div>
                   <div className="aspect-[16/10] w-full overflow-hidden bg-[#F1F5F9]">
@@ -171,7 +171,7 @@ export function MyProductsPage() {
                     )}
                   </div>
 
-                  <CardHeader className="space-y-2.5 pb-3">
+                  <CardHeader className="space-y-2.5 pt-6 pb-3">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {item.sale_type === "DIRECT" ? (
                         <Badge className="border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]">

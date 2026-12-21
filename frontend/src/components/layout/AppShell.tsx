@@ -59,7 +59,7 @@ export function AppShell() {
 
   return (
     <div dir="rtl" lang="fa" className="bg-background text-foreground flex min-h-screen flex-col">
-      <header className="bg-card border-b border-border">
+      <header className="bg-card sticky top-0 z-50 border-b border-border">
         {/* نوار اعتماد سرمه‌ای بالا */}
         <div className="bg-navy text-white">
           <div className="mx-auto flex h-9 max-w-6xl items-center justify-between px-4 text-xs sm:px-6">
