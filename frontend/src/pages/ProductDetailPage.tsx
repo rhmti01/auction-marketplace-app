@@ -384,7 +384,7 @@ export function ProductDetailPage() {
                         : "h-10 w-full rounded-xl bg-[#059669] text-xs font-bold text-white opacity-80 sm:text-sm"
                     }
                   >
-                    غیر فعال
+                    {isAuction ? "ثبت پیشنهاد مزایده" : "ادامه و تأیید خرید مستقیم"}
                   </Button>
                 </div>
               )}
