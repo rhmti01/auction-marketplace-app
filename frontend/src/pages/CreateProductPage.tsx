@@ -11,6 +11,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { createProduct, fetchCategories } from "@/lib/catalog";
 import { applyServerErrorEnvelope } from "@/lib/forms";
 import { HttpTransportError } from "@/lib/http";
@@ -81,6 +84,7 @@ export function CreateProductPage() {
   });
 
   const saleType = useWatch({ control, name: "sale_type" });
+  const selectedCategory = useWatch({ control, name: "category" });
 
   useEffect(() => {
     let active = true;
@@ -261,14 +265,13 @@ export function CreateProductPage() {
                 <label htmlFor="title" className="block text-sm font-bold text-[#0D2B59]">
                   عنوان کالا * (حداکثر ۲۰۰ کاراکتر)
                 </label>
-                <input
+                <Input
                   id="title"
                   type="text"
                   maxLength={200}
                   placeholder="مثال: ساعت مچی مکانیکی سیکو ۵ اتوماتیک کلکسیونی"
                   aria-invalid={Boolean(errors.title)}
                   aria-describedby={errors.title ? "title-error" : undefined}
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] transition-colors outline-none focus:border-[#0D47A1] focus:ring-2 focus:ring-[#0D47A1]/20"
                   {...register("title", {
                     validate: (value) => {
                       const trimmed = value.trim();
@@ -294,13 +297,12 @@ export function CreateProductPage() {
                 <label htmlFor="description" className="block text-sm font-bold text-[#0D2B59]">
                   توضیحات کالا *
                 </label>
-                <textarea
+                <Textarea
                   id="description"
                   rows={4}
                   placeholder="مشخصات ظاهری، وضعیت سلامت، لوازم همراه و نکات تحویل کالا را بنویسید..."
                   aria-invalid={Boolean(errors.description)}
                   aria-describedby={errors.description ? "description-error" : undefined}
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] transition-colors outline-none focus:border-[#0D47A1] focus:ring-2 focus:ring-[#0D47A1]/20"
                   {...register("description", {
                     validate: (value) =>
                       value.trim().length > 0 ? true : "توضیحات کالا الزامی است.",
@@ -319,23 +321,19 @@ export function CreateProductPage() {
                   <label htmlFor="category" className="block text-sm font-bold text-[#0D2B59]">
                     دسته‌بندی (اختیاری)
                   </label>
-                  <select
+                  <Select
                     id="category"
+                    value={selectedCategory}
+                    onValueChange={(val) => setValue("category", val, { shouldDirty: true })}
                     disabled={loadingCategories}
+                    placeholder={loadingCategories ? "در حال بارگذاری دسته‌بندی‌ها..." : "بدون دسته‌بندی"}
                     aria-invalid={Boolean(errors.category)}
                     aria-describedby={errors.category ? "category-error" : undefined}
-                    className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] transition-colors outline-none focus:border-[#0D47A1] focus:ring-2 focus:ring-[#0D47A1]/20 disabled:cursor-not-allowed disabled:bg-[#F1F5F9]"
-                    {...register("category")}
-                  >
-                    <option value="">
-                      {loadingCategories ? "در حال بارگذاری دسته‌بندی‌ها..." : "بدون دسته‌بندی"}
-                    </option>
-                    {categories.map((cat) => (
-                      <option key={cat.id} value={String(cat.id)}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
+                    options={[
+                      { value: "", label: loadingCategories ? "در حال بارگذاری دسته‌بندی‌ها..." : "بدون دسته‌بندی" },
+                      ...categories.map((cat) => ({ value: String(cat.id), label: cat.name })),
+                    ]}
+                  />
                   {categoriesError ? (
                     <p className="text-xs text-[#64748B]">{categoriesError}</p>
                   ) : null}
@@ -352,7 +350,7 @@ export function CreateProductPage() {
                       ? "قیمت پایه مزایده (تومان) *"
                       : "قیمت فروش مستقیم (تومان) *"}
                   </label>
-                  <input
+                  <Input
                     id="price"
                     type="number"
                     inputMode="numeric"
@@ -361,12 +359,7 @@ export function CreateProductPage() {
                     placeholder="مثال: ۱۲۵۰۰۰۰۰"
                     aria-invalid={Boolean(errors.price)}
                     aria-describedby={errors.price ? "price-error" : undefined}
-                    className={cn(
-                      "w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#0F172A] transition-colors outline-none focus:ring-2",
-                      saleType === "AUCTION"
-                        ? "border-[#FCD34D] bg-[#FFFBEB]/40 focus:border-[#F59E0B] focus:ring-[#F59E0B]/20"
-                        : "border-[#CBD5E1] focus:border-[#0D47A1] focus:ring-[#0D47A1]/20",
-                    )}
+                    className={cn(saleType === "AUCTION" ? "border-[#FCD34D] bg-[#FFFBEB]/40 focus-visible:border-[#F59E0B]" : undefined)}
                     {...register("price", {
                       validate: (value) => {
                         const trimmed = value.trim();
@@ -404,24 +397,24 @@ export function CreateProductPage() {
                       <label htmlFor="auction_start_slot" className="block text-xs font-semibold text-[#92400E]">
                         زمان شروع مزایده
                       </label>
-                      <input
+                      <Input
                         id="auction_start_slot"
                         type="text"
                         disabled
                         placeholder="انتخاب تاریخ و ساعت شروع (اسپرینت ۳)"
-                        className="w-full cursor-not-allowed rounded-lg border border-[#FDE68A] bg-white/70 px-3 py-2 text-xs text-[#64748B]"
+                        className="h-9 rounded-lg border-[#FDE68A] bg-white/70 px-3 text-xs"
                       />
                     </div>
                     <div className="space-y-1">
                       <label htmlFor="auction_end_slot" className="block text-xs font-semibold text-[#92400E]">
                         زمان پایان مزایده
                       </label>
-                      <input
+                      <Input
                         id="auction_end_slot"
                         type="text"
                         disabled
                         placeholder="انتخاب تاریخ و ساعت پایان (اسپرینت ۳)"
-                        className="w-full cursor-not-allowed rounded-lg border border-[#FDE68A] bg-white/70 px-3 py-2 text-xs text-[#64748B]"
+                        className="h-9 rounded-lg border-[#FDE68A] bg-white/70 px-3 text-xs"
                       />
                     </div>
                   </div>

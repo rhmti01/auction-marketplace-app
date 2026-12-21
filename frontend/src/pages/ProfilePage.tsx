@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { useAuth } from "@/app/auth-context";
 import { PasswordChangeForm } from "@/components/profile/PasswordChangeForm";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Card,
   CardContent,
@@ -181,12 +182,11 @@ export function ProfilePage() {
                 >
                   نام
                 </label>
-                <input
+                <Input
                   id="profile_first_name"
                   type="text"
                   autoComplete="given-name"
                   aria-invalid={Boolean(errors.first_name)}
-                  className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
                   {...register("first_name", {
                     required: "نام الزامی است.",
                     validate: (value) => value.trim().length > 0 || "نام نمی‌تواند خالی باشد.",
@@ -206,12 +206,11 @@ export function ProfilePage() {
                 >
                   نام خانوادگی
                 </label>
-                <input
+                <Input
                   id="profile_last_name"
                   type="text"
                   autoComplete="family-name"
                   aria-invalid={Boolean(errors.last_name)}
-                  className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
                   {...register("last_name", {
                     required: "نام خانوادگی الزامی است.",
                     validate: (value) =>
@@ -234,7 +233,7 @@ export function ProfilePage() {
                 >
                   ایمیل
                 </label>
-                <input
+                <Input
                   id="profile_email"
                   type="email"
                   dir="ltr"
@@ -242,7 +241,7 @@ export function ProfilePage() {
                   disabled
                   tabIndex={-1}
                   value={profile?.email ?? ""}
-                  className="pointer-events-none h-11 w-full cursor-not-allowed select-none rounded-xl border border-[#E2E8F0] bg-[#F1F5F9] px-3.5 text-left text-sm text-[#64748B]"
+                  className="pointer-events-none select-none text-left"
                 />
               </div>
 
@@ -253,7 +252,7 @@ export function ProfilePage() {
                 >
                   شماره موبایل
                 </label>
-                <input
+                <Input
                   id="profile_phone_number"
                   type="tel"
                   dir="ltr"
@@ -261,7 +260,7 @@ export function ProfilePage() {
                   disabled
                   tabIndex={-1}
                   value={profile?.phone_number ?? ""}
-                  className="pointer-events-none h-11 w-full cursor-not-allowed select-none rounded-xl border border-[#E2E8F0] bg-[#F1F5F9] px-3.5 text-left text-sm text-[#64748B]"
+                  className="pointer-events-none select-none text-left"
                 />
               </div>
             </div>

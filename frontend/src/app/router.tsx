@@ -2,6 +2,7 @@ import { createBrowserRouter, type RouteObject } from "react-router";
 
 import { GuestOnlyRoute, ProtectedRoute } from "@/components/auth/RouteGuards";
 import { AppShell } from "@/components/layout/AppShell";
+import { CatalogPage } from "@/pages/CatalogPage";
 import { CreateProductPage } from "@/pages/CreateProductPage";
 import { EditProductPage } from "@/pages/EditProductPage";
 import { FoundationShellPage } from "@/pages/FoundationShellPage";
@@ -12,7 +13,7 @@ import { ProfilePage } from "@/pages/ProfilePage";
 import { RegisterPage } from "@/pages/RegisterPage";
 
 /**
- * پیکربندی مسیرهای برنامه منطبق با مسیرهای محصول در DEC-28 و حفاظت مسیرها.
+ * پیکربندی مسیرهای برنامه منطبق با مسیرهای محصول در DEC-15 و DEC-28 و حفاظت مسیرها.
  */
 export const appRoutes: RouteObject[] = [
   {
@@ -22,6 +23,10 @@ export const appRoutes: RouteObject[] = [
       {
         index: true,
         element: <FoundationShellPage />,
+      },
+      {
+        path: "products",
+        element: <CatalogPage />,
       },
       {
         element: <GuestOnlyRoute />,

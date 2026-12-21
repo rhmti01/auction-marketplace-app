@@ -83,7 +83,7 @@ describe("S2-PB06-FE-01 CreateProductPage (CAT-P03)", () => {
     expect(container.querySelector(".lg\\:col-span-4")).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getByRole("option", { name: FIRST_CATEGORY.name })).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: /دسته‌بندی/i })).not.toBeDisabled();
     });
 
     expect(screen.queryByLabelText(/seller/i)).not.toBeInTheDocument();
@@ -102,7 +102,7 @@ describe("S2-PB06-FE-01 CreateProductPage (CAT-P03)", () => {
     render(<App router={router} />);
 
     await waitFor(() => {
-      expect(screen.getByRole("option", { name: FIRST_CATEGORY.name })).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: /دسته‌بندی/i })).not.toBeDisabled();
     });
 
     await user.type(screen.getByLabelText(/عنوان کالا/i), "دوربین آنالوگ کلکسیونی");
@@ -144,7 +144,7 @@ describe("S2-PB06-FE-01 CreateProductPage (CAT-P03)", () => {
     render(<App router={router} />);
 
     await waitFor(() => {
-      expect(screen.getByRole("option", { name: FIRST_CATEGORY.name })).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: /دسته‌بندی/i })).not.toBeDisabled();
     });
 
     const fileInput = screen.getByLabelText(/برای انتخاب تصویر کلیک کنید/i) as HTMLInputElement;
@@ -159,7 +159,8 @@ describe("S2-PB06-FE-01 CreateProductPage (CAT-P03)", () => {
     await user.upload(fileInput, secondFile);
     expect(screen.getByAltText("پیش‌نمایش camera.webp")).toBeInTheDocument();
 
-    await user.selectOptions(screen.getByLabelText(/دسته‌بندی/i), String(FIRST_CATEGORY.id));
+    await user.click(screen.getByRole("combobox", { name: /دسته‌بندی/i }));
+    await user.click(screen.getByRole("option", { name: FIRST_CATEGORY.name }));
     await user.type(screen.getByLabelText(/عنوان کالا/i), "ساعت سیکو ۵");
     await user.type(screen.getByLabelText(/توضیحات کالا/i), "اصل ژاپن در حد نو");
     await user.type(screen.getByLabelText(/قیمت فروش مستقیم/i), "12500000");
@@ -247,7 +248,7 @@ describe("S2-PB06-FE-01 CreateProductPage (CAT-P03)", () => {
     render(<App router={router} />);
 
     await waitFor(() => {
-      expect(screen.getByRole("option", { name: FIRST_CATEGORY.name })).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: /دسته‌بندی/i })).not.toBeDisabled();
     });
 
     await user.type(screen.getByLabelText(/عنوان کالا/i), "کالای تستی");

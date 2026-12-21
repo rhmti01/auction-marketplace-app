@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Card,
   CardContent,
@@ -100,13 +101,13 @@ export function PasswordChangeForm() {
             <label htmlFor="current_password" className="block text-sm font-semibold text-[#0D2B59]">
               گذرواژه فعلی
             </label>
-            <input
+            <Input
               id="current_password"
               type="password"
               dir="ltr"
               autoComplete="current-password"
               aria-invalid={Boolean(errors.current_password)}
-              className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-left text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
+              className="text-left"
               {...register("current_password", {
                 required: "گذرواژه فعلی الزامی است.",
               })}
@@ -123,13 +124,13 @@ export function PasswordChangeForm() {
               <label htmlFor="new_password" className="block text-sm font-semibold text-[#0D2B59]">
                 گذرواژه جدید
               </label>
-              <input
+              <Input
                 id="new_password"
                 type="password"
                 dir="ltr"
                 autoComplete="new-password"
                 aria-invalid={Boolean(errors.new_password)}
-                className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-left text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
+                className="text-left"
                 {...register("new_password", {
                   required: "گذرواژه جدید الزامی است.",
                   minLength: {
@@ -152,13 +153,13 @@ export function PasswordChangeForm() {
               >
                 تکرار گذرواژه جدید
               </label>
-              <input
+              <Input
                 id="new_password_confirmation"
                 type="password"
                 dir="ltr"
                 autoComplete="new-password"
                 aria-invalid={Boolean(errors.new_password_confirmation)}
-                className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-left text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
+                className="text-left"
                 {...register("new_password_confirmation", {
                   required: "تکرار گذرواژه جدید الزامی است.",
                   validate: (value, formValues) =>
