@@ -144,7 +144,7 @@ export function MyProductsPage() {
           </CardHeader>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="animate-page-enter grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => {
             const hasLocks =
               item.edit_locks.sale_type_locked ||

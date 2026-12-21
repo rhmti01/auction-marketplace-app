@@ -162,7 +162,7 @@ export function Select({
           id={listboxId}
           role="listbox"
           data-slot="select-content"
-          className="absolute right-0 left-0 z-50 mt-1.5 max-h-60 overflow-auto rounded-xl border border-border bg-card p-1.5 shadow-[0_12px_32px_rgba(13,43,89,0.12)]"
+          className="animate-popover-enter absolute space-y-1 right-0 left-0 z-50 mt-1.5 max-h-60 overflow-auto rounded-xl border border-border bg-card p-1.5 shadow-[0_12px_32px_rgba(13,43,89,0.12)]"
         >
           {options.map((option, index) => {
             const isSelected = option.value === value;

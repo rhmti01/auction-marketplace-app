@@ -9,6 +9,7 @@ import { FoundationShellPage } from "@/pages/FoundationShellPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { MyProductsPage } from "@/pages/MyProductsPage";
 import { NotFoundShellPage } from "@/pages/NotFoundShellPage";
+import { ProductDetailPage } from "@/pages/ProductDetailPage";
 import { ProfilePage } from "@/pages/ProfilePage";
 import { RegisterPage } from "@/pages/RegisterPage";
 
@@ -27,6 +28,10 @@ export const appRoutes: RouteObject[] = [
       {
         path: "products",
         element: <CatalogPage />,
+      },
+      {
+        path: "products/:id",
+        element: <ProductDetailPage />,
       },
       {
         element: <GuestOnlyRoute />,

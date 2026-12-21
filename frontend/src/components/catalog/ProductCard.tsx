@@ -23,7 +23,8 @@ export function ProductCard({ product }: ProductCardProps) {
   const isAuction = product.sale_type === "AUCTION";
 
   return (
-    <Card className="flex h-full flex-col justify-between overflow-hidden rounded-2xl border-[#E2E8F0] bg-white pt-0 pb-5 shadow-[0_4px_16px_rgba(13,43,89,0.04)] transition-shadow hover:shadow-[0_10px_28px_rgba(13,43,89,0.08)]">
+    <Card className="flex h-full flex-col justify-between overflow-hidden rounded-2xl border-[#E2E8F0] bg-white pt-0 pb-5
+     shadow-[0_4px_16px_rgba(13,43,89,0.04)] transition-shadow hover:shadow-[0_10px_28px_rgba(13,43,89,0.08)]">
       <div>
         <div
           className={
@@ -69,7 +70,7 @@ export function ProductCard({ product }: ProductCardProps) {
             ) : null}
           </div>
 
-          <CardTitle className="line-clamp-2 min-h-[2.75rem] text-sm font-extrabold leading-relaxed text-[#0D2B59] sm:text-base">
+          <CardTitle className="line-clamp-2 min-h-[0.5rem] text-sm font-extrabold leading-relaxed text-[#0D2B59] sm:text-base">
             {product.title}
           </CardTitle>
 
@@ -90,7 +91,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </CardHeader>
       </div>
 
-      <CardContent className="pt-2">
+      <CardContent className="pt-0">
         <Button
           asChild
           className={

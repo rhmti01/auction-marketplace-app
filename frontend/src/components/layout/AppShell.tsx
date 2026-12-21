@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 
 import { useAuth } from "@/app/auth-context";
 import { BrandLogo } from "@/components/brand";
@@ -36,6 +36,7 @@ const AUTH_NAV_ITEMS: readonly NavItem[] = [
  */
 export function AppShell() {
   const { isAuthenticated, clearSession } = useAuth();
+  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -85,7 +86,7 @@ export function AppShell() {
           {/* کپسول ناوبری مرکزی بدون آیکون */}
           <nav
             aria-label="ناوبری اصلی"
-            className="hidden items-center gap-1 rounded-full border border-border bg-secondary/50 p-1 md:flex"
+            className="hidden items-center gap-1 rounded-lg border border-border bg-secondary/50 p-1 md:flex"
           >
             {navItems.map((item) => (
               <NavLink
@@ -94,7 +95,7 @@ export function AppShell() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+                    "rounded-lg px-4 py-1.5 text-sm font-medium transition-colors",
                     isActive
                       ? "bg-[#E8EFFA] text-[#0D47A1]"
                       : "text-muted-foreground hover:text-foreground",
@@ -206,7 +207,9 @@ export function AppShell() {
       </header>
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-8 sm:px-6">
-        <Outlet />
+        <div key={location.pathname} className="animate-page-enter flex flex-1 flex-col">
+          <Outlet />
+        </div>
       </main>
     </div>
   );
