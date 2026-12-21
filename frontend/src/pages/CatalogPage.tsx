@@ -187,7 +187,7 @@ export function CatalogPage() {
             کاتالوگ کالاها
           </h1>
           <p className="text-xs leading-relaxed text-[#64748B] sm:text-sm">
-            کالاهای ثبت‌شده را بر اساس عنوان جستجو کنید و هم‌زمان بر پایه دسته‌بندی فیلتر نمایید.
+            کالاهای ثبت‌شده را بر اساس عنوان جستجو کنید و هم‌زمان با دسته‌بندی فیلتر نمایید.
             فروش مستقیم با رنگ سبز و مزایده آنلاین با رنگ زرد مشخص شده‌اند.
           </p>
         </div>
@@ -313,17 +313,32 @@ export function CatalogPage() {
       ) : null}
 
       {/* وضعیت لودینگ، خالی یا گرید کالاها */}
-      {loading ? (
-        <CatalogSkeleton count={4} />
-      ) : !errorMessage && products.length === 0 ? (
-        <EmptyCatalogState hasFilters={hasFilters} onResetFilters={handleResetFilters} />
-      ) : !errorMessage ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      ) : null}
+      <div className="min-h-[24rem]">
+        {loading ? (
+          <div className="animate-page-enter">
+            <CatalogSkeleton count={4} />
+          </div>
+        ) : !errorMessage && products.length === 0 ? (
+          <div className="animate-page-enter">
+            <EmptyCatalogState hasFilters={hasFilters} onResetFilters={handleResetFilters} />
+          </div>
+        ) : !errorMessage ? (
+          <div
+            key={`${urlSearch}|${urlCategory}|${urlPage}`}
+            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {products.map((product, index) => (
+              <div
+                key={product.id}
+                className="animate-card-enter h-full"
+                style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
+              >
+                <ProductCard product={product} />
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </div>
 
       {/* صفحه‌بندی (DEC-27: ۱۲ آیتم در هر صفحه) */}
       {!loading && meta && meta.total_pages > 1 ? (
