@@ -108,7 +108,17 @@ describe("S1-PB03-FE-01 Logout Action (ACC-P05)", () => {
           { status: 200, headers: { "Content-Type": "application/json" } },
         );
       }
-      return pendingLogout;
+      if (input === ACCOUNTS_ENDPOINTS.OP_ACC_04.path) {
+        return pendingLogout;
+      }
+      return new Response(
+        JSON.stringify({
+          data: [],
+          meta: { page: 1, page_size: 12, total_items: 0, total_pages: 0 },
+          error: null,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
     });
     vi.stubGlobal("fetch", fetchMock);
 

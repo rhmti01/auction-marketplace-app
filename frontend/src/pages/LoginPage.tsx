@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/app/auth-context";
 import { BrandLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Card,
   CardContent,
@@ -127,13 +128,13 @@ export function LoginPage() {
               <label htmlFor="identifier" className="block text-sm font-semibold text-[#0D2B59]">
                 ایمیل یا شماره موبایل
               </label>
-              <input
+              <Input
                 id="identifier"
                 type="text"
                 dir="ltr"
                 autoComplete="username"
                 aria-invalid={Boolean(errors.identifier)}
-                className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-left text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
+                className="text-left"
                 {...register("identifier", {
                   required: "ایمیل یا شماره موبایل الزامی است.",
                 })}
@@ -149,13 +150,13 @@ export function LoginPage() {
               <label htmlFor="password" className="block text-sm font-semibold text-[#0D2B59]">
                 گذرواژه
               </label>
-              <input
+              <Input
                 id="password"
                 type="password"
                 dir="ltr"
                 autoComplete="current-password"
                 aria-invalid={Boolean(errors.password)}
-                className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-left text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
+                className="text-left"
                 {...register("password", {
                   required: "گذرواژه الزامی است.",
                 })}

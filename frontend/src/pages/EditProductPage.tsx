@@ -12,6 +12,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { fetchCategories, fetchProductDetail, updateProduct } from "@/lib/catalog";
 import { applyServerErrorEnvelope } from "@/lib/forms";
 import { HttpTransportError } from "@/lib/http";
@@ -99,6 +102,7 @@ export function EditProductPage() {
   });
 
   const saleType = useWatch({ control, name: "sale_type" });
+  const selectedCategory = useWatch({ control, name: "category" });
 
   useEffect(() => {
     if (productId === null) {
@@ -396,13 +400,12 @@ export function EditProductPage() {
                 <label htmlFor="title" className="block text-sm font-bold text-[#0D2B59]">
                   عنوان کالا * (حداکثر ۲۰۰ کاراکتر)
                 </label>
-                <input
+                <Input
                   id="title"
                   type="text"
                   maxLength={200}
                   aria-invalid={Boolean(errors.title)}
                   aria-describedby={errors.title ? "title-error" : undefined}
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] outline-none focus:border-[#0D47A1] focus:ring-2 focus:ring-[#0D47A1]/20"
                   {...register("title", {
                     validate: (value) => {
                       const trimmed = value.trim();
@@ -428,12 +431,11 @@ export function EditProductPage() {
                 <label htmlFor="description" className="block text-sm font-bold text-[#0D2B59]">
                   توضیحات کالا *
                 </label>
-                <textarea
+                <Textarea
                   id="description"
                   rows={4}
                   aria-invalid={Boolean(errors.description)}
                   aria-describedby={errors.description ? "description-error" : undefined}
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] outline-none focus:border-[#0D47A1] focus:ring-2 focus:ring-[#0D47A1]/20"
                   {...register("description", {
                     validate: (value) =>
                       value.trim().length > 0 ? true : "توضیحات کالا الزامی است.",
@@ -452,20 +454,18 @@ export function EditProductPage() {
                   <label htmlFor="category" className="block text-sm font-bold text-[#0D2B59]">
                     دسته‌بندی (اختیاری)
                   </label>
-                  <select
+                  <Select
                     id="category"
+                    value={selectedCategory}
+                    onValueChange={(val) => setValue("category", val, { shouldDirty: true })}
+                    placeholder="بدون دسته‌بندی"
                     aria-invalid={Boolean(errors.category)}
                     aria-describedby={errors.category ? "category-error" : undefined}
-                    className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] outline-none focus:border-[#0D47A1] focus:ring-2 focus:ring-[#0D47A1]/20"
-                    {...register("category")}
-                  >
-                    <option value="">بدون دسته‌بندی</option>
-                    {categories.map((cat) => (
-                      <option key={cat.id} value={String(cat.id)}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
+                    options={[
+                      { value: "", label: "بدون دسته‌بندی" },
+                      ...categories.map((cat) => ({ value: String(cat.id), label: cat.name })),
+                    ]}
+                  />
                   {errors.category ? (
                     <p id="category-error" className="text-xs font-medium text-[#DC2626]">
                       {errors.category.message}
@@ -485,7 +485,7 @@ export function EditProductPage() {
                       </span>
                     ) : null}
                   </div>
-                  <input
+                  <Input
                     id="price"
                     type="number"
                     inputMode="numeric"
@@ -495,7 +495,6 @@ export function EditProductPage() {
                     readOnly={locks.price_locked}
                     aria-invalid={Boolean(errors.price)}
                     aria-describedby={errors.price ? "price-error" : undefined}
-                    className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] outline-none focus:border-[#0D47A1] focus:ring-2 focus:ring-[#0D47A1]/20 disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
                     {...register("price", {
                       validate: (value) => {
                         if (locks.price_locked) {

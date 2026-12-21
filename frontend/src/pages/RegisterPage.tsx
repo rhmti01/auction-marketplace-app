@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 
 import { BrandLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Card,
   CardContent,
@@ -150,12 +151,11 @@ export function RegisterPage() {
                 <label htmlFor="first_name" className="block text-sm font-semibold text-[#0D2B59]">
                   نام
                 </label>
-                <input
+                <Input
                   id="first_name"
                   type="text"
                   autoComplete="given-name"
                   aria-invalid={Boolean(errors.first_name)}
-                  className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
                   {...register("first_name", {
                     required: "نام الزامی است.",
                   })}
@@ -171,12 +171,11 @@ export function RegisterPage() {
                 <label htmlFor="last_name" className="block text-sm font-semibold text-[#0D2B59]">
                   نام خانوادگی
                 </label>
-                <input
+                <Input
                   id="last_name"
                   type="text"
                   autoComplete="family-name"
                   aria-invalid={Boolean(errors.last_name)}
-                  className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
                   {...register("last_name", {
                     required: "نام خانوادگی الزامی است.",
                   })}
@@ -193,14 +192,14 @@ export function RegisterPage() {
               <label htmlFor="email" className="block text-sm font-semibold text-[#0D2B59]">
                 ایمیل
               </label>
-              <input
+              <Input
                 id="email"
                 type="email"
                 dir="ltr"
                 autoComplete="email"
                 placeholder="name@example.com"
                 aria-invalid={Boolean(errors.email)}
-                className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-left text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
+                className="text-left"
                 {...register("email", {
                   required: "ایمیل الزامی است.",
                 })}
@@ -216,7 +215,7 @@ export function RegisterPage() {
               <label htmlFor="phone_number" className="block text-sm font-semibold text-[#0D2B59]">
                 شماره موبایل (۱۱ رقم)
               </label>
-              <input
+              <Input
                 id="phone_number"
                 type="tel"
                 dir="ltr"
@@ -224,7 +223,7 @@ export function RegisterPage() {
                 autoComplete="tel"
                 placeholder="09123456789"
                 aria-invalid={Boolean(errors.phone_number)}
-                className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-left text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
+                className="text-left"
                 {...register("phone_number", {
                   required: "شماره موبایل الزامی است.",
                   pattern: {
@@ -245,13 +244,13 @@ export function RegisterPage() {
                 <label htmlFor="password" className="block text-sm font-semibold text-[#0D2B59]">
                   گذرواژه
                 </label>
-                <input
+                <Input
                   id="password"
                   type="password"
                   dir="ltr"
                   autoComplete="new-password"
                   aria-invalid={Boolean(errors.password)}
-                  className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-left text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
+                  className="text-left"
                   {...register("password", {
                     required: "گذرواژه الزامی است.",
                     minLength: {
@@ -274,13 +273,13 @@ export function RegisterPage() {
                 >
                   تکرار گذرواژه
                 </label>
-                <input
+                <Input
                   id="password_confirmation"
                   type="password"
                   dir="ltr"
                   autoComplete="new-password"
                   aria-invalid={Boolean(errors.password_confirmation)}
-                  className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-left text-sm text-[#0F172A] outline-none transition-colors focus-visible:border-[#0D47A1] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#0D47A1]/20"
+                  className="text-left"
                   {...register("password_confirmation", {
                     required: "تکرار گذرواژه الزامی است.",
                     validate: (value, formValues) =>
