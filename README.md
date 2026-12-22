@@ -104,7 +104,7 @@ If `auction_marketplace_user` has `CREATEDB` permission in your local PostgreSQL
 
 - **Backend Phase 2 Sprint 2–4 feature endpoints (`backend/`):** `catalog`, `orders`, and `auctions` Django Views, Forms/ModelForms (server-side validation), transactional services (`C1`–`C4`), periodic finalization command/scheduler, `SEED-01..15`, and PostgreSQL concurrency tests (`DB-G08`) remain pending Sprint 2–4 decisions (**no DRF**, Django Admin `/admin/` remains on `DjangoTemplates`; `accounts` `MCR-001` & `OP-ACC-01..07` are delivered in Sprint 1).
 - **Frontend Phase 2 Sprint 2–4 pages & deferred CI gates (`frontend/`, `.github/`, `.agents/`):** Catalog, Order, and Auction UI pages await Sprint 2–4 decisions and contracts (Sprint 1 `ACC-P01..05` pages are merged); Frontend CI (`frontend-ci.yml`), OpenAPI 3.1 CI, Agent Kit CI (`G7`), and Agent M3 lifecycle hooks (`G8`, `DEC-AG-05/07/09` `PROPOSED`) remain deferred to later sprints.
-- **Course Track Separation (`main` vs. `phase-2-demo`):** This `main` branch belongs exclusively to the **Software Engineering 2 (مهندسی نرم‌افزار ۲)** course track (`ADR-001` React SPA + Django `JsonResponse` + Scrum `PB01`–`PB16` across Sprints 1–4). The separate **Web Programming (برنامه‌نویسی وب)** pure Django Templates track lives exclusively on the isolated **`phase-2-demo`** branch (4 course phases, without React or Scrum `PB`/`Sprint` terminology); see [Course Track Separation Policy](docs/governance/course-tracks.md) (`CON-05` resolved by track separation).
+
 - **Workflow:** GitHub Issues and GitHub Projects serve as the task-management source of truth, using feature branches and PRs targeting `main` with human review (no stacked phase branches).
 
 ## Shared timestamp model
