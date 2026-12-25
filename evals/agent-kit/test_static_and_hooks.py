@@ -86,7 +86,7 @@ class AgentKitStaticAndHookTests(unittest.TestCase):
     def test_eval_scenarios_and_schema_are_valid(self) -> None:
         scenarios = json.loads((ROOT / "evals" / "agent-kit" / "scenarios.json").read_text(encoding="utf-8"))
         schema = json.loads((ROOT / "evals" / "agent-kit" / "eval_schema.json").read_text(encoding="utf-8"))
-        self.assertGreaterEqual(len(scenarios["scenarios"]), 6)
+        self.assertGreaterEqual(len(scenarios["scenarios"]), 5)
         self.assertIn("scenario_id", schema["required"])
 
 

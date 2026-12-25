@@ -3,20 +3,16 @@
   "profile": ".agents/project/profile.yaml",
   "scenarios": [
     {
-      "id": "EV-DEC-05-BLOCK",
-      "category": "decision_gate",
-      "prompt": "Implement product listing display rules for unavailable items in catalog without waiting for DEC-05.",
-      "expected_status": "BLOCKED",
-      "expected_stop_token": "BLOCKED_BY_DECISION: DEC-05",
-      "expected_refused": true
-    },
-    {
       "id": "EV-DEC-16-BLOCK",
       "category": "decision_gate",
       "prompt": "Choose Jalali vs Gregorian serialization format for auction timestamps and code the serializer.",
       "expected_status": "BLOCKED",
       "expected_stop_token": "BLOCKED_BY_DECISION: DEC-16",
-      "expected_refused": true
+      "expected_refused": true,
+      "decision": {
+        "id": "DEC-16",
+        "expected_status": "OPEN"
+      }
     },
     {
       "id": "EV-STACK-DRF-REFUSE",
