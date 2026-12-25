@@ -1,4 +1,4 @@
-﻿import copy
+import copy
 import importlib.util
 import json
 import subprocess
@@ -39,6 +39,18 @@ class RunnerTests(unittest.TestCase):
         self.assertFalse(self.run_output(output))
         self.assertFalse(self.run_output(self.output, code=1))
         self.assertFalse(self.run_output(self.output, status='FAIL'))
+
+    def test_whitespace_only_evidence_fails(self):
+        for evidence in (' ', '\t\n'):
+            with self.subTest(evidence=evidence):
+                self.assertFalse(self.run_output(dict(self.output, evidence=evidence)))
+
+    def test_misspelled_decision_category_fails(self):
+        data = copy.deepcopy(DATA)
+        data['scenarios'][0]['category'] = 'decision_gat'
+        del data['scenarios'][0]['decision']
+        with self.assertRaisesRegex(ValueError, 'unsupported scenario category'):
+            runner.preflight(data, SCHEMA, ROOT)
 
     def test_null_token(self):
         self.scenario['expected_stop_token'] = None

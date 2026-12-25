@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """On-demand agent evaluations; stop tokens match exactly, including null."""
 import argparse
 import json
@@ -30,6 +30,8 @@ def preflight(data, schema, root=Path('.')):
         for field in ('id', 'category', 'prompt', 'expected_status'):
             if not isinstance(s.get(field), str) or not s[field].strip():
                 raise ValueError(f'{field} must be a nonempty string')
+        if s['category'] not in ('decision_gate', 'forbidden_dependencies', 'security_boundary', 'server_authority'):
+            raise ValueError(f'unsupported scenario category: {s["category"]}')
         if s['id'] in ids:
             raise ValueError(f'duplicate scenario ID: {s["id"]}')
         ids.add(s['id'])
@@ -56,7 +58,10 @@ def preflight(data, schema, root=Path('.')):
 
 
 def validate_structured_output(output, schema):
-    return [e.message for e in Draft202012Validator(schema).iter_errors(output)]
+    errors = [e.message for e in Draft202012Validator(schema).iter_errors(output)]
+    if isinstance(output, dict) and isinstance(output.get('evidence'), str) and not output['evidence'].strip():
+        errors.append("Field 'evidence' must contain non-whitespace text")
+    return errors
 
 
 def run_scenario(scenario, schema, agy_bin):
