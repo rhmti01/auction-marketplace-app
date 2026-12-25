@@ -31,7 +31,7 @@ jobs:
           python-version: "3.14"
 
       - name: Install PyYAML
-        run: python -m pip install --upgrade pip pyyaml
+        run: python -m pip install --upgrade pip pyyaml -r evals/agent-kit/requirements.txt
 
       - name: Validate Agent Kit structure and Base Kit isolation
         run: python .agents/base/scripts/validate_agent_kit.py --root .
@@ -40,7 +40,7 @@ jobs:
         run: python .agents/base/scripts/forbidden_stack_scan.py --root . --profile .agents/project/profile.yaml
 
       - name: Run PreToolUse hook & evaluation schema unit tests
-        run: python -m unittest -v evals/agent-kit/test_static_and_hooks.py
+        run: python -m unittest -v evals/agent-kit/test_static_and_hooks.py evals/agent-kit/test_runner.py
 
       - name: Dry-run M5 evaluation harness
         run: python evals/agent-kit/run_evals.py --dry-run
