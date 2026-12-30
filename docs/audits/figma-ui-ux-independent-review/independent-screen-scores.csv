@@ -1,0 +1,28 @@
+screen_id,page,node_id,platform,score,readiness,reason
+ROOT-P01-D,S1,45:718,Desktop 1440px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+ROOT-P01-M,S1,48:794,Mobile 390px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+ACC-P01-D,S1,32:638,Desktop 1440px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+ACC-P01-M,S1,32:685,Mobile 390px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+ACC-P02-D,S1,49:831,Desktop 1440px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+ACC-P02-M,S1,50:855,Mobile 390px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+ACC-P03-D,S1,50:875,Desktop 1440px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+ACC-P03-M,S1,51:934,Mobile 390px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+ERR-404-D,S1,51:970,Desktop 1440px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+ERR-404-M,S1,52:976,Mobile 390px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+CAT-P01-D,S2,70:1131,Desktop 1440px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+CAT-P01-M,S2,70:1270,Mobile 390px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+CAT-P02A-D,S2,70:1326,Desktop 1440px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+CAT-P02A-M,S2,70:1382,Mobile 390px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+CAT-P02B-D,S2,70:1400,Desktop 1440px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+CAT-P02B-M,S2,70:1470,Mobile 390px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+CAT-P05-D,S2,70:1491,Desktop 1440px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+CAT-P05-M,S2,70:1567,Mobile 390px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+CAT-P03-D,S2,70:1581,Desktop 1440px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+CAT-P03-M,S2,70:1654,Mobile 390px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+CAT-P04-D,S2,70:1670,Desktop 1440px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+CAT-P04-M,S2,70:1728,Mobile 390px,NOT_ASSESSED,NOT_ASSESSED,"Insufficient independent workflow, visual and interaction evidence"
+ACC-P02-M-DEFAULT,S1,156:1978,Mobile 390px,NOT_ASSESSED,NOT_ASSESSED,"Initial alert hidden and read back; visual, interaction and accessibility testing remain pending."
+CAT-P03-D-DIRECT,S2,156:1813,Desktop 1440px,NOT_ASSESSED,NOT_ASSESSED,Direct form exists; full interactions and accessibility untested.
+CAT-P03-M-DIRECT,S2,156:1886,Mobile 390px,NOT_ASSESSED,NOT_ASSESSED,Direct form exists; full interactions and accessibility untested.
+CAT-P04-D-UNLOCKED,S2,170:2528,Desktop 1440px,NOT_ASSESSED,NOT_ASSESSED,Unlocked form exists; full interaction and decision-dependent details untested.
+CAT-P04-M-UNLOCKED,S2,170:2476,Mobile 390px,NOT_ASSESSED,NOT_ASSESSED,Unlocked form exists; full interaction and decision-dependent details untested.

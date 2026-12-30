@@ -27,15 +27,17 @@
 
 ---
 
-## 2. Global HTTP & Auth Contract Readiness (`APPROVED` for Sprint 1; `DEC-16`/`DEC-20` `OPEN` for Sprint 2–4)
+## 2. Global HTTP & Auth Contract Readiness (`APPROVED` for Sprint 1; Sprint 2–4 contracts require separate approval)
 
 1. **`DEC-32` (`APPROVED`):** `/api/v1/` prefix with trailing slash `/` on all routes (`APPEND_SLASH` safe on `POST`/`PATCH`), isolated from `/admin/` and `/media/`.
 2. **`DEC-31` (`APPROVED`):** Uniform `JsonResponse` envelope `{data, meta, error}` on success and `{data: null, error: {code, message}, field_errors}` on failure (`Form.errors.get_json_data()`).
 3. **`DEC-14` (`APPROVED`):** Standard HTTP statuses (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`) mapped to non-leaking codes (`AUTH_REQUIRED`, `AUTH_INVALID`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `FIELD_INVALID`, `CONCURRENT_CONFLICT`, `DATABASE_FAILURE`).
 4. **`DEC-33` (`APPROVED`):** Same-origin Vite dev proxy (`/api/v1`, `/media` -> Django), explicit `CSRF_TRUSTED_ORIGINS`, `GET /api/v1/auth/csrf/` bootstrap, `sessionid` (`HttpOnly`) + `csrftoken` cookies, and `rotate_token` post-login.
-5. **`DEC-16` & `DEC-20` (`OPEN` — Sprint 2–3):** Timezone-aware `Asia/Tehran` ISO-8601 datetime wire policy (`DEC-16`) and currency `Decimal(12,2)` Toman decimal/integer rule (`DEC-20`) remain `OPEN` for Catalog/Orders/Auctions.
+5. **`DEC-16` and `DEC-20` (`APPROVED` decisions):** `DEC-16` specifies Jalali date selection/display, `Asia/Tehran` display time, timezone-aware storage/processing, and ISO 8601 **UTC** JSON timestamps (explicit user approval, 2026-12-30). `DEC-20` specifies positive integer Toman amounts. These decisions do not themselves approve Sprint 2–4 endpoint contracts.
 
 ---
+
+> **Status note (2026-12-30):** The readiness matrices below are historical planning snapshots. Current decision statuses come from [04-open-decisions.md](../phase2/04-open-decisions.md); approved decisions do not themselves lock endpoint contracts.
 
 ## 3. Sixteen-PB API Contract Readiness Matrix
 
@@ -62,7 +64,7 @@
 
 ## 4. Detailed Backend HTTP API Specifications (`OP-ACC`, `OP-CAT`, `OP-ORD`, `OP-AUC`)
 
-> **Zero-Invention Rule:** Any attribute marked `BLOCKED: DEC-*` MUST NOT be guessed or coded until resolved in `04-open-decisions.md` and locked in `openapi.yaml`. Currency across all financial fields uses `DecimalField(12,2)` (Toman, exact decimal/int policy `DEC-20`). Timestamps use PostgreSQL `TIME_ZONE='Asia/Tehran'`, `USE_TZ=True` (`DEC-16`).
+> **Zero-Invention Rule:** Any attribute marked `BLOCKED: DEC-*` MUST NOT be guessed or coded until resolved in `04-open-decisions.md` and locked in `openapi.yaml`. Currency across all financial fields uses `DecimalField(12,2)` (Toman, exact decimal/int policy `DEC-20`). Under approved `DEC-16`, timestamps are stored/processed timezone-aware, displayed in `Asia/Tehran`, and exchanged as ISO 8601 UTC JSON; exact HTTP schemas remain subject to their own approval.
 
 ### 4.1. `accounts` Operations (`PB01`–`PB04` — Sprint 1, Canonical Contract in `docs/contracts/openapi.yaml`)
 
@@ -119,7 +121,7 @@
 |---|---|---|---|---|---|
 | **Method & Path** | Embedded in `OP-CAT-03` (`POST`), `OP-CAT-06` (`PATCH`), `OP-CAT-05` (`GET`) — no duplicate `create auction` route | `POST` / `BLOCKED: DEC-28,32` | `GET` / `BLOCKED: DEC-28,32` | `GET` / `BLOCKED: DEC-28,32` | `GET` / embedded in `OP-CAT-05` (`BLOCKED: DEC-28,32`) |
 | **Auth & Permissions** | Seller creates/edits (`BR-22,31`, `DEC-08`); status read inherits `OP-CAT-05` | Authenticated `is_active=True`, non-seller `bidder != seller` + CSRF required (`BR-01,04,28`) | Role-scoped (`DEC-10,25`, `CON-03`: seller received bids, bidder submitted bids, public masking TBD) | Authenticated `product__seller_id == request.user.id` (+ submitted bids if `DEC-25`) | Public/Authorized per `DEC-12`; `order_id` link exposed strictly to winning `buyer` or `seller` |
-| **Request Schema & Formats** | `start_at`, `end_at` ISO-8601 tz-aware (`Asia/Tehran`, `DEC-16`), `start_at < end_at`, `DEC-09`; starting `price > 0` (`DEC-20`) | `X-CSRFToken`, Cookie; `{amount: Decimal(12,2) > 0}` (`DEC-20`) — `bidder` from `request.user` | Path `auction_id` + query `page` (`DEC-27`) | Query `page` (`DEC-27`) | Path `auction_id` / `product_id` |
+| **Request Schema & Formats** | `start_at`, `end_at` ISO-8601 UTC (`DEC-16`; display in `Asia/Tehran`), `start_at < end_at`, `DEC-09`; starting `price > 0` (`DEC-20`) | `X-CSRFToken`, Cookie; `{amount: Decimal(12,2) > 0}` (`DEC-20`) — `bidder` from `request.user` | Path `auction_id` + query `page` (`DEC-27`) | Query `page` (`DEC-27`) | Path `auction_id` / `product_id` |
 | **Response & Error Contracts** | `{start_at, end_at, finalized_at?, state: AuctionStateEnum, highest_bid?, bid_count}` (`BR-29` dynamic calc) | Updated auction summary (`highest_bid`, `bid_count`, `your_bid`); Errors (`DEC-14,31`): `AUTH_REQUIRED`, `PERMISSION_DENIED`, `RESOURCE_NOT_FOUND`, `SALE_TYPE_MISMATCH`, `AUCTION_FINALIZED`, `AUCTION_NOT_STARTED`, `AUCTION_ENDED`, `OWN_PRODUCT`, `PRODUCT_UNAVAILABLE`, `FIELD_INVALID`, `BID_TOO_LOW`, `CONCURRENT_CONFLICT` | List of `{amount, created_at, bidder_display}` (no raw PII `BR-05`, ordered per `DEC-23`) | Seller auctions w/ counts, max bid, 5 states | Settled state (`ENDED_PENDING`, `FINISHED_WITH_WINNER` + winner rules `DEC-12` + `order_id?`, `FINISHED_NO_WINNER` != Sold) |
 | **Tx, Clock & Concurrency** | `C1` atomic `Product+Auction` (`AC-07,08`); `timezone.now()` server clock (`BR-23`) | `transaction.atomic()` + **`Auction.objects.select_for_update()`** shared with `PB14` Finalize (`BR-30`); checks `start_at <= now < end_at` (**rejects `now == end_at`**, `BR-25`), `finalized_at IS NULL`, `amount >= price` / `> MAX(Bid)` | Read-only; ordered `-amount, -created_at, -id` (`DEC-23`) | Read-only annotated query | Reads settled `finalized_at` + `Order` strictly (`DEC-30`, `AUD-06`) |
 | **Business Rules & Tests** | `FR-10`, `BR-22..25,31`; `AC-07,08`, `AUC-T01..03` | `FR-13..16`, `BR-23..30`; `AC-13..19`, `DB-G08` PG concurrency, `AUC-T04..11` | `PB13`, `CON-03`, `DEC-10,23,25`; `AUC-T12`, zero PII leak | `AUC-07`, `INT-09`; owner isolation test | `FR-17..21`, `BR-14,32..39`; `AC-20..25`, `AUC-T13..19` |

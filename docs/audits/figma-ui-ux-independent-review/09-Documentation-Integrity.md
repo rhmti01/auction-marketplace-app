@@ -1,0 +1,14 @@
+# Documentation integrity
+
+All 16 historical Markdown documents and four data files were read. JSON parses; CSVs have 42 findings, 22 screens and 19 components. IDs and shared CSV/JSON fields agree for these three datasets; recomputation of all 22 screen means agrees to 0.011 and their unweighted mean is 3.22. Finding severities count 2/13/18/7/2, matching the historical executive summary and JSON. This verifies internal arithmetic/serialization, not current design truth or the ISO framework.
+
+The original 42-finding distribution excludes subsequent responsive/component experiments, explicitly acknowledged in the executive summary; the data cannot represent the entire combined report. Historical 100% structural coverage is scoped to three pages and is not interaction, prototype, runtime or five-page coverage. Earlier dumps and scripts are cited by filename in findings, but were not supplied in the audit folder as reproducible evidence; their availability elsewhere was not established. Screenshot counts changed with follow-up, so timestamp and provenance matter. Each old Figma node reference was not independently resolved, and this live file has no version pinned in this review.
+
+The old methodology labels seven older concepts as “Classical”; it does not evaluate the requested 2020 set, although it reports an overall ISO score. Prior severity and numeric confidence do not establish measured user impact. Several draft spec decision labels conflict with the authoritative current decision register. Implementation documentation still needs a current requirement-to-frame/state matrix, versioned prototype and responsive behavior, accessibly specified component states, verified design tokens and decision status.
+Evidence is a point-in-time read of the connected Figma document; no historic snapshot or change history was available. Node IDs are local references, not proof of runtime behavior. See [limitations](13-Evidence-and-Coverage-Limitations.md).
+
+## Retry additions
+
+Current Figma content falsifies additional historical absolute claims: F-015 zero flows, F-017 missing navigation variants, F-025 missing catalog action, F-027 missing mobile guidance, F-031 missing direct create and F-032 missing edit controls/unlocked frames. These are stale-current-state findings, not proof of inaccuracy at the historical audit time. Current 61 local text styles and 22 spacing/radius variables also differ from historical counts. New independent records and the expanded screen list are mirrored in JSON and CSV.
+
+Additional current-state corrections include the cited dark swatch text (F-007), dark variable bindings (F-022), generic helper text (F-018), and pagination component/previous control (F-023). F-008's design-system color-only instruction is confirmed, without a runtime WCAG conclusion.

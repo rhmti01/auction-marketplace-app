@@ -8,7 +8,7 @@
 
 ## ۲. AUC-01 — تعریف و تنظیم مزایده
 
-**داده:** Product(AUCTION)، `Product.price` قیمت پایه، `Auction.start_at`, `end_at`, `finalized_at` تهی هنگام ایجاد. **قید:** `start_at < end_at`؛ تناسب زمان جدید با زمان اکنون **`DEC-09`** (`OPEN`). `Auction.product` OneToOne؛ ایجاد مستقل دوم برای کالا ممنوع. پس از Bid یا `finalized_at` تغییر product/start/end طبق مدل رد می‌شود. سیاست تغییر قیمت/زمان بعد از شروع اما قبل از Bid **`DEC-08`** (`OPEN`). زمان‌های مزایده از مرجع سرور مدیریت و نمایش تقویمی/قالب JSON آن‌ها تابع **`DEC-16`** (`OPEN`) است.
+**داده:** Product(AUCTION)، `Product.price` قیمت پایه، `Auction.start_at`, `end_at`, `finalized_at` تهی هنگام ایجاد. **قید:** `start_at < end_at`؛ تناسب زمان جدید با زمان اکنون **`DEC-09`** (`APPROVED`). `Auction.product` OneToOne؛ ایجاد مستقل دوم برای کالا ممنوع. پس از Bid یا `finalized_at` تغییر product/start/end طبق مدل رد می‌شود. سیاست تغییر قیمت/زمان بعد از شروع اما قبل از Bid **`DEC-08`** (`APPROVED`). زمان‌های مزایده از مرجع سرور مدیریت و نمایش تقویمی/قالب JSON آن‌ها تابع **`DEC-16`** (`APPROVED`) است.
 
 ## ۳. AUC-02 — محاسبه وضعیت
 
@@ -124,3 +124,5 @@ AUC-T01 بازه معتبر؛ AUC-T02 start>=end رد؛ AUC-T03 تنها AUCTION
 ## ۱۵. گیت نهایی فاز دوم (`GATE-AUC` / `PHASE2`)
 
 چرخه end-to-end در بک‌اند (Django + PostgreSQL) و فرانت‌اند (React + Fetch + CSRF) با seedهای `13`، سناریوهای `14`، مجوزهای `03` و قرارداد مشترک `10` کار می‌کند؛ تست‌های بک‌اند، هم‌زمانی PostgreSQL، کامپوننت‌های React و E2E پایه پاس شده‌اند؛ فرایندهای `../processes/{place-bid,finalize-auction}.md` با اجرا همخوان‌اند و هیچ قابلیت قطعی PB01–PB16 بدون پوشش باقی نمانده است.
+
+**تصمیم مصوب `DEC-16` (`2026-12-30`):** نمایش و انتخاب تاریخ UI شمسی، زمان نمایشی منطقه `Asia/Tehran`، ذخیره/پردازش تاریخ‌زمان آگاه از منطقه زمانی و تبادل JSON به ISO 8601 در UTC است. این بند به‌تنهایی مجوز پیاده‌سازی Sprint 3 یا قرارداد HTTP جدید نیست.

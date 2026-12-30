@@ -1,0 +1,48 @@
+# Complete Findings Register (42 Findings, Sorted by Severity)
+
+Full machine-readable details (observed, expected, evidence, impact, root cause, recommendation, acceptance criteria) are in [`audit-results.json`](./audit-results.json) and [`findings-register.csv`](./findings-register.csv).
+
+| ID | Sev | Classification | Page(s) | Node ID(s) | Viewport | ISO | Title |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `F-001` | **S0** | Confirmed defect | 03 — Sprint 2 | `70:1657 / 73:1850 / 70:1665 / 73:1851` | Mobile 390px | M1, M2, M5 | Base Price label is detached from its input by 142px of Auction Scheduling fields |
+| `F-002` | **S0** | Missing required design state | 02 — Sprint 1 | `51:934 / 51:963 / 51:965` | Mobile 390px | M1, M4, M5 | Change Password input fields are completely omitted on Mobile |
+| `F-003` | **S1** | Design-system architecture weakness | 01 — Design System | `VariableCollectionId:28:12 / 19:64` | Cross-platform | M4 | Dark theme is split into an incomplete separate collection instead of a mode |
+| `F-004` | **S1** | Design-system architecture weakness | 02 — Sprint 1, 03 — Sprint 2 | `25:181 / 27:11 / 28:245` | Desktop + Mobile | M4 | Core Design System components have 0% adoption in Sprint 1 and Sprint 2 |
+| `F-005` | **S1** | Design-system architecture weakness | 01 — Design System, 02 — Sprint 1, 03 — Sprint 2 | `All TEXT nodes` | Desktop + Mobile | M4 | 0% of text nodes bind a Text Style; 64 ad-hoc type combinations exist |
+| `F-006` | **S1** | Design-system architecture weakness | 01 — Design System, 02 — Sprint 1, 03 — Sprint 2 | `VariableCollectionId:19:111` | Desktop + Mobile | M4 | All 10 Spacing & Radius variables are 100% unused; off-scale values dominate |
+| `F-007` | **S1** | Accessibility concern | 01 — Design System | `28:106 / 28:120` | Cross-platform (Dark) | M2, M5 | Dark Mode Direct (#10B981) and Danger (#EF4444) buttons fail WCAG AA contrast with white text |
+| `F-008` | **S1** | Accessibility concern | 01 — Design System, 02 — Sprint 1, 03 — Sprint 2 | `66:1074 / 62:1040` | Desktop 1440px | M2, M4 | Active navigation tab relies solely on color with 1.11:1 pill contrast |
+| `F-009` | **S1** | Accessibility concern | 02 — Sprint 1, 03 — Sprint 2 | `51:919 / 51:925 / 51:950 / 51:956 / 70:1552 / 73:1830` | Desktop + Mobile | M2 | 6 non-disabled read-only text nodes fail WCAG 2.2 AA contrast (4.39:1) |
+| `F-010` | **S1** | Accessibility concern | 01 — Design System, 02 — Sprint 1, 03 — Sprint 2 | `48:798 / 70:1137 / 70:1272 / 70:1365 / 70:1398 / 70:1667 / 70:1739` | Desktop + Mobile | M1, M3 | 79 interactive-named controls fall below the Design System's own 44px touch target minimum |
+| `F-011` | **S1** | Confirmed inconsistency | 03 — Sprint 2 | `70:1280 / 70:1664 / 73:1845 / 73:1852 / 75:1876` | Mobile 390px | M1, M4 | Sprint 2 mobile input text uses 12px instead of DS-mandated 16px minimum |
+| `F-012` | **S1** | Accessibility concern | 01 — Design System, 02 — Sprint 1, 03 — Sprint 2 | `Various (e.g., 71:1742, 72:1765, 72:1776, 73:1790, 74:1868)` | Desktop + Mobile | M2 | 142 text nodes use 10px–11px Persian typography below the Caption/Default (12px) floor |
+| `F-013` | **S1** | Missing required design state | 03 — Sprint 2 | `70:1131 / 70:1270` | Desktop + Mobile | M1, M3, M4 | Catalog displays '12 products' count with 4/2 cards and zero pagination controls |
+| `F-014` | **S1** | Missing documented requirement | 03 — Sprint 2 | `70:1360 / 70:1361 / 73:1785 / 73:1786` | Desktop + Mobile | M2, M4, M7 | CAT-P02 ships unresolved date placeholder ('قالب نهایی تاریخ در حال تعیین') and omits AuctionStatusBadge |
+| `F-015` | **S1** | Missing documented requirement | 01 — Design System, 02 — Sprint 1, 03 — Sprint 2 | `0:1 / 27:2 / 27:3` | Cross-platform | M3, M7 | Zero prototype flows, zero tested interactions, zero Dev Mode annotations, zero measurements |
+| `F-016` | **S2** | Design-system architecture weakness | 01 — Design System | `25:181` | Cross-platform | M2, M5 | Atom / Button has a sparse variant matrix (7 of 12) and lacks Hover, Focus, Active, Loading states |
+| `F-017` | **S2** | Design-system architecture weakness | 01 — Design System | `66:1074` | Desktop 1440px | M4 | HeaderNavCapsule omits Active=MyAuctions and Active=MyOrders variants |
+| `F-018` | **S2** | Confirmed inconsistency | 01 — Design System | `25:205` | Cross-platform | M2, M4, M5 | DS InputField helper text says '120 characters' vs spec & S2 '200 characters' |
+| `F-019` | **S2** | Design-system architecture weakness | 01 — Design System | `27:11` | Cross-platform | M1, M4, M5 | InputField family lacks Password, Textarea, Select, DateTime, Search, Hover, and Disabled variants |
+| `F-020` | **S2** | Design-system architecture weakness | 01 — Design System | `28:174 / 28:175 / 19:70 / 19:118–19:120` | Cross-platform | M4 | Unused icons (User, Plus), unused token (brand/cobalt-hover), and hardcoded pixels in variable names |
+| `F-021` | **S2** | Design-system architecture weakness | 01 — Design System, 02 — Sprint 1, 03 — Sprint 2 | `All pages` | Cross-platform | M4 | High rate of unbound raw strokes (58.6% DS, 67.3% S2, 83.1% S1 bound) |
+| `F-022` | **S2** | Design-system architecture weakness | 01 — Design System | `28:211 / 28:357` | Cross-platform (Dark) | M4 | All 13 Color / Dark variables have zero node bindings |
+| `F-023` | **S2** | Missing required design state | 01 — Design System | `28:264–28:270` | Cross-platform | M3, M4 | DS Pagination lacks 'صفحه قبل' (Previous) control and is not a reusable component |
+| `F-024` | **S2** | Confirmed inconsistency | 02 — Sprint 1, 03 — Sprint 2 | `32:689 / 50:859 / 51:938 / 70:1276 / 72:1775 / 73:1794 / 73:1812 / 73:1840 / 74:1873` | Desktop + Mobile | M4 | 9 logo instances violate the 32px minimum height; 14 instances distort the 1:1 aspect ratio |
+| `F-025` | **S2** | Potential usability risk | 02 — Sprint 1 | `45:718 / 48:794` | Desktop + Mobile | M1, M7 | Landing hero omits a 'Browse Catalog' CTA despite advertising guest browsing |
+| `F-026` | **S2** | Confirmed inconsistency | 02 — Sprint 1, 03 — Sprint 2 | `66:1086 / 70:1141` | Desktop 1440px | M2, M4, M7 | Guest headers display authenticated-only routes ('کالاهای من', 'مزایده‌های من', 'سفارش‌های من') |
+| `F-027` | **S2** | Confirmed inconsistency | 02 — Sprint 1 | `32:685 / 32:701 / 32:704` | Mobile 390px | M2, M5, M7 | Mobile Registration omits ASCII phone helper and password strength helper text |
+| `F-028` | **S2** | Missing required design state | 02 — Sprint 1 | `49:831 / 50:855` | Desktop + Mobile | M4, M5 | Login shows asymmetric states (Success only on Desktop; Error only on Mobile; no Default) |
+| `F-029` | **S2** | Potential usability risk | 02 — Sprint 1 | `32:670 / 50:843 / 50:893 / 50:904` | Desktop + Mobile | M3, M5, M7 | Auth forms lack password visibility toggles, forgot-password guidance, and session-expiry states |
+| `F-030` | **S2** | Missing required design state | 03 — Sprint 2 | `70:1456` | Desktop (text strip only) | M2, M4, M5 | Owner, Guest, and Unavailable states are text-only cards instead of inspectable screens |
+| `F-031` | **S2** | Missing required design state | 03 — Sprint 2 | `70:1581 / 70:1654` | Desktop + Mobile | M1, M2, M7 | CAT-P03 omits the conditional Direct Sale form state |
+| `F-032` | **S2** | Missing required design state | 03 — Sprint 2 | `70:1670 / 70:1728` | Desktop + Mobile | M1, M3, M5 | CAT-P04 omits editable Description/Category/Image fields and shows no full unlocked state |
+| `F-033` | **S2** | Potential usability risk | 03 — Sprint 2 | `70:1491 / 70:1567` | Desktop + Mobile | M1, M3, M6 | CAT-P05 lacks search/status filtering, pagination, and loading/error states for growing inventories |
+| `F-034` | **S3** | Confirmed inconsistency | 01 — Design System, 02 — Sprint 1, 03 — Sprint 2 | `Various (e.g., 25:34, 28:306, 70:1160, 70:1515)` | Desktop + Mobile | M4 | 260 Persian text nodes use textAlignHorizontal='LEFT' instead of 'RIGHT' |
+| `F-035` | **S3** | Confirmed inconsistency | 01 — Design System, 02 — Sprint 1, 03 — Sprint 2 | `28:544 / 32:660 / 69:1122 / 70:1438 / 70:1439 / 73:1806` | Desktop + Mobile | M4 | Inconsistent Persian vs Latin digit usage across phone format guide and product copy |
+| `F-036` | **S3** | Confirmed defect | 03 — Sprint 2 | `73:1790 / 73:1791` | Mobile 390px | M2, M4 | Duplicate text node rendered twice at bottom of CAT-P02 Mobile — AUCTION |
+| `F-037` | **S3** | Confirmed inconsistency | 03 — Sprint 2 | `70:1429 / 70:1478 / 70:1481` | Desktop + Mobile | M4 | DIRECT product detail frames carry stale 'Auction' and 'Gold' layer names |
+| `F-038` | **S3** | Confirmed inconsistency | 02 — Sprint 1 | `32:656 vs 32:697; 51:919 vs 51:950` | Desktop + Mobile | M4 | Sample user email differs between Desktop and Mobile (sara.mohammadi@ vs sara@) |
+| `F-039` | **S3** | Confirmed inconsistency | 03 — Sprint 2 | `70:1168 / 70:1330 / 70:1348 / 70:1412 / 70:1512 / 70:1619 / 70:1622 / 70:1636` | Desktop + Mobile | M4 | Raw Unicode glyphs (‹, ▾, ●, ○, +) replace DS Icon and Radio components |
+| `F-040` | **S3** | Confirmed inconsistency | 02 — Sprint 1 | `51:970 / 52:976` | Desktop + Mobile | M3, M4 | 404 error page omits App Header chrome and uses LEFT alignment on Desktop copy |
+| `F-041` | **S4** | Optional improvement | 02 — Sprint 1 | `45:718 / 48:794` | Desktop + Mobile | M2, M4 | Footer intentionally omitted on Landing page ('بدون فوتر') |
+| `F-042` | **S4** | Optional improvement | 01 — Design System, 02 — Sprint 1, 03 — Sprint 2 | `28:535` | Cross-platform | M6 | Clarify whether user-facing Dark Mode switcher is required in S1/S2 |
