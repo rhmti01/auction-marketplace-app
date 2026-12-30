@@ -1,0 +1,20 @@
+﻿id,name,type,arch,variants,states,al,tokens,a11y,rtl,reuse,findings,overall
+25:181,Atom / Button,COMPONENT_SET (7 variants),3.5,2.0,1.5,4.5,3.5,3.0,4.0,1.0,"F-004, F-016, F-020",2.88
+25:197,Atom / AuctionStatusBadge,COMPONENT_SET (5 variants),4.5,5.0,4.5,4.5,4.0,4.0,4.0,3.0,F-014,4.19
+27:11,Atom / InputField,COMPONENT_SET (4 variants),3.0,2.0,2.5,4.0,3.5,3.5,4.0,1.0,"F-004, F-018, F-019",2.94
+28:245,Molecule / Alert,COMPONENT_SET (4 variants),4.0,4.0,3.5,4.5,3.5,4.0,4.0,1.0,F-004,3.56
+28:353,Organism / ProductCard,COMPONENT_SET (3 variants),4.0,3.5,3.0,4.0,3.5,3.5,3.5,3.5,"F-005, F-006, F-034",3.56
+66:1074,Molecule / HeaderNavCapsule,COMPONENT_SET (4 variants),3.5,3.0,2.5,4.5,3.5,1.5,3.5,3.5,"F-008, F-017, F-026, F-034",3.19
+30:545,Brand / Logo Mark,COMPONENT,4.0,3.0,4.0,3.0,3.0,4.0,4.0,5.0,F-024,3.75
+21:221,Icon / Search,COMPONENT,3.5,3.0,3.0,3.0,2.5,4.0,4.0,4.0,F-021,3.38
+21:222,Icon / Gavel,COMPONENT,3.5,3.0,3.0,3.0,2.5,4.0,4.0,4.0,F-021,3.38
+21:223,Icon / Tag,COMPONENT,3.5,3.0,3.0,3.0,2.5,4.0,4.0,4.0,F-021,3.38
+21:224,Icon / Lock,COMPONENT,3.5,3.0,3.0,3.0,2.5,4.0,4.0,4.5,F-021,3.44
+21:225,Icon / ShieldCheck,COMPONENT,3.5,3.0,3.0,3.0,2.5,4.0,4.0,2.5,F-021,3.19
+21:226,Icon / Upload,COMPONENT,3.5,3.0,3.0,3.0,2.5,4.0,4.0,3.5,F-021,3.31
+21:227,Icon / MoreVertical,COMPONENT,3.5,3.0,3.0,3.0,2.5,4.0,4.0,2.5,F-021,3.19
+21:228,Icon / ChevronLeft-RTL,COMPONENT,3.5,3.0,3.0,3.0,2.5,4.0,4.5,2.5,"F-021, F-039",3.25
+28:174,Icon / User,COMPONENT,3.5,3.0,3.0,3.0,2.5,4.0,4.0,1.0,"F-020, F-021",3.0
+28:175,Icon / Plus,COMPONENT,3.5,3.0,3.0,3.0,2.5,4.0,4.0,1.0,"F-020, F-021, F-039",3.0
+28:176,Icon / CheckCircle,COMPONENT,3.5,3.0,3.0,3.0,2.5,4.0,4.0,2.0,F-021,3.12
+28:177,Icon / AlertCircle,COMPONENT,3.5,3.0,3.0,3.0,2.5,4.0,4.0,2.5,F-021,3.19
